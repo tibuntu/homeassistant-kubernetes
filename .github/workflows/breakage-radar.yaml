@@ -1,0 +1,21 @@
+name: Breakage Radar
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # Static scan for Home Assistant APIs scheduled for removal. Fails on
+      # removals already due or due within 90 days; later ones only annotate.
+      # No require-complete: the scanner skips the minified panel bundle and
+      # has no exclude input, so it would always fail. The Python is scanned.
+      - uses: Booyaka101/hass-breakage-radar@0fd43cd26c0981117844b616c703cebdb44a2368 # v1.22.0
+        with:
+          fail-on: imminent
