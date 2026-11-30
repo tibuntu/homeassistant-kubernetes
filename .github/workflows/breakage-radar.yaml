@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # The scanner parses the source with this Python. Keep it on CI's version:
+  # with require-complete off, a file it cannot parse is skipped silently.
+  PYTHON_VERSION: "3.15"
+
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -19,3 +24,4 @@ jobs:
       - uses: Booyaka101/hass-breakage-radar@0fd43cd26c0981117844b616c703cebdb44a2368 # v1.22.0
         with:
           fail-on: imminent
+          python-version: ${{ env.PYTHON_VERSION }}
