@@ -21,7 +21,7 @@ jobs:
       # removals already due or due within 90 days; later ones only annotate.
       # No require-complete: the scanner skips the minified panel bundle and
       # has no exclude input, so it would always fail. The Python is scanned.
-      - uses: Booyaka101/hass-breakage-radar@0fd43cd26c0981117844b616c703cebdb44a2368 # v1.22.0
+      - uses: Booyaka101/hass-breakage-radar@2c74a25481756b9cf06b49e81be09f5e5b6865c3 # v1.23.0
         with:
           fail-on: imminent
           python-version: ${{ env.PYTHON_VERSION }}
