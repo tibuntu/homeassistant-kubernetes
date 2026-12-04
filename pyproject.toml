@@ -33,7 +33,7 @@ dependencies = [
 dev = [
     # Testing (pytest-homeassistant pins homeassistant, pytest and pytest-asyncio,
     # but not pytest-cov)
-    "pytest-homeassistant==2026.11.3",
+    "pytest-homeassistant==2026.12.0",
     "pytest-cov==7.1.0",
 
     # Linting and formatting
