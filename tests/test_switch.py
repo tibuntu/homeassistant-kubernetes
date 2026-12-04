@@ -607,10 +607,10 @@ class TestKubernetesDeploymentSwitch:
         )
         switch.hass = hass
         device_info = switch.device_info
-        assert device_info["identifiers"] == {
+        assert device_info.identifiers == {
             ("kubernetes", "test_entry_id_namespace_default")
         }
-        assert device_info["name"] == "test-cluster: default"
+        assert device_info.name == "test-cluster: default"
 
     async def test_async_added_to_hass(self, deployment_switch, deployment_coordinator):
         """Test async_added_to_hass registers listener."""
@@ -962,10 +962,10 @@ class TestKubernetesStatefulSetSwitch:
         )
         switch.hass = hass
         device_info = switch.device_info
-        assert device_info["identifiers"] == {
+        assert device_info.identifiers == {
             ("kubernetes", "test_entry_id_namespace_default")
         }
-        assert device_info["name"] == "test-cluster: default"
+        assert device_info.name == "test-cluster: default"
 
     async def test_async_added_to_hass(
         self, statefulset_switch, statefulset_coordinator

@@ -443,8 +443,8 @@ class TestKubernetesNodeSensor:
             mock_coordinator, mock_client, mock_config_entry, node_name
         )
         device_info = sensor.device_info
-        assert device_info["identifiers"] == {("kubernetes", "test_entry_id_cluster")}
-        assert device_info["name"] == "test-cluster"
+        assert device_info.identifiers == {("kubernetes", "test_entry_id_cluster")}
+        assert device_info.name == "test-cluster"
 
     async def test_sensor_value_with_data(
         self, mock_config_entry, mock_client, mock_coordinator
@@ -976,10 +976,10 @@ class TestKubernetesPodSensor:
         )
         sensor.hass = hass
         device_info = sensor.device_info
-        assert device_info["identifiers"] == {
+        assert device_info.identifiers == {
             ("kubernetes", "test_entry_id_namespace_default")
         }
-        assert device_info["name"] == "test-cluster: default"
+        assert device_info.name == "test-cluster: default"
 
     def test_pod_sensor_container_state_attributes(
         self, mock_config_entry, mock_coordinator, mock_client
@@ -1123,10 +1123,10 @@ class TestKubernetesWorkloadMetricSensor:
         )
         sensor.hass = hass
         device_info = sensor.device_info
-        assert device_info["identifiers"] == {
+        assert device_info.identifiers == {
             ("kubernetes", "test_entry_id_namespace_default")
         }
-        assert device_info["name"] == "test-cluster: default"
+        assert device_info.name == "test-cluster: default"
 
     def test_native_value_cpu_with_data(
         self, mock_config_entry, mock_client, mock_coordinator
@@ -1473,10 +1473,10 @@ class TestKubernetesDaemonSetSensor:
         )
         sensor.hass = hass
         device_info = sensor.device_info
-        assert device_info["identifiers"] == {
+        assert device_info.identifiers == {
             ("kubernetes", "test_entry_id_namespace_kube-system")
         }
-        assert device_info["name"] == "test-cluster: kube-system"
+        assert device_info.name == "test-cluster: kube-system"
 
     def test_native_value_ready(self, mock_config_entry, mock_client, mock_coordinator):
         """Test native value is 'Ready' when all desired pods are running."""
@@ -1786,10 +1786,10 @@ class TestKubernetesWorkloadStatusSensor:
         )
         sensor.hass = hass
         device_info = sensor.device_info
-        assert device_info["identifiers"] == {
+        assert device_info.identifiers == {
             ("kubernetes", "test_entry_id_namespace_default")
         }
-        assert device_info["name"] == "test-cluster: default"
+        assert device_info.name == "test-cluster: default"
 
     def test_native_value_ready(self, mock_config_entry, mock_client, mock_coordinator):
         """Test native value is 'Ready' when all replicas are ready."""
@@ -2096,10 +2096,10 @@ class TestKubernetesCronJobSensor:
         sensor = self._make_sensor(mock_coordinator, mock_client, mock_config_entry)
         sensor.hass = hass
         device_info = sensor.device_info
-        assert device_info["identifiers"] == {
+        assert device_info.identifiers == {
             ("kubernetes", "test_entry_id_namespace_default")
         }
-        assert device_info["name"] == "test-cluster: default"
+        assert device_info.name == "test-cluster: default"
 
     def test_native_value_scheduled(
         self, mock_config_entry, mock_client, mock_coordinator
@@ -2347,10 +2347,10 @@ class TestKubernetesJobSensor:
         sensor = self._make_sensor(mock_coordinator, mock_client, mock_config_entry)
         sensor.hass = hass
         device_info = sensor.device_info
-        assert device_info["identifiers"] == {
+        assert device_info.identifiers == {
             ("kubernetes", "test_entry_id_namespace_default")
         }
-        assert device_info["name"] == "test-cluster: default"
+        assert device_info.name == "test-cluster: default"
 
     def test_native_value_complete(
         self, mock_config_entry, mock_client, mock_coordinator
@@ -3763,10 +3763,10 @@ class TestCountSensorTable:
         assert sensor.unique_id == f"test_entry_id_{suffix}"
         assert sensor.native_unit_of_measurement == unit
         assert sensor.state_class == SensorStateClass.MEASUREMENT
-        assert sensor.device_info["identifiers"] == {
+        assert sensor.device_info.identifiers == {
             ("kubernetes", "test_entry_id_cluster")
         }
-        assert sensor.device_info["name"] == "test-cluster"
+        assert sensor.device_info.name == "test-cluster"
         assert sensor.native_value == expected
 
     @pytest.mark.parametrize("cls", [row[0] for row in _COUNT_SENSORS])
@@ -4172,7 +4172,7 @@ class TestKubernetesAlertSensor:
         assert sensor.extra_state_attributes == {attr: expected}
         assert attr in sensor._unrecorded_attributes
         assert sensor.should_poll is False
-        assert sensor.device_info["identifiers"] == {
+        assert sensor.device_info.identifiers == {
             ("kubernetes", "test_entry_id_cluster")
         }
 
