@@ -303,7 +303,7 @@ class TestKubernetesNodeConditionBinarySensor:
         """Test sensor is attached to the cluster device."""
         sensor = self._make_sensor(mock_coordinator, mock_config_entry)
         device_info = sensor.device_info
-        assert device_info["identifiers"] == {("kubernetes", "test_entry_id_cluster")}
+        assert device_info.identifiers == {("kubernetes", "test_entry_id_cluster")}
 
     def test_is_on_false_when_no_pressure(self, mock_coordinator, mock_config_entry):
         """Test is_on is False when the condition is not active."""

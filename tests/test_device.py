@@ -45,10 +45,10 @@ class TestDeviceInfo:
     def test_get_cluster_device_info(self, mock_config_entry):
         """Test cluster device info."""
         device_info = get_cluster_device_info(mock_config_entry)
-        assert device_info["identifiers"] == {("kubernetes", "test_entry_id_cluster")}
-        assert device_info["name"] == "test-cluster"
-        assert device_info["manufacturer"] == "Kubernetes"
-        assert device_info["model"] == "Cluster"
+        assert device_info.identifiers == {("kubernetes", "test_entry_id_cluster")}
+        assert device_info.name == "test-cluster"
+        assert device_info.manufacturer == "Kubernetes"
+        assert device_info.model == "Cluster"
 
     async def test_get_namespace_device_info(
         self, hass: HomeAssistant, mock_config_entry
@@ -56,23 +56,23 @@ class TestDeviceInfo:
         """Test namespace device info."""
         cluster_device = await get_or_create_cluster_device(hass, mock_config_entry)
         device_info = get_namespace_device_info(hass, mock_config_entry, "default")
-        assert device_info["identifiers"] == {
+        assert device_info.identifiers == {
             ("kubernetes", "test_entry_id_namespace_default")
         }
-        assert device_info["name"] == "test-cluster: default"
-        assert device_info["manufacturer"] == "Kubernetes"
-        assert device_info["model"] == "Namespace"
-        assert device_info["via_device_id"] == cluster_device.id
+        assert device_info.name == "test-cluster: default"
+        assert device_info.manufacturer == "Kubernetes"
+        assert device_info.model == "Namespace"
+        assert device_info.via_device_id == cluster_device.id
 
     def test_get_namespace_device_info_no_cluster_device(
         self, hass: HomeAssistant, mock_config_entry
     ):
         """Test namespace device info when cluster device does not exist yet."""
         device_info = get_namespace_device_info(hass, mock_config_entry, "default")
-        assert device_info["identifiers"] == {
+        assert device_info.identifiers == {
             ("kubernetes", "test_entry_id_namespace_default")
         }
-        assert device_info["via_device_id"] is None
+        assert device_info.via_device_id is None
 
 
 class TestGetAllNamespaces:
@@ -339,9 +339,9 @@ class TestClusterGroupingMode:
         device_info = get_namespace_device_info(hass, cluster_mode_entry, "default")
 
         assert device_info == get_cluster_device_info(cluster_mode_entry)
-        assert device_info["identifiers"] == {("kubernetes", "test_entry_id_cluster")}
-        assert device_info["name"] == "test-cluster"
-        assert device_info["model"] == "Cluster"
+        assert device_info.identifiers == {("kubernetes", "test_entry_id_cluster")}
+        assert device_info.name == "test-cluster"
+        assert device_info.model == "Cluster"
 
     async def test_no_namespace_device_is_created(
         self, hass: HomeAssistant, cluster_mode_entry

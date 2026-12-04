@@ -296,7 +296,7 @@ class TestKubernetesReplicaNumber:
     def test_device_info(self, hass: HomeAssistant, deployment_number):
         """Shares the namespace device with the matching switch."""
         deployment_number.hass = hass
-        assert deployment_number.device_info["name"] == "test-cluster: default"
+        assert deployment_number.device_info.name == "test-cluster: default"
 
     async def test_added_to_hass_subscribes(self, hass, deployment_number, coordinator):
         """The entity writes state on every coordinator update."""
