@@ -1,11 +1,11 @@
 # Home Assistant Kubernetes Integration
 
-[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
+[![Home Assistant Marketplace](https://img.shields.io/badge/Marketplace-Catalog-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![codecov](https://codecov.io/gh/tibuntu/homeassistant-kubernetes/graph/badge.svg)](https://codecov.io/gh/tibuntu/homeassistant-kubernetes)
 [![GitHub Release](https://img.shields.io/github/v/release/tibuntu/homeassistant-kubernetes)](https://github.com/tibuntu/homeassistant-kubernetes/releases/latest)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Tibuntu&repository=homeassistant-kubernetes)
+[![Open your Home Assistant instance and open this repository in the Marketplace (or HACS on Home Assistant 2026.10 and older).](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Tibuntu&repository=homeassistant-kubernetes)
 
 A Home Assistant integration for monitoring and controlling Kubernetes clusters.
 
@@ -42,11 +42,21 @@ The core features use only stable (GA) Kubernetes APIs (`apps/v1`, `batch/v1`, `
 
 ## Installation
 
-### HACS (Recommended)
+### Marketplace (Recommended, Home Assistant 2026.11+)
+
+Since Home Assistant 2026.11, HACS is built into Home Assistant as the [Marketplace](https://www.home-assistant.io/integrations/marketplace/) — there is nothing extra to install.
+
+1. Open **Settings → Marketplace** (or use the button above)
+2. Search for "Kubernetes" on the **Browse** tab and select **Install**
+3. The setup dialog opens right away, no restart needed — continue with [Setup](#setup) for the token it asks for
+
+### HACS (Home Assistant 2026.10 and older)
 
 1. Ensure [HACS](https://hacs.xyz/) is installed
 2. Search for "Kubernetes" and install
 3. Restart Home Assistant
+
+Upgrading Home Assistant to 2026.11 or newer moves the HACS installation, this integration included, into the Marketplace automatically.
 
 ### Manual Installation
 
@@ -111,7 +121,7 @@ The core features use only stable (GA) Kubernetes APIs (`apps/v1`, `batch/v1`, `
 ## Removal
 
 1. Go to **Settings → Devices & Services → Kubernetes**, open the ⋮ menu of each cluster entry and choose **Delete**. This removes its devices, entities and repair issues; the sidebar panel disappears with the last entry.
-2. Uninstall the integration in HACS (or delete `custom_components/kubernetes/`) and restart Home Assistant.
+2. Uninstall the integration: in the **Marketplace**, open its page and choose **⋮ → Uninstall** (Home Assistant also offers this when you delete the last entry in step 1); in HACS on Home Assistant 2026.10 and older, uninstall it there and restart; for a manual installation, delete `custom_components/kubernetes/` and restart.
 3. Remove the cluster-side RBAC: `helm uninstall ha-k8s-rbac --namespace homeassistant`, or `kubectl delete -f` on the four manifest URLs from step 1 of [Setup](#setup). Either way the token Secret is deleted and the token stops working; the `homeassistant` namespace itself stays (`kubectl delete namespace homeassistant` if nothing else lives there).
 
 ## Documentation
