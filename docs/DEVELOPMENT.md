@@ -162,7 +162,7 @@ The release PR bumps the version in `pyproject.toml`, `manifest.json`, the two f
 
 The commit must not be empty: pull requests are rebase-merged, and a rebase silently drops empty commits, so the footer never reaches `main` (this happened with #404). Attach the footer to a small real change instead — a documentation note, for example.
 
-Every release carries a `kubernetes.zip` asset, built from `custom_components/kubernetes/` by the `release-asset` job in `.github/workflows/release.yaml`. `hacs.json` sets `zip_release`, so HACS installs from that asset and shows its download count. If the job fails, attach it by hand:
+Every release carries a `kubernetes.zip` asset, built from `custom_components/kubernetes/` by the `release-asset` job in `.github/workflows/release.yaml`. `hacs.json` sets `zip_release`, so the Marketplace (and HACS on Home Assistant 2026.10 and older) installs from that asset and shows its download count. If the job fails, attach it by hand:
 
 ```bash
 git archive --format=zip -o kubernetes.zip vX.Y.Z:custom_components/kubernetes ':!kubernetes'
@@ -180,7 +180,7 @@ The chart (`chart/`) is versioned independently of the integration and is releas
 
 `appVersion` is the oldest integration release the chart supports. Raise it only when a chart release stops working with older integration releases. A feature that needs a new RBAC rule changes both `custom_components/` and `chart/` in one pull request: the chart is published when that pull request merges, the integration with its next release — name the chart version it needs in the integration's release notes.
 
-The chart never gets a GitHub Release, only the tag. HACS lists this repository's releases as integration versions and installs the `kubernetes.zip` asset from them, so a chart release would be offered to users as an integration update that cannot be installed.
+The chart never gets a GitHub Release, only the tag. The Marketplace (formerly HACS) lists this repository's releases as integration versions and installs the `kubernetes.zip` asset from them, so a chart release would be offered to users as an integration update that cannot be installed.
 
 ## Frontend Development
 
@@ -200,7 +200,7 @@ npm run build    # One-time build → custom_components/kubernetes/frontend/kube
 npm run dev      # Watch mode for development
 ```
 
-The built `kubernetes-panel.js` is committed to the repository so HACS users get a working panel without needing Node.js.
+The built `kubernetes-panel.js` is committed to the repository so Marketplace and HACS users get a working panel without needing Node.js.
 
 ### Lint & Format
 
