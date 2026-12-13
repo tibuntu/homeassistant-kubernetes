@@ -62,7 +62,7 @@ jobs:
       # committed manifests/ were rendered with this Helm version.
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
         with:
-          version: v4.3.2
+          version: v4.3.3
 
       - name: Lint every permission variant
         run: |
