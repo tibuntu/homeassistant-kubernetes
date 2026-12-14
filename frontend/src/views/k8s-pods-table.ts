@@ -268,6 +268,7 @@ export class K8sPodsTable extends K8sDataView<PodsResponse> {
   @state() private _logsCopied = false;
   @state() private _logsWrap = loadWrapPref();
   @state() private _logsAuto = false;
+  @state() private _logsQuery = "";
   private _logsTimer: ReturnType<typeof setInterval> | undefined;
   private _logsStick = true;
   // Drops responses of a request that a newer one has superseded.
@@ -468,6 +469,7 @@ export class K8sPodsTable extends K8sDataView<PodsResponse> {
     this._logsContainer = opts.container ?? containers[0] ?? "";
     this._logsPrevious = opts.previous ?? false;
     this._logsResult = null;
+    this._logsQuery = "";
     this._logsStick = true;
     void this._fetchLogs(true);
   }
@@ -543,6 +545,24 @@ export class K8sPodsTable extends K8sDataView<PodsResponse> {
     } catch {
       // Clipboard API needs a secure context (HTTPS); text stays selectable.
     }
+  }
+
+  /** Save the full fetched text (never the filtered view) as a file. */
+  private _downloadLogs(): void {
+    const target = this._logsTarget;
+    if (!target || !this._logsResult) return;
+    const name = this._logsContainer
+      ? `${target.pod_name}-${this._logsContainer}`
+      : target.pod_name;
+    const url = URL.createObjectURL(
+      new Blob([this._logsResult.logs], { type: "text/plain" }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${name}.log`;
+    a.click();
+    // Revoke after the click's download has started (Firefox needs the tick).
+    setTimeout(() => URL.revokeObjectURL(url));
   }
 
   protected willUpdate(changedProps: PropertyValues): void {
@@ -820,6 +840,11 @@ export class K8sPodsTable extends K8sDataView<PodsResponse> {
       .logs-output.wrap {
         white-space: pre-wrap;
         overflow-wrap: anywhere;
+      }
+
+      .logs-match-count {
+        font-size: 13px;
+        color: var(--secondary-text-color);
       }
 
       .logs-note {
@@ -1393,6 +1418,13 @@ export class K8sPodsTable extends K8sDataView<PodsResponse> {
     const target = this._logsTarget!;
     const result = this._logsResult;
     const logsClass = this._logsWrap ? "logs-output wrap" : "logs-output";
+    const query = this._logsQuery.toLowerCase();
+    const lines =
+      query && result?.logs ? result.logs.replace(/\n$/, "").split("\n") : [];
+    const matches = lines.filter((l) => l.toLowerCase().includes(query));
+    const shown = !query
+      ? result?.logs || "(no output)"
+      : matches.join("\n") || "(no matching lines)";
     return html`
       <div
         class="confirm-overlay"
@@ -1410,6 +1442,22 @@ export class K8sPodsTable extends K8sDataView<PodsResponse> {
             <span class="confirm-ref">${target.namespace}/${target.pod_name}</span>
           </h3>
           <div class="logs-controls">
+            <input
+              class="search-input logs-search"
+              type="text"
+              placeholder="Search logs..."
+              .value=${this._logsQuery}
+              @input=${(e: Event) => {
+                this._logsQuery = (e.target as HTMLInputElement).value;
+              }}
+            />
+            ${
+              query
+                ? html`<span class="logs-match-count"
+                    >${matches.length} of ${lines.length} lines</span
+                  >`
+                : nothing
+            }
             ${
               target.containers.length > 1
                 ? html`
@@ -1514,7 +1562,7 @@ export class K8sPodsTable extends K8sDataView<PodsResponse> {
             this._logsLoading && !result
               ? html`<ha-spinner></ha-spinner>`
               : result
-                ? html`<pre class=${logsClass}>${result.logs || "(no output)"}</pre>`
+                ? html`<pre class=${logsClass}>${shown}</pre>`
                 : nothing
           }
           <div class="confirm-actions">
@@ -1523,6 +1571,9 @@ export class K8sPodsTable extends K8sDataView<PodsResponse> {
             </button>
             <button @click=${this._copyLogs} ?disabled=${!result}>
               ${this._logsCopied ? "Copied" : "Copy"}
+            </button>
+            <button @click=${this._downloadLogs} ?disabled=${!result?.logs}>
+              Download
             </button>
             <button @click=${this._closeLogs}>Close</button>
           </div>
