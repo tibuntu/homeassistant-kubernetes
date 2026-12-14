@@ -12,6 +12,10 @@ export function navigate(url: string): void {
   );
 }
 
+/** Panel-relative target: the tab at `path` searched for `name`. */
+export const searchTarget = (path: string, name: string, extra = ""): string =>
+  `${path}?${extra}search=${encodeURIComponent(name)}`;
+
 /** One query parameter of the current URL (`null` when absent). */
 export function queryParam(name: string): string | null {
   return new URLSearchParams(location.search).get(name);

@@ -1,6 +1,6 @@
 import { html, css, nothing, PropertyValues } from "lit";
 import { customElement, state } from "lit/decorators.js";
-import { oneOf, queryParam } from "../utils/nav";
+import { navigate, oneOf, queryParam, searchTarget } from "../utils/nav";
 import { actionStyles } from "../styles/actions";
 import { K8sDataView } from "./base-view";
 import {
@@ -115,6 +115,13 @@ export class K8sNodesTable extends K8sDataView<NodesResponse> {
 
   private _toggleNode(nodeKey: string): void {
     this._expandedNodes = toggleInSet(this._expandedNodes, nodeKey);
+  }
+
+  // ponytail: the Pods search is a substring match, so `node-1` also lists
+  // pods on `node-10`; a dedicated `node=` filter if that ever matters.
+  private _showPods(e: Event, node: NodeData): void {
+    e.stopPropagation(); // the name sits inside the expandable row
+    navigate(`${this.prefix}${searchTarget("/pods", node.name)}`);
   }
 
   private _getConditions(node: NodeData): string[] {
@@ -298,6 +305,13 @@ export class K8sNodesTable extends K8sDataView<NodesResponse> {
         align-items: center;
         gap: 8px;
         --mdc-icon-size: 18px;
+      }
+
+      .node-link:hover,
+      .node-link:focus-visible {
+        color: var(--primary-color);
+        text-decoration: underline;
+        outline: none;
       }
 
       .node-ip {
@@ -687,7 +701,20 @@ export class K8sNodesTable extends K8sDataView<NodesResponse> {
             <ha-icon
               icon=${expanded ? "mdi:chevron-down" : "mdi:chevron-right"}
             ></ha-icon>
-            ${node.name}
+            <span
+              class="node-link"
+              role="button"
+              tabindex="0"
+              title="Show pods on this node"
+              @click=${(e: Event) => this._showPods(e, node)}
+              @keydown=${(e: KeyboardEvent) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  this._showPods(e, node);
+                }
+              }}
+              >${node.name}</span
+            >
             ${
               !node.schedulable
                 ? html`<span class="badge badge-unschedulable">Unschedulable</span>`
