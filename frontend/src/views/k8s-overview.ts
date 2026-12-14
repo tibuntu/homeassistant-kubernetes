@@ -3,7 +3,7 @@ import { customElement, state } from "lit/decorators.js";
 import { K8sDataView } from "./base-view";
 import { stateStyles, badgeStyles, clusterStyles, tableStyles } from "../styles/shared";
 import { formatRelative, toggleInSet, CONDITION_LABELS } from "../utils/format";
-import { navigate } from "../utils/nav";
+import { navigate, searchTarget } from "../utils/nav";
 
 interface AlertNodePressure {
   name: string;
@@ -110,10 +110,6 @@ const CARD_TARGETS: Record<string, string> = {
   ingresses: "/network?type=Ingress",
   services: "/network?type=Services",
 };
-
-/** Panel-relative target of an alert: the tab searched for the resource name. */
-const searchTarget = (path: string, name: string, extra = ""): string =>
-  `${path}?${extra}search=${encodeURIComponent(name)}`;
 
 const jobTarget = (job: AlertFailedJob): string =>
   searchTarget("/workloads", job.name, "category=jobs&");

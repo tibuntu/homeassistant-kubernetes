@@ -45,6 +45,41 @@ test("nodes show CPU and memory usage bars when metrics exist", async ({ page })
   ).toBeVisible();
 });
 
+test("a node name opens the pods tab searched for it, without toggling the row", async ({
+  page,
+}) => {
+  // Non-admin: the link is navigation, not a mutation.
+  await page.goto(`${HARNESS}/nodes?admin=0`);
+  const link = page.locator(".node-card .node-link", { hasText: "node-1" });
+  await link.click();
+  await expect(page.locator(".tab[active]")).toHaveText(/Pods/);
+  expect(await pathAndQuery(page)).toBe("/e2e/harness.html/pods?search=node-1");
+  await expect(page.locator(".search-input")).toHaveValue("node-1");
+
+  // The view is gone after navigating, so record what reaches the expandable
+  // row instead: the link's click and keys must never toggle it.
+  for (const activate of [
+    () => link.click(),
+    () => link.press("Enter"),
+    () => link.press(" "),
+  ]) {
+    await page.goBack();
+    await expect(link).toBeVisible();
+    await page.locator(".node-row").evaluate((row) => {
+      const w = window as unknown as { rowHits: number };
+      w.rowHits = 0;
+      for (const type of ["click", "keydown"])
+        row.addEventListener(type, () => w.rowHits++);
+    });
+    await activate();
+    await expect(page.locator(".tab[active]")).toHaveText(/Pods/);
+    expect(await pathAndQuery(page)).toBe("/e2e/harness.html/pods?search=node-1");
+    expect(
+      await page.evaluate(() => (window as unknown as { rowHits: number }).rowHits),
+    ).toBe(0);
+  }
+});
+
 test("overview lists restarting pods with their last termination", async ({ page }) => {
   await page.goto(HARNESS);
   const card = page.locator(".alert-card", { hasText: "default/worker-abc" });
