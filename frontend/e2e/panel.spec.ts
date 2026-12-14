@@ -606,6 +606,80 @@ test("pod logs keep the scroll position unless the view was at the bottom", asyn
   expect(await pre.evaluate((el) => el.scrollTop)).toBe(0);
 });
 
+const openDbLogs = async (page: Page) => {
+  await page
+    .locator("tr", { hasText: "db-0" })
+    .locator('button[title="Show logs"]')
+    .click();
+  await expect(page.locator(".logs-output")).toBeVisible();
+};
+
+test("pod logs search filters lines, counts matches and resets on reopen", async ({
+  page,
+}) => {
+  await page.goto(HARNESS);
+  await openTab(page, "Pods");
+  await page.evaluate(() => {
+    window.__k8s.logs = "GET /a 200\nGET /b 500\nPOST /c 500\nready\n";
+  });
+  await openDbLogs(page);
+  const pre = page.locator(".logs-output");
+  const search = page.locator(".logs-search");
+
+  await search.fill("500");
+  await expect(pre).toHaveText("GET /b 500\nPOST /c 500");
+  await expect(page.locator(".logs-match-count")).toHaveText("2 of 4 lines");
+  await expect(page.locator(".logs-dialog")).toBeVisible();
+
+  await search.fill("get");
+  await expect(pre).toHaveText("GET /a 200\nGET /b 500");
+
+  await search.fill("nope");
+  await expect(pre).toHaveText("(no matching lines)");
+
+  await search.fill("");
+  await expect(pre).toHaveText("GET /a 200\nGET /b 500\nPOST /c 500\nready\n");
+  await expect(page.locator(".logs-match-count")).toHaveCount(0);
+
+  await search.fill("ready");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".logs-dialog")).toHaveCount(0);
+  await openDbLogs(page);
+  await expect(search).toHaveValue("");
+  await expect(pre).toContainText("POST /c 500");
+});
+
+test("pod logs download saves the full unfiltered text", async ({ page }) => {
+  await page.goto(HARNESS);
+  await openTab(page, "Pods");
+  const text = "alpha\nbeta\ngamma\n";
+  await page.evaluate((t) => {
+    window.__k8s.logs = t;
+  }, text);
+  // Keep the Blob the dialog hands to createObjectURL (no node types for fs here).
+  await page.evaluate(() => {
+    const create = URL.createObjectURL;
+    URL.createObjectURL = (obj: Blob | MediaSource) => {
+      (window as unknown as { lastBlob: Blob }).lastBlob = obj as Blob;
+      return create(obj);
+    };
+  });
+  await openDbLogs(page);
+  await page.locator(".logs-search").fill("beta");
+  await expect(page.locator(".logs-output")).toHaveText("beta");
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.locator(".logs-dialog button", { hasText: "Download" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("db-0-db.log");
+  expect(
+    await page.evaluate(() =>
+      (window as unknown as { lastBlob: Blob }).lastBlob.text(),
+    ),
+  ).toBe(text);
+});
+
 test("pod logs failure shows an inline error in the dialog", async ({ page }) => {
   await page.goto(`${HARNESS}?fail=kubernetes/pods/logs`);
   await openTab(page, "Pods");
