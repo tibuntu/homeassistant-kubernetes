@@ -92,6 +92,7 @@ Enables all integration features:
 - Workload rollout restart (deployments, statefulsets, daemonsets)
 - Ingress, HTTPRoute, and Service monitoring (Network tab in the sidebar panel, with clickable URLs)
 - cert-manager Certificate monitoring (Certificate Problems sensor + Network tab; the TLS Secrets are never read)
+- PersistentVolumeClaim and StorageClass monitoring (PVC count, PVC Problems sensor + Storage tab)
 - Pod and Job deletion from the sidebar panel (requires Home Assistant admin role)
 - Node drain via the `drain_node` service (`pods/eviction`)
 - Cluster Events platform (`events`)
@@ -196,6 +197,7 @@ Every verb listed is one the integration requests, and `get` appears only where 
 | **namespaces** | `list` | ✅ | `list` only | Namespace discovery |
 | **events** | `list`, `watch` | ✅ | ❌ | Cluster Events platform (`watch`) and the panel's Events tab and the Events section of its pod and workload detail dialogs (`list`). Without it (e.g. `minimal`) the tab and the dialogs show a hint instead of events |
 | **services** | `list`, `watch` | ✅ | `list` only | Services Count sensor + Network tab in the sidebar panel |
+| **persistentvolumeclaims** | `list`, `watch` | ✅ | `list` only | PersistentVolumeClaims Count, PVC Problems sensor and the Storage tab. Without the rule (an upgrade without re-applying the RBAC) the bucket stays empty with a single warning in the log, and the watch raises the *Missing permissions* repair issue; re-apply the RBAC or disable **PersistentVolumeClaims** under *Disable data collection for* |
 
 ### Apps API Group (`apps`)
 
@@ -221,6 +223,12 @@ The panel's workload detail dialog reads one Deployment, StatefulSet or DaemonSe
 | Resource | Verbs | Full | Minimal | Purpose |
 |----------|-------|:----:|:-------:|---------|
 | **ingresses** | `list`, `watch` | ✅ | `list` only | Ingresses count sensor + Network tab in the sidebar panel |
+
+### Storage API Group (`storage.k8s.io`)
+
+| Resource | Verbs | Full | Minimal | Purpose |
+|----------|-------|:----:|:-------:|---------|
+| **storageclasses** | `list`, `watch` | ✅ | `list` only | Binding mode and default class, which decide whether a Pending claim counts for PVC Problems, and the StorageClasses table of the Storage tab. Cluster-scoped, so it needs the ClusterRole even when everything else is namespace-scoped. Shares the **PersistentVolumeClaims** opt-out |
 
 ### Gateway API Group (`gateway.networking.k8s.io`)
 
@@ -369,6 +377,9 @@ rules:
 - apiGroups: [""]
   resources: ["namespaces"]
   verbs: ["list"]
+- apiGroups: ["storage.k8s.io"]
+  resources: ["storageclasses"]
+  verbs: ["list", "watch"]
 - apiGroups: ["metrics.k8s.io"]
   resources: ["nodes"]
   verbs: ["list"]
@@ -401,7 +412,7 @@ rules:
   resources: ["pods/log"]
   verbs: ["get"]
 - apiGroups: [""]
-  resources: ["events", "services"]
+  resources: ["events", "services", "persistentvolumeclaims"]
   verbs: ["list", "watch"]
 - apiGroups: ["apps"]
   resources: ["deployments", "statefulsets", "daemonsets"]

@@ -10,6 +10,7 @@ RESTART_ALERT_THRESHOLD = 3
 RESTART_ALERT_WINDOW = timedelta(minutes=60)
 FAILED_JOB_ALERT_WINDOW = timedelta(hours=24)
 CERTIFICATE_RENEWAL_GRACE = timedelta(hours=24)
+PVC_PENDING_GRACE = timedelta(minutes=15)
 
 _PRESSURE_KEYS: tuple[str, ...] = (
     "memory_pressure",
@@ -228,6 +229,69 @@ def certificate_problems(
     return alerts
 
 
+def pvc_problem(
+    pvc: dict[str, Any],
+    storageclasses: dict[str, Any],
+    now: datetime | None = None,
+) -> str | None:
+    """Return why a PersistentVolumeClaim needs attention, else None.
+
+    ``Lost`` (its volume is gone) always counts. ``Pending`` counts once the
+    claim is older than ``PVC_PENDING_GRACE``, except while its StorageClass
+    binds ``WaitForFirstConsumer`` and no pod has been scheduled for it yet
+    (no ``selected_node``): such a claim waits for a consumer by design. A
+    claim without a class uses the default class; an unknown class (not
+    listed, or the explicit ``""``) binds immediately. While no StorageClass
+    is known at all, only explicitly classless claims are judged.
+    """
+    phase = pvc.get("phase")
+    if phase == "Lost":
+        return "Lost"
+    if phase != "Pending":
+        return None
+    created = _parse_time(pvc.get("creation_timestamp"))
+    if created is None or created > (now or datetime.now(UTC)) - PVC_PENDING_GRACE:
+        return None
+    class_name = pvc.get("storage_class")
+    if not storageclasses and class_name != "":
+        # No StorageClass listed (RBAC without the storageclasses rule, or
+        # none fetched yet): the binding mode is unknown, so don't guess.
+        # An explicitly classless claim needs no class to be judged.
+        return None
+    if class_name is None:
+        # ponytail: first default wins; Kubernetes discourages several defaults
+        storage_class = next(
+            (sc for sc in storageclasses.values() if sc.get("is_default")), None
+        )
+    else:
+        storage_class = storageclasses.get(class_name)
+    waits = (storage_class or {}).get("volume_binding_mode") == "WaitForFirstConsumer"
+    if waits and not pvc.get("selected_node"):
+        return None
+    return "Pending"
+
+
+def pvc_problems(
+    data: dict[str, Any], now: datetime | None = None
+) -> list[dict[str, Any]]:
+    """Return the PersistentVolumeClaims ``pvc_problem`` flags."""
+    storageclasses = data.get("storageclasses", {})
+    alerts = []
+    for pvc in data.get("pvcs", {}).values():
+        reason = pvc_problem(pvc, storageclasses, now)
+        if reason:
+            alerts.append(
+                {
+                    "name": pvc.get("name", ""),
+                    "namespace": pvc.get("namespace", "unknown"),
+                    "reason": reason,
+                    "storage_class": pvc.get("storage_class"),
+                    "creation_timestamp": pvc.get("creation_timestamp"),
+                }
+            )
+    return alerts
+
+
 def build_alerts(data: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """Build all alert lists for one cluster's coordinator data."""
     return {
@@ -237,6 +301,7 @@ def build_alerts(data: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
         "restarting_pods": restarting_pods(data),
         "failed_jobs": failed_jobs(data),
         "certificate_problems": certificate_problems(data),
+        "pvc_problems": pvc_problems(data),
     }
 
 

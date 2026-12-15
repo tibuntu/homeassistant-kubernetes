@@ -18,8 +18,9 @@ rules:
     resources: ["pods"]
     verbs: ["get", "list", "watch"]
   # events: Cluster Events platform + events in the pod detail dialog
+  # persistentvolumeclaims: PVC count, PVC Problems sensor, Storage tab
   - apiGroups: [""]
-    resources: ["nodes", "services", "events"]
+    resources: ["nodes", "services", "events", "persistentvolumeclaims"]
     verbs: ["list", "watch"]
   # namespaces: namespace selection in the config flow
   - apiGroups: [""]
@@ -37,6 +38,10 @@ rules:
     verbs: ["list", "watch"]
   - apiGroups: ["networking.k8s.io"]
     resources: ["ingresses"]
+    verbs: ["list", "watch"]
+  # StorageClasses: binding mode for the PVC Problems sensor, Storage tab
+  - apiGroups: ["storage.k8s.io"]
+    resources: ["storageclasses"]
     verbs: ["list", "watch"]
   # Gateway API HTTPRoutes and cert-manager Certificates are optional; the
   # rules are harmless when the CRDs are not installed. Secrets are never read.
@@ -76,7 +81,7 @@ rules:
     resources: ["pods"]
     verbs: ["get", "list"]
   - apiGroups: [""]
-    resources: ["nodes", "namespaces", "services"]
+    resources: ["nodes", "namespaces", "services", "persistentvolumeclaims"]
     verbs: ["list"]
   - apiGroups: ["apps"]
     resources: ["deployments", "statefulsets", "daemonsets"]
@@ -86,6 +91,9 @@ rules:
     verbs: ["list"]
   - apiGroups: ["networking.k8s.io"]
     resources: ["ingresses"]
+    verbs: ["list"]
+  - apiGroups: ["storage.k8s.io"]
+    resources: ["storageclasses"]
     verbs: ["list"]
   # Gateway API HTTPRoutes and cert-manager Certificates (CRDs may be absent)
   - apiGroups: ["gateway.networking.k8s.io"]

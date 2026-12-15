@@ -6,13 +6,21 @@ import "./views/k8s-overview";
 import "./views/k8s-nodes-table";
 import "./views/k8s-pods-table";
 import "./views/k8s-network";
+import "./views/k8s-storage";
 import "./views/k8s-events";
 import "./views/k8s-workloads";
 import "./views/k8s-settings";
 import { navigate } from "./utils/nav";
 
 type Tab =
-  "overview" | "nodes" | "workloads" | "pods" | "network" | "events" | "settings";
+  | "overview"
+  | "nodes"
+  | "workloads"
+  | "pods"
+  | "network"
+  | "storage"
+  | "events"
+  | "settings";
 
 const TABS = [
   { id: "overview", label: "Overview", icon: "mdi:view-dashboard" },
@@ -20,6 +28,7 @@ const TABS = [
   { id: "workloads", label: "Workloads", icon: "mdi:application-cog" },
   { id: "pods", label: "Pods", icon: "mdi:cube-outline" },
   { id: "network", label: "Network", icon: "mdi:lan" },
+  { id: "storage", label: "Storage", icon: "mdi:harddisk" },
   { id: "events", label: "Events", icon: "mdi:alert-outline" },
   { id: "settings", label: "Settings", icon: "mdi:cog" },
 ] as const satisfies { id: Tab; label: string; icon: string }[];
@@ -207,6 +216,11 @@ export class KubernetesPanel extends LitElement {
           .hass=${this.hass}
           .prefix=${this.route.prefix}
         ></k8s-network>`;
+      case "storage":
+        return html`<k8s-storage
+          .hass=${this.hass}
+          .prefix=${this.route.prefix}
+        ></k8s-storage>`;
       case "events":
         return html`<k8s-events
           .hass=${this.hass}

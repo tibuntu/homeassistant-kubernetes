@@ -251,6 +251,24 @@ class TestCertificates:
         assert exc_info.value.status == 404
 
 
+class TestStorage:
+    async def test_get_pvcs_finds_test_pvc(self, k8s_client):
+        pvcs = await k8s_client.get_pvcs()
+        pvc = next(p for p in pvcs if p["name"] == "test-pvc")
+        assert pvc["namespace"] == "default"
+        assert pvc["requested"] == "1Mi"
+        assert pvc["access_modes"] == ["ReadWriteOnce"]
+        assert await k8s_client.get_pvcs_count() >= 1
+
+    async def test_get_storage_classes_finds_kind_default(self, k8s_client):
+        # kind installs local-path as its default class, cluster-scoped, so
+        # the list works in per-namespace mode too.
+        classes = await k8s_client.get_storage_classes()
+        default = next(c for c in classes if c["is_default"])
+        assert default["volume_binding_mode"] == "WaitForFirstConsumer"
+        assert default["provisioner"]
+
+
 class TestHPAs:
     async def test_get_hpas_finds_target_deployment(self, k8s_client):
         hpas = await k8s_client.get_hpas()

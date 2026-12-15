@@ -134,6 +134,7 @@ FULLY_DISABLEABLE_RESOURCES = frozenset(
         "hpas",
         "httproutes",
         "certificates",
+        "pvcs",
     }
 )
 # All categories offered in the options flow. "metrics" gates the Metrics API
@@ -152,6 +153,7 @@ DISABLABLE_RESOURCES = (
     "hpas",
     "httproutes",
     "certificates",
+    "pvcs",
     "metrics",
     "counts",
 )

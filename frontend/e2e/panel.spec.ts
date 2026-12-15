@@ -1431,3 +1431,44 @@ test("events tab notes a failed cluster without the RBAC hint", async ({ page })
   await expect(page.locator(".inline-error")).toHaveText("Failed to load events.");
   await expect(page.locator(".events-forbidden")).toHaveCount(0);
 });
+
+test("storage tab lists PVCs and StorageClasses and filters problems", async ({
+  page,
+}) => {
+  await page.goto(HARNESS);
+  await openTab(page, "Storage");
+
+  const rows = page.locator(".pvc-table tbody tr");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.filter({ hasText: "db-data" })).toContainText("RWO");
+  await expect(
+    rows.filter({ hasText: "cache-data" }).locator(".badge-failed"),
+  ).toHaveText("Pending");
+  const sc = page.locator(".sc-table tbody tr", { hasText: "local-path" });
+  await expect(sc).toContainText("WaitForFirstConsumer");
+  await expect(sc.locator(".badge")).toHaveText("default");
+
+  await page.locator(".filter-chip", { hasText: "Problems" }).click();
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("cache-data");
+  expect(await pathAndQuery(page)).toBe(`${HARNESS}/storage?status=problems`);
+
+  await page.goto(`${HARNESS}/storage?status=bogus&search=db`);
+  await expect(page.locator(".filter-chip[active]")).toHaveText("All");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("db-data");
+});
+
+test("overview PVC alert and count card open the Storage tab", async ({ page }) => {
+  await page.goto(HARNESS);
+  const card = page.locator(".alert-card", { hasText: "default/cache-data" });
+  await expect(card).toContainText("Pending for more than 15 minutes, class fast");
+  await card.click();
+  await expect(page.locator(".tab[active]")).toHaveText(/Storage/);
+  await expect(page.locator(".search-input")).toHaveValue("cache-data");
+  await expect(page.locator(".pvc-table tbody tr")).toHaveCount(1);
+
+  await page.goto(HARNESS);
+  await page.locator('.count-card[title="Show PVCs"]').click();
+  expect(await pathAndQuery(page)).toBe(`${HARNESS}/storage`);
+});

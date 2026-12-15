@@ -50,6 +50,13 @@ interface AlertCertificate {
   not_after: string | null;
 }
 
+interface AlertPvc {
+  name: string;
+  namespace: string;
+  reason: string;
+  storage_class: string | null;
+}
+
 interface ClusterAlerts {
   nodes_with_pressure: AlertNodePressure[];
   degraded_workloads: AlertDegradedWorkload[];
@@ -57,6 +64,7 @@ interface ClusterAlerts {
   restarting_pods: AlertRestartingPod[];
   failed_jobs: AlertFailedJob[];
   certificate_problems: AlertCertificate[];
+  pvc_problems: AlertPvc[];
 }
 
 interface ClusterOverview {
@@ -84,6 +92,7 @@ const RESOURCE_ICONS: Record<string, string> = {
   jobs: "mdi:briefcase-check",
   ingresses: "mdi:earth",
   services: "mdi:swap-horizontal",
+  pvcs: "mdi:harddisk",
 };
 
 const RESOURCE_LABELS: Record<string, string> = {
@@ -96,6 +105,7 @@ const RESOURCE_LABELS: Record<string, string> = {
   jobs: "Jobs",
   ingresses: "Ingresses",
   services: "Services",
+  pvcs: "PVCs",
 };
 
 /** Panel-relative target of a count card: tab path plus filter preset. */
@@ -109,6 +119,7 @@ const CARD_TARGETS: Record<string, string> = {
   jobs: "/workloads?category=jobs",
   ingresses: "/network?type=Ingress",
   services: "/network?type=Services",
+  pvcs: "/storage",
 };
 
 const jobTarget = (job: AlertFailedJob): string =>
@@ -116,6 +127,9 @@ const jobTarget = (job: AlertFailedJob): string =>
 
 const certificateTarget = (cert: AlertCertificate): string =>
   searchTarget("/network", cert.name, "type=Certificate&");
+
+const pvcTarget = (pvc: AlertPvc): string =>
+  searchTarget("/storage", pvc.name, `namespace=${encodeURIComponent(pvc.namespace)}&`);
 
 const CERTIFICATE_REASONS: Record<string, string> = {
   Expired: "Expired",
@@ -435,7 +449,8 @@ export class K8sOverview extends K8sDataView<OverviewResponse> {
       cluster.alerts.failed_pods.length +
       cluster.alerts.restarting_pods.length +
       cluster.alerts.failed_jobs.length +
-      cluster.alerts.certificate_problems.length;
+      cluster.alerts.certificate_problems.length +
+      cluster.alerts.pvc_problems.length;
 
     return html`
       <div class="cluster-section">
@@ -497,8 +512,9 @@ export class K8sOverview extends K8sDataView<OverviewResponse> {
                 experiencing memory, disk, or PID pressure; workloads with fewer ready
                 replicas than desired or a stalled rollout; pods in a failed or broken
                 state; pods stuck in a restart loop; recently failed Jobs; and
-                certificates that are not ready, overdue for renewal or expired. Click
-                an alert to open the matching tab.
+                certificates that are not ready, overdue for renewal or expired; and
+                PersistentVolumeClaims that are lost or stuck pending. Click an alert to
+                open the matching tab.
               </div>
             </span>
           </div>
@@ -570,6 +586,7 @@ export class K8sOverview extends K8sDataView<OverviewResponse> {
       "jobs",
       "ingresses",
       "services",
+      "pvcs",
     ];
 
     return html`
@@ -730,6 +747,29 @@ export class K8sOverview extends K8sDataView<OverviewResponse> {
                     ? `, not after ${new Date(cert.not_after).toLocaleString()}`
                     : ""
                 }
+              </div>
+            </div>
+          </div>
+        `,
+      )}
+      ${alerts.pvc_problems.map(
+        (pvc) => html`
+          <div
+            class="alert-card alert-error"
+            role="button"
+            tabindex="0"
+            @click=${() => this._go(entryId, pvcTarget(pvc))}
+            @keydown=${(e: KeyboardEvent) => this._goOnKey(e, entryId, pvcTarget(pvc))}
+          >
+            <ha-icon icon="mdi:harddisk-remove"></ha-icon>
+            <div>
+              <div class="alert-title">PVC: ${pvc.namespace}/${pvc.name}</div>
+              <div class="alert-detail">
+                ${
+                  pvc.reason === "Lost"
+                    ? "Lost: its volume is gone"
+                    : "Pending for more than 15 minutes"
+                }${pvc.storage_class ? `, class ${pvc.storage_class}` : ""}
               </div>
             </div>
           </div>

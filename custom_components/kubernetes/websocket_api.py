@@ -15,7 +15,7 @@ from homeassistant.exceptions import Unauthorized
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 import voluptuous as vol
 
-from .alerts import build_alerts, job_state
+from .alerts import build_alerts, job_state, pvc_problem
 from .const import (
     CONF_CLUSTER_NAME,
     CONF_DEVICE_GROUPING_MODE,
@@ -97,6 +97,7 @@ _NAMESPACED_KEYS: tuple[str, ...] = (
     "jobs",
     "ingresses",
     "services",
+    "pvcs",
 )
 # All resource buckets counted in the cluster-wide overview (nodes are
 # cluster-scoped, so they're not part of the namespace breakdown above).
@@ -157,6 +158,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_services_list)
     websocket_api.async_register_command(hass, websocket_httproutes_list)
     websocket_api.async_register_command(hass, websocket_certificates_list)
+    websocket_api.async_register_command(hass, websocket_storage_list)
     websocket_api.async_register_command(hass, websocket_config_list)
     websocket_api.async_register_command(hass, websocket_delete_pod)
     websocket_api.async_register_command(hass, websocket_pods_describe)
@@ -289,6 +291,29 @@ async def websocket_certificates_list(
     connection.send_result(msg["id"], result)
 
 
+@_require_panel_access
+@websocket_api.websocket_command({vol.Required("type"): "kubernetes/storage/list"})
+@websocket_api.async_response
+async def websocket_storage_list(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Return PVCs (with their ``problem`` reason) and StorageClasses."""
+    result = _list_data(hass, "storageclasses")
+    # _list_data builds one cluster per loaded entry, in the same order.
+    for cluster, entry in zip(
+        result["clusters"], get_loaded_entries(hass), strict=True
+    ):
+        data = entry.runtime_data.coordinator.data or {}
+        classes = data.get("storageclasses", {})
+        cluster["pvcs"] = [
+            {**pvc, "problem": pvc_problem(pvc, classes)}
+            for pvc in data.get("pvcs", {}).values()
+        ]
+    connection.send_result(msg["id"], result)
+
+
 def _get_cluster_overview_data(hass: HomeAssistant) -> dict[str, Any]:
     """Gather cluster overview data from all config entries."""
     clusters: list[dict[str, Any]] = []
@@ -378,6 +403,7 @@ def _empty_alerts() -> dict[str, list[Any]]:
         "restarting_pods": [],
         "failed_jobs": [],
         "certificate_problems": [],
+        "pvc_problems": [],
     }
 
 

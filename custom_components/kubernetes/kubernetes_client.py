@@ -1343,6 +1343,59 @@ class KubernetesClient:
             _LOGGER.warning("Failed to parse HTTPRoute item: %s", ex)
             return None
 
+    def _parse_pvc_item(self, item: dict[str, Any]) -> dict[str, Any] | None:
+        """Parse a single raw PersistentVolumeClaim object."""
+        try:
+            metadata = item["metadata"]
+            spec = item.get("spec") or {}
+            status = item.get("status") or {}
+            annotations = metadata.get("annotations") or {}
+            return {
+                "name": metadata["name"],
+                "namespace": metadata["namespace"],
+                "phase": status.get("phase") or "Pending",
+                # None: no class set (the default class may still be assigned);
+                # "": explicitly classless, binds only to a pre-created PV.
+                "storage_class": spec.get("storageClassName"),
+                "requested": ((spec.get("resources") or {}).get("requests") or {}).get(
+                    "storage"
+                ),
+                "capacity": (status.get("capacity") or {}).get("storage"),
+                "access_modes": status.get("accessModes")
+                or spec.get("accessModes")
+                or [],
+                "volume_name": spec.get("volumeName") or None,
+                # Set by the scheduler once a pod using a WaitForFirstConsumer
+                # claim was placed: from then on provisioning is expected.
+                "selected_node": annotations.get("volume.kubernetes.io/selected-node"),
+                "creation_timestamp": metadata.get("creationTimestamp", ""),
+            }
+        except Exception as ex:
+            _LOGGER.warning("Failed to parse PersistentVolumeClaim item: %s", ex)
+            return None
+
+    def _parse_storageclass_item(self, item: dict[str, Any]) -> dict[str, Any] | None:
+        """Parse a single raw StorageClass (storage.k8s.io/v1) object."""
+        try:
+            metadata = item["metadata"]
+            annotations = metadata.get("annotations") or {}
+            return {
+                "name": metadata["name"],
+                "provisioner": item.get("provisioner", ""),
+                "volume_binding_mode": item.get("volumeBindingMode") or "Immediate",
+                "reclaim_policy": item.get("reclaimPolicy") or "Delete",
+                "allow_volume_expansion": bool(item.get("allowVolumeExpansion")),
+                "is_default": "true"
+                in (
+                    annotations.get("storageclass.kubernetes.io/is-default-class"),
+                    annotations.get("storageclass.beta.kubernetes.io/is-default-class"),
+                ),
+                "creation_timestamp": metadata.get("creationTimestamp", ""),
+            }
+        except Exception as ex:
+            _LOGGER.warning("Failed to parse StorageClass item: %s", ex)
+            return None
+
     def _parse_certificate_item(self, item: dict[str, Any]) -> dict[str, Any] | None:
         """Parse a single raw cert-manager (cert-manager.io/v1) Certificate object.
 
@@ -2537,6 +2590,53 @@ class KubernetesClient:
             return result
         except Exception as ex:
             self._log_error("get services", ex, level=logging.DEBUG)
+            raise
+
+    async def get_pvcs_count(self) -> int:
+        """Get the count of PersistentVolumeClaims in the namespace(s)."""
+        try:
+            result = await self._fetch_resource_count(
+                "api/v1", "persistentvolumeclaims"
+            )
+            self._log_success("get pvcs count", f"count: {result}")
+            return result
+        except Exception as ex:
+            self._log_error("get pvcs count", ex, level=logging.DEBUG)
+            raise
+
+    async def get_pvcs(self) -> list[dict[str, Any]]:
+        """Get all PersistentVolumeClaims in the namespace(s)."""
+        try:
+            result = await self._fetch_resource_list(
+                "api/v1", "persistentvolumeclaims", self._parse_pvc_item
+            )
+            if result:
+                self._log_success("get pvcs", f"retrieved {len(result)} pvcs")
+            return result
+        except Exception as ex:
+            # A 403 (RBAC not re-applied) is reported once per episode by the
+            # coordinator — logging it here would repeat on every poll.
+            if not (isinstance(ex, KubernetesApiError) and ex.status == 403):
+                self._log_error("get pvcs", ex)
+            raise
+
+    async def get_storage_classes(self) -> list[dict[str, Any]]:
+        """Get all StorageClasses (cluster-scoped, also in per-namespace mode)."""
+        try:
+            result = await self._fetch_resource_list(
+                "apis/storage.k8s.io/v1",
+                "storageclasses",
+                self._parse_storageclass_item,
+                cluster_scoped=True,
+            )
+            if result:
+                self._log_success(
+                    "get storageclasses", f"retrieved {len(result)} storageclasses"
+                )
+            return result
+        except Exception as ex:
+            if not (isinstance(ex, KubernetesApiError) and ex.status == 403):
+                self._log_error("get storageclasses", ex)
             raise
 
     async def get_hpas(self) -> list[dict[str, Any]]:

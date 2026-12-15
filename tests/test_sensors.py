@@ -37,6 +37,8 @@ from custom_components.kubernetes.sensor import (
     KubernetesPodSensor,
     KubernetesPodsSensor,
     KubernetesProblemPodsSensor,
+    KubernetesPVCProblemsSensor,
+    KubernetesPVCsSensor,
     KubernetesRestartingPodsSensor,
     KubernetesServicesSensor,
     KubernetesStatefulSetsSensor,
@@ -101,8 +103,8 @@ class TestSensorSetup:
         # Should add base sensors plus node sensors
         mock_add_entities.assert_called_once()
         sensors = mock_add_entities.call_args[0][0]
-        # 9 base + 6 alert + (1 node sensor + 4 node usage sensors) per node
-        expected_count = 9 + 6 + 5 * len(mock_coordinator.get_all_nodes_data())
+        # 10 base + 7 alert + (1 node sensor + 4 node usage sensors) per node
+        expected_count = 10 + 7 + 5 * len(mock_coordinator.get_all_nodes_data())
         assert len(sensors) == expected_count
 
     async def test_async_setup_entry_binary_sensor_success(
@@ -227,6 +229,7 @@ class TestDisabledResourceGating:
             "test_entry_id_restarting_pods",
             "test_entry_id_failed_jobs",
             "test_entry_id_certificate_problems",
+            "test_entry_id_pvc_problems",
         }
 
     @pytest.mark.parametrize(
@@ -3274,8 +3277,8 @@ class TestAsyncSetupEntryWithResources:
         await async_setup_entry(hass, mock_config_entry, mock_add_entities)
 
         sensors = mock_add_entities.call_args[0][0]
-        # 9 aggregate + 6 alerts + 1 node + 4 node usage + 2 pods + 1 daemonset + 2 status + 6 metrics + 1 cronjob + 1 job = 33
-        assert len(sensors) == 33
+        # 10 aggregate + 7 alerts + 1 node + 4 node usage + 2 pods + 1 daemonset + 2 status + 6 metrics + 1 cronjob + 1 job = 35
+        assert len(sensors) == 35
 
     async def test_stores_add_entities_callback(
         self, hass, mock_config_entry, rich_coordinator, mock_client, setup_rich_data
@@ -3702,6 +3705,8 @@ _COUNT_DATA = {
     "ingresses": {"a": {}},
     "ingresses_count": 4,
     "services": {"a": {}, "b": {}, "c": {}},
+    "pvcs": {"a": {}},
+    "pvcs_count": 7,
 }
 
 _COUNT_SENSORS = [
@@ -3732,11 +3737,12 @@ _COUNT_SENSORS = [
     (KubernetesJobsSensor, "Jobs Count", "jobs_count", "jobs", 2),
     (KubernetesIngressesSensor, "Ingresses Count", "ingresses_count", "ingresses", 4),
     (KubernetesServicesSensor, "Services Count", "services_count", "services", 3),
+    (KubernetesPVCsSensor, "PersistentVolumeClaims Count", "pvcs_count", "pvcs", 7),
 ]
 
 
 class TestCountSensorTable:
-    """The nine count sensors share KubernetesCountSensor; pin their identity."""
+    """The ten count sensors share KubernetesCountSensor; pin their identity."""
 
     @pytest.mark.parametrize(
         ("cls", "name", "suffix", "unit", "expected"), _COUNT_SENSORS
@@ -3800,6 +3806,7 @@ class TestCountSensorTable:
                 "jobs",
                 "ingresses",
                 "services",
+                "pvcs",
             )
         }
         assert sensor.native_value == 0
@@ -3811,6 +3818,7 @@ class TestCountSensorTable:
             (KubernetesJobsSensor, "jobs"),
             (KubernetesIngressesSensor, "ingresses"),
             (KubernetesServicesSensor, "services"),
+            (KubernetesPVCsSensor, "pvcs"),
         ],
     )
     def test_fully_disableable_types_prefer_count_key(
@@ -4034,6 +4042,16 @@ _ALERT_DATA = {
         },
         "default_ok": {"name": "ok", "namespace": "default", "ready": True},
     },
+    "pvcs": {
+        "default_data": {
+            "name": "data",
+            "namespace": "default",
+            "phase": "Lost",
+            "storage_class": "fast",
+            "creation_timestamp": "2026-01-01T00:00:00Z",
+        },
+        "default_ok": {"name": "ok", "namespace": "default", "phase": "Bound"},
+    },
     "deployments": {
         "default_web": {
             "name": "web",
@@ -4150,6 +4168,20 @@ class TestKubernetesAlertSensor:
                     }
                 ],
             ),
+            (
+                KubernetesPVCProblemsSensor,
+                "pvc_problems",
+                "pvcs",
+                [
+                    {
+                        "name": "data",
+                        "namespace": "default",
+                        "reason": "Lost",
+                        "storage_class": "fast",
+                        "creation_timestamp": "2026-01-01T00:00:00Z",
+                    }
+                ],
+            ),
         ],
     )
     def test_value_and_attributes(
@@ -4221,6 +4253,7 @@ class TestKubernetesAlertSensor:
                     "daemonsets",
                     "jobs",
                     "certificates",
+                    "pvcs",
                 ]
             }
         )

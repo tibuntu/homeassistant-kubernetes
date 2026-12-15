@@ -47,6 +47,11 @@ def _client() -> MagicMock:
     client.get_certificates = AsyncMock(
         return_value=[{"name": "web-tls", "namespace": "default", "ready": False}]
     )
+    # A lost PVC, so the PVC Problems sensor has a list
+    client.get_pvcs = AsyncMock(
+        return_value=[{"name": "data", "namespace": "default", "phase": "Lost"}]
+    )
+    client.get_storage_classes = AsyncMock(return_value=[])
     client.get_nodes = AsyncMock(return_value=[{"name": "node-1", "status": "Ready"}])
     client.get_node_metrics = AsyncMock(
         return_value={"node-1": {"cpu": 100, "memory": 512}}
@@ -114,6 +119,9 @@ async def test_all_entities_provided_after_reload(
 
         assert registry.async_get_entity_id(
             "sensor", DOMAIN, f"{entry.entry_id}_certificate_problems"
+        )
+        assert registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{entry.entry_id}_pvc_problems"
         )
 
         assert await hass.config_entries.async_reload(entry.entry_id)

@@ -167,13 +167,21 @@ _NAMESPACED_WATCH_RESOURCES: tuple[tuple[str, str, str, str], ...] = (
         "certificates",
         "_parse_certificate_item",
     ),
+    ("pvcs", "api/v1", "persistentvolumeclaims", "_parse_pvc_item"),
 )
 
-# Buckets backed by an optional CRD and fetched best-effort by
-# _fetch_optional: bucket -> (client method, resource label, API name).
+# Cluster-scoped buckets, keyed by name instead of "{namespace}_{name}".
+_CLUSTER_SCOPED = frozenset({"nodes", "storageclasses"})
+
+# Buckets fetched best-effort by _fetch_optional: bucket -> (client method,
+# resource label, API name). HTTPRoutes and Certificates are optional CRDs;
+# PVCs and StorageClasses are always served, but a ServiceAccount whose RBAC
+# predates them gets 403, which must not take every entity down.
 _OPTIONAL_FETCHES: dict[str, tuple[str, str, str]] = {
     "httproutes": ("get_httproutes", "HTTPRoutes", "Gateway API"),
     "certificates": ("get_certificates", "Certificates", "cert-manager"),
+    "pvcs": ("get_pvcs", "PersistentVolumeClaims", "The core API"),
+    "storageclasses": ("get_storage_classes", "StorageClasses", "storage.k8s.io"),
 }
 
 
@@ -373,12 +381,12 @@ class KubernetesDataCoordinator(DataUpdateCoordinator):
         return hpas
 
     async def _fetch_optional(self, bucket: str) -> list[dict[str, Any]]:
-        """Fetch an optional-CRD bucket (HTTPRoutes, Certificates) best-effort.
+        """Fetch a best-effort bucket (see ``_OPTIONAL_FETCHES``).
 
-        Many clusters do not install these CRDs, and no entity is derived
-        from which items exist (the Certificate Problems sensor only counts
-        them and exists regardless), so a failure must never fail the poll
-        cycle: a missing CRD
+        Many clusters do not install the CRDs, older RBAC lacks the PVC and
+        StorageClass rules, and no entity is derived from which items exist
+        (the problem sensors only count them and exist regardless), so a
+        failure must never fail the poll cycle: a missing CRD
         (404) or RBAC rule (403) means "none", logged once per episode, and
         any other failure keeps the previous bucket (the client logs it,
         deduplicated).
@@ -405,7 +413,10 @@ class KubernetesDataCoordinator(DataUpdateCoordinator):
                         "options",
                         label,
                         label,
-                        label,
+                        # StorageClasses share the PVC opt-out.
+                        "PersistentVolumeClaims"
+                        if bucket == "storageclasses"
+                        else label,
                     )
             return []
         self._optional_status[bucket] = None
@@ -490,6 +501,13 @@ class KubernetesDataCoordinator(DataUpdateCoordinator):
                     if "certificates" in disabled
                     else await self._fetch_optional("certificates")
                 )
+                # StorageClasses only serve the PVC rules, so they share its
+                # opt-out.
+                pvcs: list[dict[str, Any]] = []
+                storageclasses: list[dict[str, Any]] = []
+                if "pvcs" not in disabled:
+                    pvcs = await self._fetch_optional("pvcs")
+                    storageclasses = await self._fetch_optional("storageclasses")
 
                 _LOGGER.debug("Starting to fetch detailed node information")
                 nodes = await self.client.get_nodes()
@@ -581,6 +599,8 @@ class KubernetesDataCoordinator(DataUpdateCoordinator):
                     "certificates": {
                         f"{c['namespace']}_{c['name']}": c for c in certificates
                     },
+                    "pvcs": {f"{p['namespace']}_{p['name']}": p for p in pvcs},
+                    "storageclasses": {sc["name"]: sc for sc in storageclasses},
                     "nodes": {node["name"]: node for node in nodes},
                     "pods": {f"{pod['namespace']}_{pod['name']}": pod for pod in pods},
                     "pods_count": pods_count,
@@ -607,6 +627,17 @@ class KubernetesDataCoordinator(DataUpdateCoordinator):
                         ] = await self.client.get_ingresses_count()
                     if "services" in disabled:
                         data["services_count"] = await self.client.get_services_count()
+                    if "pvcs" in disabled:
+                        try:
+                            data["pvcs_count"] = await self.client.get_pvcs_count()
+                        except KubernetesApiError as ex:
+                            # Same 403 tolerance as the enabled path
+                            # (_fetch_optional): RBAC predating PVCs must not
+                            # fail the poll. The sensor then counts the empty
+                            # bucket.
+                            if ex.status != 403:
+                                raise
+                            _LOGGER.debug("Counting PVCs is forbidden")
 
                 _LOGGER.debug(
                     "Successfully updated Kubernetes data: %d deployments, %d statefulsets, %d daemonsets, %d cronjobs, %d jobs, %d ingresses, %d services, %d pods (detailed: %d), %d nodes (detailed: %d)",
@@ -747,6 +778,7 @@ class KubernetesDataCoordinator(DataUpdateCoordinator):
                 "jobs_count",
                 "ingresses_count",
                 "services_count",
+                "pvcs_count",
             ):
                 expected.add(f"{eid}_{suffix}")
 
@@ -769,6 +801,8 @@ class KubernetesDataCoordinator(DataUpdateCoordinator):
             expected.add(f"{eid}_failed_jobs")
         if "certificates" not in disabled:
             expected.add(f"{eid}_certificate_problems")
+        if "pvcs" not in disabled:
+            expected.add(f"{eid}_pvc_problems")
 
         # Node sensors + schedulable switches + node condition binary sensors.
         # The schedulable switch survives the "nodes" opt-out.
@@ -960,9 +994,18 @@ class KubernetesDataCoordinator(DataUpdateCoordinator):
         # Fully-off resources are not fetched — don't watch them either.
         # Sensors-off resources keep their watch (switches consume the data).
         skipped = self._disabled & FULLY_DISABLEABLE_RESOURCES
+        if "pvcs" in skipped:
+            skipped |= {"storageclasses"}
 
-        # Cluster-scoped: nodes always use the cluster-wide endpoint
+        # Cluster-scoped: always the cluster-wide endpoint
         configs.append(("nodes", f"{base_url}/api/v1/nodes", client._parse_node_item))
+        configs.append(
+            (
+                "storageclasses",
+                f"{base_url}/apis/storage.k8s.io/v1/storageclasses",
+                client._parse_storageclass_item,
+            )
+        )
 
         # Namespace-scoped resources, one watch per (resource, namespace) —
         # or per resource only, when monitoring the whole cluster.
@@ -1257,7 +1300,7 @@ class KubernetesDataCoordinator(DataUpdateCoordinator):
             try:
                 result = parse_fn(item)
                 if result:
-                    if resource_type == "nodes":
+                    if resource_type in _CLUSTER_SCOPED:
                         key = result["name"]
                     else:
                         # Namespaced resources are keyed "{namespace}_{name}"
@@ -1272,7 +1315,7 @@ class KubernetesDataCoordinator(DataUpdateCoordinator):
                     meta = item["metadata"]
                     failed_keys.add(
                         meta["name"]
-                        if resource_type == "nodes"
+                        if resource_type in _CLUSTER_SCOPED
                         else f"{meta['namespace']}_{meta['name']}"
                     )
                 except Exception:
@@ -1322,7 +1365,7 @@ class KubernetesDataCoordinator(DataUpdateCoordinator):
         metadata = obj.get("metadata", {})
         name = metadata.get("name", "")
         namespace = metadata.get("namespace", "")
-        key = name if resource_type == "nodes" else f"{namespace}_{name}"
+        key = name if resource_type in _CLUSTER_SCOPED else f"{namespace}_{name}"
 
         if event_type in ("ADDED", "MODIFIED"):
             try:

@@ -25,6 +25,7 @@ from .alerts import (
     job_state,
     nodes_under_pressure,
     problem_pods,
+    pvc_problems,
     restarting_pods,
 )
 from .const import (
@@ -76,6 +77,7 @@ async def async_setup_entry(
                     KubernetesJobsSensor(coordinator, client, config_entry),
                     KubernetesIngressesSensor(coordinator, client, config_entry),
                     KubernetesServicesSensor(coordinator, client, config_entry),
+                    KubernetesPVCsSensor(coordinator, client, config_entry),
                 ]
             )
 
@@ -104,6 +106,10 @@ async def async_setup_entry(
         if "certificates" not in disabled:
             sensors.append(
                 KubernetesCertificateProblemsSensor(coordinator, client, config_entry)
+            )
+        if "pvcs" not in disabled:
+            sensors.append(
+                KubernetesPVCProblemsSensor(coordinator, client, config_entry)
             )
 
         # Ensure cluster device exists (coordinator already refreshed in __init__.py)
@@ -686,6 +692,15 @@ class KubernetesServicesSensor(KubernetesCountSensor):
     _bucket = "services"
 
 
+class KubernetesPVCsSensor(KubernetesCountSensor):
+    """Sensor for Kubernetes PersistentVolumeClaims count."""
+
+    _attr_native_unit_of_measurement = "pvcs"
+    _unique_suffix = "pvcs_count"
+    _count_key = "pvcs_count"
+    _bucket = "pvcs"
+
+
 class KubernetesAlertSensor(KubernetesBaseSensor):
     """Cluster-wide alert count; subclasses only set the class attributes.
 
@@ -804,6 +819,18 @@ class KubernetesCertificateProblemsSensor(KubernetesAlertSensor):
 
     def _compute(self, data: dict[str, Any]) -> list[dict[str, Any]]:
         return certificate_problems(data)
+
+
+class KubernetesPVCProblemsSensor(KubernetesAlertSensor):
+    """PersistentVolumeClaims Lost or stuck Pending (``alerts.pvc_problems``)."""
+
+    _attr_native_unit_of_measurement = "pvcs"
+    _unique_suffix = "pvc_problems"
+    _list_attr = "pvcs"
+    _unrecorded_attributes = frozenset({"pvcs"})
+
+    def _compute(self, data: dict[str, Any]) -> list[dict[str, Any]]:
+        return pvc_problems(data)
 
 
 class KubernetesNodeSensor(KubernetesBaseSensor):

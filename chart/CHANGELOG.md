@@ -2,6 +2,12 @@
 
 Changes to the `homeassistant-kubernetes-rbac` Helm chart. The chart is versioned independently of the integration; `appVersion` in `Chart.yaml` names the oldest integration release it supports.
 
+## 2.1.0
+
+### Added
+
+- **PersistentVolumeClaims and StorageClasses.** Both roles may list `persistentvolumeclaims` (core) and `storageclasses` (`storage.k8s.io`), `full` also watch them. They feed the PersistentVolumeClaims count, the PVC Problems sensor and the panel's Storage tab. Older integration releases do not send these requests and work as before. With an integration release that does, a ServiceAccount without these rules gets the *Missing permissions* repair issue for `pvcs` and `storageclasses` until the chart is upgraded; the rest keeps working.
+
 ## 2.0.2
 
 ### Fixed

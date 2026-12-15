@@ -22,6 +22,7 @@ export const RESPONSES: Record<string, unknown> = {
           jobs: 3,
           ingresses: 1,
           services: 2,
+          pvcs: 2,
         },
         namespaces: {
           default: {
@@ -33,6 +34,7 @@ export const RESPONSES: Record<string, unknown> = {
             jobs: 3,
             ingresses: 1,
             services: 1,
+            pvcs: 2,
           },
           "kube-system": {
             pods: 0,
@@ -43,6 +45,7 @@ export const RESPONSES: Record<string, unknown> = {
             jobs: 0,
             ingresses: 0,
             services: 1,
+            pvcs: 0,
           },
         },
         alerts: {
@@ -93,6 +96,15 @@ export const RESPONSES: Record<string, unknown> = {
               message: "Certificate is up to date and has not expired",
               not_after: "2099-01-01T00:00:00Z",
               renewal_time: "2026-01-01T00:00:00Z",
+            },
+          ],
+          pvc_problems: [
+            {
+              name: "cache-data",
+              namespace: "default",
+              reason: "Pending",
+              storage_class: "fast",
+              creation_timestamp: "2026-01-01T00:00:00Z",
             },
           ],
         },
@@ -554,6 +566,54 @@ export const RESPONSES: Record<string, unknown> = {
             external_ips: [],
             ports: [{ port: 80, target_port: 8080, node_port: null, protocol: "TCP" }],
             urls: [],
+            creation_timestamp: "2026-01-01T00:00:00Z",
+          },
+        ],
+      },
+    ],
+  },
+
+  "kubernetes/storage/list": {
+    clusters: [
+      {
+        entry_id: "entry_1",
+        cluster_name: "test-cluster",
+        pvcs: [
+          {
+            name: "db-data",
+            namespace: "default",
+            phase: "Bound",
+            storage_class: "local-path",
+            requested: "10Gi",
+            capacity: "10Gi",
+            access_modes: ["ReadWriteOnce"],
+            volume_name: "pvc-1234",
+            selected_node: null,
+            creation_timestamp: "2026-01-01T00:00:00Z",
+            problem: null,
+          },
+          {
+            name: "cache-data",
+            namespace: "default",
+            phase: "Pending",
+            storage_class: "fast",
+            requested: "1Gi",
+            capacity: null,
+            access_modes: ["ReadWriteMany"],
+            volume_name: null,
+            selected_node: null,
+            creation_timestamp: "2026-01-01T00:00:00Z",
+            problem: "Pending",
+          },
+        ],
+        storageclasses: [
+          {
+            name: "local-path",
+            provisioner: "rancher.io/local-path",
+            volume_binding_mode: "WaitForFirstConsumer",
+            reclaim_policy: "Delete",
+            allow_volume_expansion: false,
+            is_default: true,
             creation_timestamp: "2026-01-01T00:00:00Z",
           },
         ],

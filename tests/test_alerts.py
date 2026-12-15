@@ -12,6 +12,8 @@ from custom_components.kubernetes.alerts import (
     job_state,
     nodes_under_pressure,
     problem_pods,
+    pvc_problem,
+    pvc_problems,
     restarting_pods,
 )
 
@@ -97,7 +99,7 @@ def test_problem_pods_uses_parser_flag():
 
 
 def test_build_alerts_composes_helpers():
-    """build_alerts is exactly the six helpers under the panel's keys."""
+    """build_alerts is exactly the seven helpers under the panel's keys."""
     data = {
         "nodes": {"n1": {"disk_pressure": True}},
         "daemonsets": {
@@ -117,6 +119,7 @@ def test_build_alerts_composes_helpers():
         "restarting_pods": restarting_pods(data),
         "failed_jobs": failed_jobs(data),
         "certificate_problems": certificate_problems(data),
+        "pvc_problems": pvc_problems(data),
     }
     assert build_alerts(data)["degraded_workloads"][0]["ready"] == 0
 
@@ -368,3 +371,77 @@ def test_certificate_problems_defaults_to_current_time():
         "Expired"
     )
     assert certificate_problems({}) == []
+
+
+_OLD = "2026-11-02T11:00:00Z"  # an hour before _NOW: past the 15 min grace
+_CLASSES = {
+    "fast": {"name": "fast", "volume_binding_mode": "Immediate", "is_default": False},
+    "local": {
+        "name": "local",
+        "volume_binding_mode": "WaitForFirstConsumer",
+        "is_default": True,
+    },
+}
+
+
+def _pvc(**extra):
+    return {
+        "name": "data",
+        "namespace": "ns",
+        "phase": "Pending",
+        "storage_class": "fast",
+        "selected_node": None,
+        "creation_timestamp": _OLD,
+        **extra,
+    }
+
+
+@pytest.mark.parametrize(
+    ("extra", "classes", "reason"),
+    [
+        ({"phase": "Bound"}, _CLASSES, None),
+        ({"phase": "Lost", "creation_timestamp": None}, _CLASSES, "Lost"),
+        # Pending within the grace period, or with no usable timestamp
+        ({"creation_timestamp": "2026-11-02T11:50:00Z"}, _CLASSES, None),
+        ({"creation_timestamp": "garbage"}, _CLASSES, None),
+        # Immediate binding, unknown class and explicit "" all count
+        ({}, _CLASSES, "Pending"),
+        ({"storage_class": "gone"}, _CLASSES, "Pending"),
+        ({"storage_class": ""}, _CLASSES, "Pending"),
+        # WaitForFirstConsumer waits for a pod, until one was scheduled
+        ({"storage_class": "local"}, _CLASSES, None),
+        ({"storage_class": "local", "selected_node": "n1"}, _CLASSES, "Pending"),
+        # No class: the default class decides; none at all binds immediately
+        ({"storage_class": None}, _CLASSES, None),
+        ({"storage_class": None}, {"fast": _CLASSES["fast"]}, "Pending"),
+        # No StorageClass known (RBAC without the rule): binding mode unknown,
+        # only an explicitly classless claim is judged
+        ({}, {}, None),
+        ({"storage_class": None}, {}, None),
+        ({"storage_class": ""}, {}, "Pending"),
+    ],
+)
+def test_pvc_problem(extra, classes, reason):
+    """Lost always; Pending past the grace unless waiting for a consumer."""
+    assert pvc_problem(_pvc(**extra), classes, _NOW) == reason
+
+
+def test_pvc_problems_lists_flagged_claims():
+    """pvc_problems lists only flagged claims, judged against data's classes."""
+    data = {
+        "pvcs": {"a": _pvc(), "b": _pvc(name="ok", phase="Bound")},
+        "storageclasses": _CLASSES,
+    }
+    assert pvc_problems(data, _NOW) == [
+        {
+            "name": "data",
+            "namespace": "ns",
+            "reason": "Pending",
+            "storage_class": "fast",
+            "creation_timestamp": _OLD,
+        }
+    ]
+    assert pvc_problems({}) == []
+    # Without ``now`` the current time is used
+    classless = _pvc(storage_class="")
+    assert pvc_problems({"pvcs": {"a": classless}})[0]["reason"] == "Pending"
