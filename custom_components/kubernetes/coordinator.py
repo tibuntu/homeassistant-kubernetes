@@ -11,7 +11,7 @@ import random
 import re
 import time
 from time import monotonic
-from typing import Any
+from typing import Any, cast
 
 import aiohttp
 from homeassistant.config_entries import ConfigEntry
@@ -121,10 +121,11 @@ _OPTIONAL_WATCH_RESOURCES = frozenset({"httproutes", "certificates"})
 
 def _reconnect_delay(failure_streak: int) -> float:
     """Jittered exponential backoff for a failing watch loop, capped."""
-    return min(
+    delay: float = min(
         DEFAULT_WATCH_RECONNECT_DELAY * 2 ** (failure_streak - 1),
         WATCH_MAX_RECONNECT_DELAY,
     ) + random.uniform(0, WATCH_RECONNECT_JITTER)  # nosec B311
+    return delay
 
 
 def _forbidden_retry_delay() -> float:
@@ -204,7 +205,9 @@ type KubernetesConfigEntry = ConfigEntry[KubernetesEntryData]
 @callback
 def get_loaded_entries(hass: HomeAssistant) -> list[KubernetesConfigEntry]:
     """Return the loaded Kubernetes config entries."""
-    return hass.config_entries.async_loaded_entries(DOMAIN)
+    return cast(
+        list[KubernetesConfigEntry], hass.config_entries.async_loaded_entries(DOMAIN)
+    )
 
 
 _DISCOVERY_BUCKETS = (
@@ -264,7 +267,7 @@ def get_hpa_for(
             and hpa["target_kind"] == kind
             and hpa["target_name"] == name
         ):
-            return hpa
+            return cast(dict[str, Any], hpa)
     return None
 
 
@@ -316,7 +319,7 @@ class KubernetesDataCoordinator(DataUpdateCoordinator):
         self._disabled: frozenset[str] = disabled_resources(config_entry)
 
         # Watch API state
-        self._watch_tasks: list[asyncio.Task] = []
+        self._watch_tasks: list[asyncio.Task[None]] = []
         self._watch_stop_event: asyncio.Event = asyncio.Event()
         # Prevents watch events from modifying self.data while a poll is building
         # a replacement dict. Without this, watch changes are lost when the poll
@@ -670,13 +673,18 @@ class KubernetesDataCoordinator(DataUpdateCoordinator):
         """Get cronjob data by namespace and name."""
         if not self.data or "cronjobs" not in self.data:
             return None
-        return self.data["cronjobs"].get(f"{namespace}_{cronjob_name}")
+        return cast(
+            dict[str, Any] | None,
+            self.data["cronjobs"].get(f"{namespace}_{cronjob_name}"),
+        )
 
     def get_job_data(self, namespace: str, job_name: str) -> dict[str, Any] | None:
         """Get job data by namespace and name."""
         if not self.data or "jobs" not in self.data:
             return None
-        return self.data["jobs"].get(f"{namespace}_{job_name}")
+        return cast(
+            dict[str, Any] | None, self.data["jobs"].get(f"{namespace}_{job_name}")
+        )
 
     def get_node_data(self, node_name: str) -> dict[str, Any] | None:
         """Get node data by name."""
@@ -695,26 +703,26 @@ class KubernetesDataCoordinator(DataUpdateCoordinator):
                 node_name,
                 node_data.get("status", "Unknown"),
             )
-        return node_data
+        return cast(dict[str, Any] | None, node_data)
 
     def get_all_nodes_data(self) -> dict[str, dict[str, Any]]:
         """Get all nodes data."""
         if not self.data or "nodes" not in self.data:
             return {}
-        return self.data["nodes"]
+        return cast(dict[str, dict[str, Any]], self.data["nodes"])
 
     def get_pod_data(self, namespace: str, pod_name: str) -> dict[str, Any] | None:
         """Get pod data by namespace and name."""
         if not self.data or "pods" not in self.data:
             return None
         pod_key = f"{namespace}_{pod_name}"
-        return self.data["pods"].get(pod_key)
+        return cast(dict[str, Any] | None, self.data["pods"].get(pod_key))
 
     def get_all_pods_data(self) -> dict[str, dict[str, Any]]:
         """Get all pods data."""
         if not self.data or "pods" not in self.data:
             return {}
-        return self.data["pods"]
+        return cast(dict[str, dict[str, Any]], self.data["pods"])
 
     def _build_expected_unique_ids(self, current_data: dict[str, Any]) -> set[str]:
         """Build the set of unique_ids that should exist based on current data.

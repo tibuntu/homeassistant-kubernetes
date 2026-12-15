@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
+from typing import Any
 
 import aiohttp
 from homeassistant.components.frontend import (
@@ -57,7 +58,7 @@ _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
-async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     """Set up the Kubernetes integration."""
     async_register_websocket_commands(hass)
     await async_setup_services(hass)
@@ -275,4 +276,4 @@ async def async_unload_entry(hass: HomeAssistant, entry: KubernetesConfigEntry) 
         # flags there; removing the dict under it fails that setup.
         await _async_sync_panel(hass, _loaded_entries_except(hass, entry.entry_id))
 
-    return unload_ok
+    return bool(unload_ok)

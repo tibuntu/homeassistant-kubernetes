@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 import logging
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, cast
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -40,6 +40,7 @@ from .coordinator import (
     discovery_keys,
 )
 from .device import get_cluster_device_info, get_namespace_device_info
+from .kubernetes_client import KubernetesClient
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -535,7 +536,10 @@ class KubernetesBaseSensor(SensorEntity):
     _attr_should_poll = False
 
     def __init__(
-        self, coordinator: KubernetesDataCoordinator, client, config_entry: ConfigEntry
+        self,
+        coordinator: KubernetesDataCoordinator,
+        client: KubernetesClient,
+        config_entry: ConfigEntry,
     ) -> None:
         """Initialize the sensor."""
         self.coordinator = coordinator
@@ -547,8 +551,7 @@ class KubernetesBaseSensor(SensorEntity):
     @property
     def available(self) -> bool:
         """Return True if entity is available."""
-        available = self.coordinator.last_update_success
-        return available
+        return bool(self.coordinator.last_update_success)
 
     async def async_added_to_hass(self) -> None:
         """When entity is added to hass."""
@@ -579,7 +582,10 @@ class KubernetesCountSensor(KubernetesBaseSensor):
     _bucket: str | None = None
 
     def __init__(
-        self, coordinator: KubernetesDataCoordinator, client, config_entry: ConfigEntry
+        self,
+        coordinator: KubernetesDataCoordinator,
+        client: KubernetesClient,
+        config_entry: ConfigEntry,
     ) -> None:
         """Initialize the count sensor."""
         super().__init__(coordinator, client, config_entry)
@@ -598,7 +604,7 @@ class KubernetesCountSensor(KubernetesBaseSensor):
         if not data:
             return 0
         if self._count_key is not None and self._count_key in data:
-            return data[self._count_key]
+            return cast(int, data[self._count_key])
         if self._bucket is not None and self._bucket in data:
             return len(data[self._bucket])
         return 0
@@ -699,7 +705,10 @@ class KubernetesAlertSensor(KubernetesBaseSensor):
     _compute: Callable[[dict[str, Any]], list[dict[str, Any]]]
 
     def __init__(
-        self, coordinator: KubernetesDataCoordinator, client, config_entry: ConfigEntry
+        self,
+        coordinator: KubernetesDataCoordinator,
+        client: KubernetesClient,
+        config_entry: ConfigEntry,
     ) -> None:
         """Initialize the alert sensor."""
         super().__init__(coordinator, client, config_entry)
@@ -803,7 +812,7 @@ class KubernetesNodeSensor(KubernetesBaseSensor):
     def __init__(
         self,
         coordinator: KubernetesDataCoordinator,
-        client,
+        client: KubernetesClient,
         config_entry: ConfigEntry,
         node_name: str,
     ) -> None:
@@ -829,7 +838,7 @@ class KubernetesNodeSensor(KubernetesBaseSensor):
         if node_data:
             status = node_data.get("status", "Unknown")
             _LOGGER.debug("Node %s native_value: %s", self.node_name, status)
-            return status
+            return cast(str, status)
         _LOGGER.debug("Node %s has no data, returning Unknown", self.node_name)
         return "Unknown"
 
@@ -905,7 +914,7 @@ class KubernetesNodeMetricSensor(KubernetesBaseSensor):
         if usage is None:
             return None
         if not self._metric.endswith("_percent"):
-            return round(usage, 2)
+            return cast(float, round(usage, 2))
         capacity = (
             (node.get("cpu_cores") or 0) * 1000
             if is_cpu
@@ -913,7 +922,7 @@ class KubernetesNodeMetricSensor(KubernetesBaseSensor):
         )
         if not capacity:
             return None
-        return round(usage / capacity * 100, 1)
+        return cast(float, round(usage / capacity * 100, 1))
 
 
 class KubernetesPodSensor(KubernetesBaseSensor):
@@ -922,7 +931,7 @@ class KubernetesPodSensor(KubernetesBaseSensor):
     def __init__(
         self,
         coordinator: KubernetesDataCoordinator,
-        client,
+        client: KubernetesClient,
         config_entry: ConfigEntry,
         namespace: str,
         pod_name: str,
@@ -952,7 +961,7 @@ class KubernetesPodSensor(KubernetesBaseSensor):
             _LOGGER.debug(
                 "Pod %s/%s native_value: %s", self.namespace, self.pod_name, phase
             )
-            return phase
+            return cast(str, phase)
         _LOGGER.debug(
             "Pod %s/%s has no data, returning Unknown", self.namespace, self.pod_name
         )
@@ -1042,7 +1051,7 @@ class KubernetesWorkloadMetricSensor(KubernetesBaseSensor):
         value = workload_data.get(metric_key)
         if value is None:
             return None
-        return round(value, 2)
+        return cast(float, round(value, 2))
 
 
 class KubernetesWorkloadStatusSensor(KubernetesBaseSensor):

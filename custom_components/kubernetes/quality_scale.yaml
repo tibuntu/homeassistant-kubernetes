@@ -78,5 +78,5 @@ rules:
     status: done
     comment: KubernetesClient takes its aiohttp session as a constructor argument and never closes it. The config flow uses Home Assistant's shared session. Each config entry creates one session with an uncapped connector, because Home Assistant's connector, which async_create_clientsession shares, allows 100 connections per host and every watch loop keeps one open. The entry closes that session on unload and on shutdown.
   strict-typing:
-    status: todo
-    comment: mypy runs without strict mode.
+    status: done
+    comment: mypy runs with Home Assistant's strict flag set (pyproject.toml [tool.mypy]) in CI and pre-commit. Home Assistant's own modules are not followed (follow_imports = skip), so their types are Any; disallow_untyped_decorators and disallow_subclassing_any stay off because they would only judge those Any types.

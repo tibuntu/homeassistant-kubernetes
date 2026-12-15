@@ -153,10 +153,11 @@ class KubernetesReplicaNumber(NumberEntity):
 
     def _workload_data(self) -> dict[str, Any] | None:
         """Return this workload's entry from coordinator data."""
-        return (
+        return cast(
+            dict[str, Any] | None,
             (self.coordinator.data or {})
             .get(self._bucket, {})
-            .get(f"{self.namespace}_{self.workload_name}")
+            .get(f"{self.namespace}_{self.workload_name}"),
         )
 
     @property
@@ -167,7 +168,7 @@ class KubernetesReplicaNumber(NumberEntity):
     @property
     def available(self) -> bool:
         """Return True if the coordinator's last refresh succeeded."""
-        return self.coordinator.last_update_success
+        return bool(self.coordinator.last_update_success)
 
     @property
     def native_value(self) -> int | None:

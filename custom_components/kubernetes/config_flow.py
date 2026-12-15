@@ -6,7 +6,7 @@ from collections.abc import Awaitable, Callable, Mapping
 import logging
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import aiohttp
 from homeassistant import config_entries
@@ -126,7 +126,10 @@ async def async_detect_in_cluster_config(
     hass: HomeAssistant,
 ) -> dict[str, Any] | None:
     """Detect in-cluster ServiceAccount credentials, off the event loop."""
-    return await hass.async_add_executor_job(_read_in_cluster_config_sync)
+    return cast(
+        dict[str, Any] | None,
+        await hass.async_add_executor_job(_read_in_cluster_config_sync),
+    )
 
 
 class TokenRequired(ValueError):

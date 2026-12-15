@@ -102,19 +102,29 @@ follow_imports = "normal"
 local_partial_types = true
 strict_optional = true
 warn_redundant_casts = true
-warn_unused_ignores = false
+warn_unused_ignores = true
 warn_unreachable = true
-warn_return_any = false
+warn_return_any = true
 warn_unused_configs = true
-disallow_untyped_defs = false
-disallow_incomplete_defs = false
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
 check_untyped_defs = true
+# Home Assistant's strict set, minus the two flags that only judge HA itself:
+# with homeassistant.* skipped (override below) its decorators and base classes
+# are Any, so disallow_untyped_decorators/disallow_subclassing_any would flag
+# every @callback and entity class, not our code.
 disallow_untyped_decorators = false
-no_implicit_optional = false
-warn_no_return = false
+no_implicit_optional = true
+warn_no_return = true
 # Home Assistant integration specific settings
 ignore_missing_imports = true
 allow_redefinition = true
+strict_equality = true
+no_implicit_reexport = true
+disallow_any_generics = true
+disallow_untyped_calls = true
+extra_checks = true
+enable_error_code = ["ignore-without-code", "redundant-self", "truthy-iterable"]
 
 [[tool.mypy.overrides]]
 module = [

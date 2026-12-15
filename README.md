@@ -130,15 +130,16 @@ For full documentation, visit the [documentation site](https://tibuntu.github.io
 
 ## Quality
 
-Custom integrations are not part of Home Assistant's official [Integration Quality Scale](https://www.home-assistant.io/docs/quality_scale/), but this integration voluntarily meets all **Bronze**, **Silver** and **Gold** tier requirements. In practice this means:
+Custom integrations are not part of Home Assistant's official [Integration Quality Scale](https://www.home-assistant.io/docs/quality_scale/), but this integration voluntarily meets all **Bronze**, **Silver**, **Gold** and **Platinum** tier requirements. In practice this means:
 
 - Fully UI-based setup with connection validation, duplicate detection, a reconfigure flow, and a re-authentication prompt when the API token becomes invalid
 - Service calls that surface errors in the UI and in automation traces instead of failing silently
 - An enforced test-coverage gate of 95% overall; the config flow is kept at 100% by convention
 - Clean config entry lifecycle handling (typed runtime data, proper unload, no leftovers)
+- Fully async, an injected web session, and strict type checking
 - Translated entity names, icons and error messages, diagnostic entity categories, and automatic removal of devices and entities for resources that no longer exist
 
-These requirements are maintained for every change as part of code review. The status of every rule, including the open Platinum ones, is tracked in [`quality_scale.yaml`](custom_components/kubernetes/quality_scale.yaml).
+These requirements are maintained for every change as part of code review. The status of every rule is tracked in [`quality_scale.yaml`](custom_components/kubernetes/quality_scale.yaml).
 
 ## Contributing
 
