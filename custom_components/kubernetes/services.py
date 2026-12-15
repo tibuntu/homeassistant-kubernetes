@@ -34,6 +34,7 @@ from .const import (
     ATTR_NODE_NAMES,
     ATTR_REPLICAS,
     ATTR_TIMEOUT,
+    ATTR_WAIT,
     ATTR_WORKLOAD_NAME,
     ATTR_WORKLOAD_NAMES,
     ATTR_WORKLOAD_TYPE,
@@ -492,6 +493,49 @@ def _raise_failures(failures: list[str], operation: str) -> None:
         )
 
 
+async def _wait_for_evicted(
+    client: Any,
+    waiting: dict[str, dict[str, str]],
+    deadline: float,
+    failures: list[str],
+) -> None:
+    """Poll each node until its evicted pods are gone or the deadline passes.
+
+    ``waiting`` maps node -> {"ns/pod": uid} and is pruned in place, so what
+    is left afterwards is still terminating. A pod counts as gone once no pod
+    with that name and UID is listed on the node, so a StatefulSet pod that
+    comes back under the same name does not keep the wait going (kubectl
+    compares the UID too). A node whose pods cannot be listed is dropped and
+    reported as a failure.
+    """
+    while True:
+        for node_name in [n for n, pods in waiting.items() if pods]:
+            try:
+                listed = await client.get_pods_on_node(node_name)
+            except Exception as err:
+                failures.append(f"node {node_name}: {err}")
+                waiting[node_name] = {}
+                continue
+            present = set()
+            for pod in listed:
+                meta = pod.get("metadata") or {}
+                # A pod without a UID ("" on both sides) matches by name alone
+                present.add(
+                    (
+                        f"{meta.get('namespace', '')}/{meta.get('name', '')}",
+                        meta.get("uid", ""),
+                    )
+                )
+            waiting[node_name] = {
+                label: uid
+                for label, uid in waiting[node_name].items()
+                if (label, uid) in present
+            }
+        if not any(waiting.values()) or monotonic() >= deadline:
+            return
+        await asyncio.sleep(min(DRAIN_RETRY_INTERVAL, deadline - monotonic()))
+
+
 def _validate_workload_schema(data: dict) -> dict:
     """Validate that at least one workload field is provided."""
     if ATTR_WORKLOAD_NAME not in data and ATTR_WORKLOAD_NAMES not in data:
@@ -617,6 +661,7 @@ DRAIN_NODE_SCHEMA = vol.Schema(
             vol.Optional(ATTR_TIMEOUT, default=DEFAULT_DRAIN_TIMEOUT): vol.All(
                 vol.Coerce(int), vol.Range(min=0, max=3600)
             ),
+            vol.Optional(ATTR_WAIT, default=False): cv.boolean,
         },
         _validate_node_schema,
     )
@@ -1088,7 +1133,9 @@ async def async_setup_services(hass: HomeAssistant) -> None:
 
         Every node is cordoned and listed before the first eviction, so evicted
         pods never land on another node of the same call. PDB-blocked evictions
-        are retried until the timeout and then reported, not raised.
+        are retried until the timeout and then reported, not raised. With
+        ``wait``, the evicted pods are then awaited until they are gone (same
+        timeout); pods still terminating are reported, not raised.
         """
         node_names = _collect_node_names(call.data)
         if not node_names:
@@ -1105,7 +1152,8 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         any_cordoned = False
         failures: list[str] = []
         results: dict[str, dict[str, list[Any]]] = {}
-        pending: list[tuple[str, str, str]] = []  # (node, namespace, pod)
+        pending: list[tuple[str, str, str, str]] = []  # (node, ns, pod, uid)
+        evicted_uids: dict[str, dict[str, str]] = {}  # node -> {ns/pod: uid}
 
         for node_name in node_names:
             if not await _attempt(
@@ -1119,7 +1167,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
                 failures.append(f"node {node_name}: {err}")
                 continue
             skipped: list[dict[str, str]] = []
-            to_evict: list[tuple[str, str, str]] = []
+            to_evict: list[tuple[str, str, str, str]] = []
             for pod in pods:
                 meta = pod.get("metadata") or {}
                 namespace, name = meta.get("namespace", ""), meta.get("name", "")
@@ -1132,7 +1180,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
                 if reason:
                     skipped.append({"pod": f"{namespace}/{name}", "reason": reason})
                 else:
-                    to_evict.append((node_name, namespace, name))
+                    to_evict.append((node_name, namespace, name, meta.get("uid", "")))
             daemonset_pods = [s["pod"] for s in skipped if s["reason"] == "daemonset"]
             if daemonset_pods and not call.data[ATTR_IGNORE_DAEMONSETS]:
                 # Like kubectl: refuse instead of evicting pods that come right back
@@ -1145,8 +1193,8 @@ async def async_setup_services(hass: HomeAssistant) -> None:
             pending.extend(to_evict)
 
         while pending:
-            blocked: list[tuple[str, str, str]] = []
-            for node_name, namespace, name in pending:
+            blocked: list[tuple[str, str, str, str]] = []
+            for node_name, namespace, name, uid in pending:
                 label = f"{namespace}/{name}"
                 # Not _attempt: False means "blocked by a PDB", not a failure
                 try:
@@ -1156,14 +1204,15 @@ async def async_setup_services(hass: HomeAssistant) -> None:
                     continue
                 if evicted:
                     results[node_name]["evicted"].append(label)
+                    evicted_uids.setdefault(node_name, {})[label] = uid
                 else:
-                    blocked.append((node_name, namespace, name))
+                    blocked.append((node_name, namespace, name, uid))
             pending = blocked
             if not pending or monotonic() >= deadline:
                 break
             await asyncio.sleep(min(DRAIN_RETRY_INTERVAL, deadline - monotonic()))
 
-        for node_name, namespace, name in pending:
+        for node_name, namespace, name, _uid in pending:
             results[node_name]["blocked"].append(f"{namespace}/{name}")
             _LOGGER.warning(
                 "Eviction of pod %s/%s on node %s still blocked by a "
@@ -1172,6 +1221,11 @@ async def async_setup_services(hass: HomeAssistant) -> None:
                 name,
                 node_name,
             )
+
+        if call.data[ATTR_WAIT]:
+            await _wait_for_evicted(client, evicted_uids, deadline, failures)
+            for node_name, result in results.items():
+                result["terminating"] = sorted(evicted_uids.get(node_name, {}))
 
         if any_cordoned:
             await coordinator.async_request_refresh()

@@ -321,6 +321,13 @@ drain_node:
           min: 0
           max: 3600
           unit_of_measurement: s
+    wait:
+      name: Wait for termination
+      description: Wait until the evicted pods are gone, within the same timeout. Pods still terminating afterwards are reported, not treated as an error.
+      required: false
+      default: false
+      selector:
+        boolean:
     entry_id:
       name: Config Entry ID
       description: Target a specific configured cluster (optional; defaults to the first).

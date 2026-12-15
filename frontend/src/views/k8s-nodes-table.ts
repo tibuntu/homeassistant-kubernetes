@@ -55,6 +55,8 @@ interface DrainResult {
   evicted: string[];
   skipped: { pod: string; reason: string }[];
   blocked: string[];
+  /** Only present when the call set `wait`. */
+  terminating?: string[];
 }
 
 const SKIP_REASONS: Record<string, string> = {
@@ -71,6 +73,7 @@ const DRAIN_DEFAULTS = {
   delete_emptydir_data: false,
   force: false,
   timeout: 120,
+  wait: false,
 };
 
 const NODE_STATUS_FILTERS = ["all", "ready", "not-ready"] as const;
@@ -521,6 +524,20 @@ export class K8sNodesTable extends K8sDataView<NodesResponse> {
                     Evict pods without a controller (they are not recreated)
                   </label>
                   <label class="drain-option">
+                    <input
+                      type="checkbox"
+                      .checked=${opts.wait}
+                      ?disabled=${this._draining}
+                      @change=${(e: Event) => {
+                        this._drainOptions = {
+                          ...opts,
+                          wait: (e.target as HTMLInputElement).checked,
+                        };
+                      }}
+                    />
+                    Wait until the evicted pods are gone (within the timeout)
+                  </label>
+                  <label class="drain-option">
                     Timeout
                     <input
                       class="drain-timeout"
@@ -576,6 +593,16 @@ export class K8sNodesTable extends K8sDataView<NodesResponse> {
               Still blocked by a PodDisruptionBudget:
               <ul>
                 ${result.blocked.map((p) => html`<li>${p}</li>`)}
+              </ul>
+            </div>`
+          : nothing
+      }
+      ${
+        result.terminating?.length
+          ? html`<div class="drain-section blocked terminating">
+              Still terminating after the timeout:
+              <ul>
+                ${result.terminating.map((p) => html`<li>${p}</li>`)}
               </ul>
             </div>`
           : nothing
