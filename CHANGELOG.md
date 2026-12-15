@@ -2,17 +2,31 @@
 
 ## [1.19.0](https://github.com/tibuntu/homeassistant-kubernetes/compare/v1.18.2...v1.19.0) (2026-12-15)
 
+A feature release that brings **storage** and **events** into view. PersistentVolumeClaims get a count, a **PVC Problems** sensor and a new **Storage tab**, and a new **Events tab** lists every cluster's recent warnings. Deployments, StatefulSets and DaemonSets get a **detail dialog** like the pods have, pod logs can be **searched and downloaded**, `drain_node` can **wait** for the evicted pods, and the integration now speaks **German**. PVCs need new permissions, see *Upgrading*.
 
-### Features
+### New features
 
-* German translation ([9ea896e](https://github.com/tibuntu/homeassistant-kubernetes/commit/9ea896e06257c46304fa24f92e235d50814f313d))
-* **panel:** cluster filter in the URL ([c742d74](https://github.com/tibuntu/homeassistant-kubernetes/commit/c742d742fee3d8cb2cf972140ebcd2a186bb47ce))
-* **panel:** cluster-wide Events tab ([08e2136](https://github.com/tibuntu/homeassistant-kubernetes/commit/08e2136bcc8db6cbbaa89ca2258f6c0c1f05b223))
-* **panel:** link each node to its pods ([f73fe68](https://github.com/tibuntu/homeassistant-kubernetes/commit/f73fe6875a239a624a68ac05eba87da9395b2f12))
-* **panel:** search and download pod logs ([a39f6f1](https://github.com/tibuntu/homeassistant-kubernetes/commit/a39f6f1604a13895f640b1ff24fe2f30f498587e))
-* **panel:** workload detail dialog with pods and events ([3ac7dfa](https://github.com/tibuntu/homeassistant-kubernetes/commit/3ac7dfab5f818fa4f57d4dd89a5f652e78b33307))
-* PersistentVolumeClaim status, PVC Problems sensor and Storage tab ([31b33f3](https://github.com/tibuntu/homeassistant-kubernetes/commit/31b33f342f40be117e317c455565e901ca594d83))
-* **services:** drain_node can wait for evicted pods to terminate ([7632dee](https://github.com/tibuntu/homeassistant-kubernetes/commit/7632dee0c53ddef6bb546af5e568a09fc65c9e1f))
+**PersistentVolumeClaims and the Storage tab.** A new *PersistentVolumeClaims Count* sensor and a *PVC Problems* sensor on the cluster device. A claim counts as a problem when its volume is `Lost`, or when it has been `Pending` for more than 15 minutes — except while its StorageClass binds `WaitForFirstConsumer` and no pod has been scheduled for it yet, since such a claim waits for a consumer by design. The panel gains a Storage tab listing every PVC (status, capacity, storage class, access modes, volume, age) and the cluster's StorageClasses, and the Overview gets a PVC card and PVC alerts. Disable **PersistentVolumeClaims** under *Disable data collection for* to turn all of it off.
+
+**Events tab.** A new panel tab lists the 200 newest Warning events of each cluster, much like `kubectl get events --field-selector type=Warning`. Search and the namespace filter live in the URL, and an event's Pod, workload or Node links to its tab. The events are fetched when you open the tab and never stored. With the read-only `minimal` role, which cannot read events, the tab shows a link to the RBAC docs instead.
+
+**Workload detail dialog.** Clicking a Deployment, StatefulSet or DaemonSet name on the Workloads tab opens a `kubectl describe`-style dialog: replica counts, update strategy, selector, conditions, container images, the workload's pods (each linking to the Pods tab) and its recent events. Like the pod dialog it is available to non-admin users and needs no new permission; with the `minimal` role it shows everything except the events.
+
+**Search and download pod logs.** The pod log dialog gets a search box that narrows the log to the lines containing the text (case-insensitive) and shows how many lines match. A *Download* button saves the whole fetched log as `<pod>-<container>.log`, also while a search is active.
+
+**`drain_node` can wait for the pods.** The new `wait` option makes `drain_node` return only once the evicted pods are gone from the node, like `kubectl drain` does, within the same `timeout` as the PodDisruptionBudget retries. Pods still terminating when the time runs out are listed under `terminating` in the response instead of failing the call. The panel's Drain dialog has a matching checkbox and shows the pods still terminating. See the updated maintenance example in the docs.
+
+**From a node to its pods.** The node name on the Nodes tab now opens the Pods tab searched for that node. The search matches substrings, so `node-1` also lists the pods of `node-10`.
+
+**Cluster filter in the URL.** With more than one cluster configured, every filtered tab gets a *Cluster* dropdown, stored in the URL as `cluster=<entry_id>`. Links between tabs (Overview cards and alerts, node to pods, events, the workload dialog's pods) keep the cluster. Single-cluster URLs are unchanged.
+
+**German translation.** Home Assistant set to German now shows the config and options flows, services, repair issues, error messages and entity names in German, for example *Anzahl Pods* instead of *Pods Count*. Kubernetes kinds (Pod, Node, Deployment, …) stay in English.
+
+> **Upgrading — RBAC:** PVC support needs `list` and `watch` on `persistentvolumeclaims` (core) and on `storageclasses` in `storage.k8s.io` (`minimal` mode: `list`). Helm users upgrade to chart **2.1.0** with `--reset-then-reuse-values`; manifest users re-apply `manifests/full/` or `manifests/minimal/`. Until you do, the PVC data stays empty with one warning in the log and the *Missing permissions* repair issue names `pvcs` and `storageclasses`; everything else keeps working. If you do not want to grant the rules, disable **PersistentVolumeClaims** under **Configure → Disable data collection for**.
+>
+> **German installations:** existing entity IDs do not change, so automations keep working, but entities created from now on get IDs derived from the German name (for example a new node's sensors).
+>
+> **New entities:** the *PersistentVolumeClaims Count* and *PVC Problems* sensors appear on each cluster after the upgrade.
 
 ## [1.18.2](https://github.com/tibuntu/homeassistant-kubernetes/compare/v1.18.1...v1.18.2) (2026-11-28)
 
