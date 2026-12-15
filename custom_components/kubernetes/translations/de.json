@@ -1,0 +1,565 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kubernetes-Konfiguration",
+        "description": "Gib die Verbindungsdaten deines Kubernetes-Clusters ein. Läuft Home Assistant im Kubernetes-Cluster, werden Host, Port, API-Token und CA-Zertifikat aus dem ServiceAccount des Pods vorausgefüllt.",
+        "data": {
+          "cluster_name": "Clustername",
+          "host": "IP-Adresse der Cluster-API",
+          "port": "Port der Cluster-API",
+          "use_in_cluster": "In-Cluster-ServiceAccount-Token bevorzugen",
+          "api_token": "API-Token",
+          "ca_cert": "CA-Zertifikat (optional)",
+          "verify_ssl": "SSL überprüfen",
+          "monitor_all_namespaces": "Alle Namespaces überwachen",
+          "switch_update_interval": "Abfrageintervall ohne Watch-API (Sekunden)",
+          "scale_cooldown": "Abklingzeit nach dem Skalieren (Sekunden)",
+          "device_grouping_mode": "Gerätegruppierung"
+        },
+        "data_description": {
+          "cluster_name": "Ein Anzeigename für diesen Kubernetes-Cluster in Home Assistant. Er wird als Name der Integration und zur Identifizierung der Geräte verwendet.",
+          "host": "Hostname oder IP-Adresse deines Kubernetes-API-Servers, ohne Protokoll (http:// oder https://).",
+          "port": "Die Portnummer des Kubernetes-API-Servers.",
+          "use_in_cluster": "Läuft Home Assistant im Kubernetes-Cluster, wird das Bearer-Token bei jeder Anfrage neu aus dem projizierten ServiceAccount-Volume gelesen. So funktioniert die automatische Token-Rotation. Solange diese Option aktiv ist, dient das unten eingegebene API-Token nur als Rückfall, falls die Datei nicht lesbar ist – deaktiviere sie, um dich mit dem Token unten anzumelden.",
+          "api_token": "Ein gültiges Kubernetes-ServiceAccount-Token mit passenden RBAC-Berechtigungen. Mit diesem Token werden die API-Anfragen an deinen Cluster authentifiziert. Solange oben „In-Cluster-ServiceAccount-Token bevorzugen“ aktiv ist, ist dieses Token optional und dient nur als Rückfall – lass es leer, um das eingehängte ServiceAccount-Token zu verwenden.",
+          "ca_cert": "Optionaler Pfad zur CA-Zertifikatsdatei deines Clusters. Nötig bei selbstsignierten Zertifikaten oder eigenen Zertifizierungsstellen. Bei Standardzertifikaten leer lassen.",
+          "verify_ssl": "Ob SSL-Zertifikate beim Verbinden mit der Kubernetes-API überprüft werden. Deaktiviere das nur bei selbstsignierten Zertifikaten oder in Entwicklungsumgebungen.",
+          "monitor_all_namespaces": "Wenn aktiviert, überwacht die Integration alle Namespaces deines Clusters. Wenn deaktiviert, wählst du im nächsten Schritt die zu überwachenden Namespaces aus. Aktiviert erfordert das clusterweite Berechtigungen.",
+          "switch_update_interval": "Wie oft (in Sekunden) die Integration die Kubernetes-API abfragt, wenn die Watch-API ausgeschaltet ist. Kleinere Werte machen die Schalter reaktionsschneller, erhöhen aber die API-Last. Der Wert gilt, solange die Watch-API aus ist oder kein Watch-Stream funktioniert.",
+          "scale_cooldown": "Sekunden nach einem Skalierungsvorgang, in denen Aktualisierungen aus dem Cluster den neuen Zustand des Schalters nicht überschreiben, damit er nicht zurückspringt, bevor der Cluster nachgezogen hat.",
+          "device_grouping_mode": "Wie Entitäten in Home Assistant organisiert werden. „Nach Namespace gruppieren“ legt ein Gerät pro Namespace an, „Nach Cluster gruppieren“ ein einziges Gerät mit allen Nodes, Sensoren und Entitäten."
+        }
+      },
+      "namespaces": {
+        "title": "Zu überwachende Namespaces auswählen",
+        "description": "Wähle die Kubernetes-Namespaces aus, die du überwachen möchtest. Du kannst mehrere Namespaces aus der Liste auswählen. Nur Ressourcen in den ausgewählten Namespaces werden von dieser Integration überwacht.\n\n**Tipp:** Über das Dropdown kannst du Namespaces suchen und auswählen. Ausgewählte Namespaces erscheinen als Chips, die du mit dem X entfernen kannst.",
+        "data": {
+          "namespace": "Namespaces auswählen"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Erneut bei Kubernetes anmelden",
+        "description": "Das API-Token für den Cluster **{cluster_name}** ({host}) wird von der Kubernetes-API nicht mehr akzeptiert. Gib ein neues ServiceAccount-Token ein, um die Verbindung wiederherzustellen. Host, Port und TLS-Einstellungen dieses Eintrags bleiben unverändert.\n\nNutzt dieser Eintrag den In-Cluster-ServiceAccount, erneuert sich das projizierte Token normalerweise selbst – wirst du hier gefragt, wird es dauerhaft abgelehnt, meist weil der ServiceAccount oder seine RBAC-Bindung entfernt wurde. Wenn du hier ein Token eingibst, wird daher **In-Cluster-ServiceAccount-Token bevorzugen** für diesen Eintrag ausgeschaltet, damit tatsächlich dein Token verwendet wird. Sobald der ServiceAccount wieder in Ordnung ist, kannst du die Option unter „Neu konfigurieren“ wieder einschalten.",
+        "data": {
+          "api_token": "API-Token"
+        },
+        "data_description": {
+          "api_token": "Ein gültiges Kubernetes-ServiceAccount-Token mit den RBAC-Berechtigungen, die diese Integration benötigt."
+        }
+      },
+      "reconfigure": {
+        "title": "Kubernetes-Verbindung neu konfigurieren",
+        "description": "Ändere die Verbindungsdaten und Einstellungen deines Kubernetes-Clusters. Der Clustername kann nicht geändert werden.",
+        "data": {
+          "host": "IP-Adresse der Cluster-API",
+          "port": "Port der Cluster-API",
+          "use_in_cluster": "In-Cluster-ServiceAccount-Token bevorzugen",
+          "api_token": "API-Token",
+          "ca_cert": "CA-Zertifikat (optional)",
+          "verify_ssl": "SSL überprüfen",
+          "monitor_all_namespaces": "Alle Namespaces überwachen",
+          "switch_update_interval": "Abfrageintervall ohne Watch-API (Sekunden)",
+          "scale_cooldown": "Abklingzeit nach dem Skalieren (Sekunden)",
+          "device_grouping_mode": "Gerätegruppierung"
+        },
+        "data_description": {
+          "host": "Hostname oder IP-Adresse deines Kubernetes-API-Servers, ohne Protokoll (http:// oder https://).",
+          "port": "Die Portnummer des Kubernetes-API-Servers.",
+          "use_in_cluster": "Läuft Home Assistant im Kubernetes-Cluster, wird das Bearer-Token bei jeder Anfrage neu aus dem projizierten ServiceAccount-Volume gelesen. So funktioniert die automatische Token-Rotation. Solange diese Option aktiv ist, dient das unten eingegebene API-Token nur als Rückfall, falls die Datei nicht lesbar ist – deaktiviere sie, um dich mit dem Token unten anzumelden.",
+          "api_token": "Ein gültiges Kubernetes-ServiceAccount-Token mit passenden RBAC-Berechtigungen. Solange oben „In-Cluster-ServiceAccount-Token bevorzugen“ aktiv ist, ist dieses Token optional und dient nur als Rückfall – lass es leer, um das eingehängte ServiceAccount-Token zu verwenden.",
+          "ca_cert": "Optionaler Pfad zur CA-Zertifikatsdatei deines Clusters. Bei Standardzertifikaten leer lassen.",
+          "verify_ssl": "Ob SSL-Zertifikate beim Verbinden mit der Kubernetes-API überprüft werden.",
+          "monitor_all_namespaces": "Wenn aktiviert, überwacht die Integration alle Namespaces deines Clusters. Wenn deaktiviert, wählst du im nächsten Schritt die zu überwachenden Namespaces aus.",
+          "switch_update_interval": "Wie oft (in Sekunden) die Integration die Kubernetes-API abfragt, wenn die Watch-API ausgeschaltet ist. Der Wert gilt, solange die Watch-API aus ist oder kein Watch-Stream funktioniert.",
+          "scale_cooldown": "Sekunden nach einem Skalierungsvorgang, in denen Aktualisierungen aus dem Cluster den neuen Zustand des Schalters nicht überschreiben.",
+          "device_grouping_mode": "Wie Entitäten in Home Assistant organisiert werden."
+        }
+      },
+      "reconfigure_namespaces": {
+        "title": "Zu überwachende Namespaces auswählen",
+        "description": "Wähle die Kubernetes-Namespaces aus, die du überwachen möchtest. Nur Ressourcen in den ausgewählten Namespaces werden überwacht.",
+        "data": {
+          "namespace": "Namespaces auswählen"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zum Kubernetes-Cluster fehlgeschlagen. Prüfe Host und Port und gib bei einer selbstsignierten oder eigenen CA entweder den Pfad zum CA-Zertifikat an oder deaktiviere „SSL überprüfen“.",
+      "cannot_fetch_namespaces": "Die Namespaces konnten nicht aus dem Cluster gelesen werden. Prüfe deine Verbindungseinstellungen und Berechtigungen.",
+      "at_least_one_namespace_required": "Wenn nicht alle Namespaces überwacht werden, ist mindestens ein Namespace erforderlich",
+      "token_required": "Gib ein API-Token ein. Es darf nur leer bleiben, wenn „In-Cluster-ServiceAccount-Token bevorzugen“ aktiv ist und Home Assistant im Cluster läuft.",
+      "invalid_auth": "Die Kubernetes-API hat dieses Token abgelehnt. Prüfe, ob das Token gültig ist und sein ServiceAccount noch die nötigen RBAC-Berechtigungen hat."
+    },
+    "abort": {
+      "already_configured": "Gerät ist bereits konfiguriert",
+      "reconfigure_successful": "Konfiguration erfolgreich aktualisiert",
+      "reauth_successful": "Erneute Anmeldung erfolgreich"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kubernetes-Optionen",
+        "description": "Erweiterte Optionen der Kubernetes-Integration.",
+        "data": {
+          "enable_panel": "Seitenleisten-Panel aktivieren",
+          "panel_admin_only": "Seitenleisten-Panel nur für Administratoren",
+          "enable_watch": "Watch-API aktivieren",
+          "enable_events": "Cluster-Ereignisse aktivieren",
+          "event_types": "Ereignistypen",
+          "enable_pod_logs": "Pod-Logs im Panel aktivieren (experimentell)",
+          "disabled_resources": "Datenerfassung deaktivieren für",
+          "exclude_job_pods": "Pods von Jobs und CronJobs ausschließen"
+        },
+        "data_description": {
+          "enable_panel": "Zeigt das Kubernetes-Dashboard in der Seitenleiste von Home Assistant. Das Panel bietet eine Übersicht über Cluster, Nodes, Pods, Workloads und die Einstellungen der Integration. Deaktiviere es, wenn du nur die normalen Entitäten und Aktionen von Home Assistant nutzen möchtest.",
+          "panel_admin_only": "Verbirgt das Panel und die darin gezeigten Clusterdaten vor Benutzern ohne Administratorrechte. Das Panel zeigt alle Cluster, daher gilt das, sobald ein Cluster-Eintrag es einschaltet.",
+          "enable_watch": "Nutzt die Watch-API von Kubernetes für Zustandsänderungen in Echtzeit (standardmäßig aktiv). Änderungen an Pods und anderen Ressourcen erscheinen innerhalb von Sekunden in Home Assistant, als Rückfall wird alle 5 Minuten abgefragt. Der ServiceAccount braucht dafür die Berechtigung 'watch' auf allen überwachten Ressourcen (vergeben durch manifests/full/); scheitert eine Watch-Verbindung wiederholt, kehrt die Integration automatisch zur regelmäßigen Abfrage zurück; darf der ServiceAccount eine Ressource nicht beobachten (HTTP 403), versucht es dieser Stream einmal pro Minute erneut und ein Reparaturhinweis „Fehlende Berechtigungen“ nennt die Ressource, bis der Zugriff wieder funktioniert. Deaktivieren, um nur regelmäßig abzufragen.",
+          "enable_events": "Legt eine Ereignis-Entität „Cluster-Ereignisse“ an, die Home-Assistant-Ereignisse für Aktivitäten im Kubernetes-Cluster auslöst (OOMKilling, FailedScheduling, BackOff, Evicted, Unhealthy, ImagePullBackOff und weitere). Damit kannst du Automationen und Benachrichtigungen auslösen. Erfordert list/watch auf core-v1-Events (vergeben durch manifests/full/).",
+          "event_types": "Welche Kubernetes-Ereignistypen gemeldet werden. „Nur Warnungen“ (Standard) beschränkt sich auf Kubernetes-Ereignisse vom Typ Warning wie OOM-Kills und Scheduling-Fehler. „Alle Ereignisse“ umfasst auch informative Ereignisse vom Typ Normal. Hinweis: Wiederkehrende Zustände (z. B. CrashLoopBackOff) lösen bei jeder Erhöhung des Kubernetes-Zählers ein Ereignis aus.",
+          "enable_pod_logs": "Erlaubt Administratoren, im Pods-Tab des Seitenleisten-Panels einen schreibgeschützten Log-Auszug eines Pods zu öffnen (standardmäßig aus). Logs enthalten oft Tokens, Verbindungsdaten und personenbezogene Daten; sie werden bei Bedarf abgerufen, nur Administratoren von Home Assistant angezeigt und nie gespeichert. Erfordert 'get' auf pods/log (vergeben durch manifests/full/) – wende nach einem Update erst die RBAC-Regeln erneut an (helm upgrade oder kubectl apply -f manifests/full/), bevor du das einschaltest, sonst zeigt der Log-Dialog nur einen 403.",
+          "disabled_resources": "Schließt ausgewählte Daten von der Erfassung aus, um weniger Entitäten, weniger Recorder-Wachstum und weniger Last auf der Kubernetes-API zu erzeugen. Pods, DaemonSets, Jobs, Ingresses, Services, HPAs, HTTPRoutes und Certificates werden dann gar nicht mehr abgerufen (der Pods-Tab des Panels listet Pods dann live, solange er offen ist). Bei Nodes, Deployments, StatefulSets und CronJobs entfallen nur die Sensoren (bei Deployments und StatefulSets auch die Replikat-Zahlenentitäten) – ihre Schalter (Skalieren, Aussetzen, Cordon) funktionieren weiter. „CPU-/Speicher-Metriken“ beendet alle Aufrufe der Metrics-API; „Zählsensoren“ entfernt die Zählsensoren pro Cluster. Vorhandene Entitäten einer deaktivierten Kategorie werden automatisch entfernt.",
+          "exclude_job_pods": "Überspringt Pods, die zu einem Job oder CronJob gehören (standardmäßig aktiv). Jeder geplante Lauf erzeugt einen neuen Pod-Namen; sie zu verfolgen fügt pro Lauf eine Entität hinzu, die nie wiederverwendet und nie aus der Entitätsregistrierung entfernt wird. Deaktiviere das nur, wenn du Pod-Entitäten pro Lauf brauchst."
+        }
+      }
+    }
+  },
+  "selector": {
+    "device_grouping_mode": {
+      "options": {
+        "namespace": "Nach Namespace gruppieren",
+        "cluster": "Nach Cluster gruppieren"
+      }
+    },
+    "event_types": {
+      "options": {
+        "warning": "Nur Warnungen",
+        "all": "Alle Ereignisse"
+      }
+    },
+    "disabled_resources": {
+      "options": {
+        "pods": "Pods (Sensoren + API-Abruf)",
+        "nodes": "Node-Sensoren (Cordon-Schalter bleiben)",
+        "deployments": "Deployment-Sensoren und Replikatzahlen (Skalierungsschalter bleiben)",
+        "statefulsets": "StatefulSet-Sensoren und Replikatzahlen (Skalierungsschalter bleiben)",
+        "daemonsets": "DaemonSets (Sensoren + API-Abruf)",
+        "cronjobs": "CronJob-Sensoren (Aussetzen-Schalter bleiben)",
+        "jobs": "Jobs (Sensoren + API-Abruf)",
+        "ingresses": "Ingresses (Anzahl + Panel-Daten)",
+        "services": "Services (Anzahl + Panel-Daten)",
+        "hpas": "HorizontalPodAutoscaler (HPA-Erkennung + Skalierungsschutz)",
+        "httproutes": "HTTPRoutes (Gateway API, Netzwerk-Tab)",
+        "certificates": "Certificates (cert-manager, Sensor Zertifikatsprobleme + Netzwerk-Tab)",
+        "metrics": "CPU-/Speicher-Metriken (Metrics-API)",
+        "counts": "Zählsensoren"
+      }
+    }
+  },
+  "services": {
+    "scale_workload": {
+      "name": "Workload skalieren",
+      "description": "Skaliert einen oder mehrere Kubernetes-Workloads (Deployments/StatefulSets) auf die angegebene Anzahl Replikate.",
+      "fields": {
+        "workload_name": {
+          "name": "Workload-Name",
+          "description": "Der Name eines einzelnen zu skalierenden Workloads (für mehrere workload_names verwenden)."
+        },
+        "workload_names": {
+          "name": "Workload-Namen",
+          "description": "Eine Liste der zu skalierenden Workloads (für einen einzelnen workload_name verwenden)."
+        },
+        "replicas": {
+          "name": "Replikate",
+          "description": "Die Anzahl Replikate, auf die skaliert wird (0 oder mehr)."
+        },
+        "namespace": {
+          "name": "Namespace",
+          "description": "Namespace der Workloads. Optional: Ein Entitätsziel bringt seinen Namespace bereits mit; gib ihn für einen reinen Workload-Namen an, der in mehreren Namespaces existiert. Falls gesetzt, gilt er für jedes Ziel."
+        },
+        "workload_type": {
+          "name": "Workload-Typ",
+          "description": "Art des Workloads (optional; nötig, wenn ein Deployment, StatefulSet, DaemonSet oder CronJob denselben Namen tragen)."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag-ID",
+          "description": "Einen bestimmten konfigurierten Cluster ansprechen (optional; standardmäßig der Cluster, dem die Ziel-Workloads gehören, sonst der erste)."
+        }
+      }
+    },
+    "start_workload": {
+      "name": "Workload starten",
+      "description": "Startet einen oder mehrere Kubernetes-Workloads, indem sie auf die angegebene Anzahl Replikate skaliert werden, oder löst CronJobs aus (legt sofort einen Job an).",
+      "fields": {
+        "workload_name": {
+          "name": "Workload-Name",
+          "description": "Der Name eines einzelnen zu startenden Workloads (für mehrere workload_names verwenden)."
+        },
+        "workload_names": {
+          "name": "Workload-Namen",
+          "description": "Eine Liste der zu startenden Workloads (für einen einzelnen workload_name verwenden)."
+        },
+        "replicas": {
+          "name": "Replikate",
+          "description": "Die Anzahl Replikate für Deployments/StatefulSets (1 oder mehr, Standard 1). Wird bei CronJobs ignoriert."
+        },
+        "namespace": {
+          "name": "Namespace",
+          "description": "Namespace der Workloads. Optional: Ein Entitätsziel bringt seinen Namespace bereits mit; gib ihn für einen reinen Workload-Namen an, der in mehreren Namespaces existiert. Falls gesetzt, gilt er für jedes Ziel."
+        },
+        "workload_type": {
+          "name": "Workload-Typ",
+          "description": "Art des Workloads (optional; nötig, wenn ein Deployment, StatefulSet, DaemonSet oder CronJob denselben Namen tragen)."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag-ID",
+          "description": "Einen bestimmten konfigurierten Cluster ansprechen (optional; standardmäßig der Cluster, dem die Ziel-Workloads gehören, sonst der erste)."
+        }
+      }
+    },
+    "stop_workload": {
+      "name": "Workload stoppen",
+      "description": "Stoppt einen oder mehrere Kubernetes-Workloads, indem sie auf 0 Replikate skaliert werden (Deployments/StatefulSets). CronJobs sind nicht betroffen – setze sie über die Schalter-Entität aus.",
+      "fields": {
+        "workload_name": {
+          "name": "Workload-Name",
+          "description": "Der Name eines einzelnen zu stoppenden Workloads (für mehrere workload_names verwenden)."
+        },
+        "workload_names": {
+          "name": "Workload-Namen",
+          "description": "Eine Liste der zu stoppenden Workloads (für einen einzelnen workload_name verwenden)."
+        },
+        "namespace": {
+          "name": "Namespace",
+          "description": "Namespace der Workloads. Optional: Ein Entitätsziel bringt seinen Namespace bereits mit; gib ihn für einen reinen Workload-Namen an, der in mehreren Namespaces existiert. Falls gesetzt, gilt er für jedes Ziel."
+        },
+        "workload_type": {
+          "name": "Workload-Typ",
+          "description": "Art des Workloads (optional; nötig, wenn ein Deployment, StatefulSet, DaemonSet oder CronJob denselben Namen tragen)."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag-ID",
+          "description": "Einen bestimmten konfigurierten Cluster ansprechen (optional; standardmäßig der Cluster, dem die Ziel-Workloads gehören, sonst der erste)."
+        }
+      }
+    },
+    "restart_workload": {
+      "name": "Workload neu starten",
+      "description": "Startet einen oder mehrere Kubernetes-Workloads (Deployments/StatefulSets/DaemonSets) rollierend neu. Entspricht \"kubectl rollout restart\".",
+      "fields": {
+        "workload_name": {
+          "name": "Workload-Name",
+          "description": "Der Name eines einzelnen neu zu startenden Workloads (für mehrere workload_names verwenden)."
+        },
+        "workload_names": {
+          "name": "Workload-Namen",
+          "description": "Eine Liste der neu zu startenden Workloads (für einen einzelnen workload_name verwenden)."
+        },
+        "namespace": {
+          "name": "Namespace",
+          "description": "Namespace der Workloads. Optional: Ein Entitätsziel bringt seinen Namespace bereits mit; gib ihn für einen reinen Workload-Namen an, der in mehreren Namespaces existiert. Falls gesetzt, gilt er für jedes Ziel."
+        },
+        "workload_type": {
+          "name": "Workload-Typ",
+          "description": "Art des Workloads (optional; nötig, wenn ein Deployment, StatefulSet, DaemonSet oder CronJob denselben Namen tragen)."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag-ID",
+          "description": "Einen bestimmten konfigurierten Cluster ansprechen (optional; standardmäßig der Cluster, dem die Ziel-Workloads gehören, sonst der erste)."
+        }
+      }
+    },
+    "delete_job": {
+      "name": "Job löschen",
+      "description": "Löscht einen oder mehrere Kubernetes-Jobs (samt ihrer Pods). Nützlich, um fehlgeschlagene Jobs aufzuräumen.",
+      "fields": {
+        "job_name": {
+          "name": "Job-Name",
+          "description": "Der Name eines einzelnen zu löschenden Jobs (für mehrere job_names verwenden)."
+        },
+        "job_names": {
+          "name": "Job-Namen",
+          "description": "Eine Liste der zu löschenden Jobs (für einen einzelnen job_name verwenden)."
+        },
+        "namespace": {
+          "name": "Namespace",
+          "description": "Der Namespace der Jobs. Ohne Angabe wird er aus den überwachten Daten ermittelt, sonst aus der Konfiguration."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag-ID",
+          "description": "Einen bestimmten konfigurierten Cluster ansprechen (optional; standardmäßig der erste)."
+        }
+      }
+    },
+    "cordon_node": {
+      "name": "Node absperren (Cordon)",
+      "description": "Sperrt einen oder mehrere Kubernetes-Nodes für neue Pods (unschedulable). Laufende Pods werden nicht verdrängt; neue Pods werden nicht mehr auf dem Node eingeplant.",
+      "fields": {
+        "node_name": {
+          "name": "Node-Name",
+          "description": "Der Name eines einzelnen abzusperrenden Nodes (für mehrere node_names verwenden)."
+        },
+        "node_names": {
+          "name": "Node-Namen",
+          "description": "Eine Liste der abzusperrenden Nodes (für einen einzelnen node_name verwenden)."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag-ID",
+          "description": "Einen bestimmten konfigurierten Cluster ansprechen (optional; standardmäßig der erste)."
+        }
+      }
+    },
+    "uncordon_node": {
+      "name": "Node freigeben (Uncordon)",
+      "description": "Gibt einen oder mehrere Kubernetes-Nodes wieder für neue Pods frei (schedulable).",
+      "fields": {
+        "node_name": {
+          "name": "Node-Name",
+          "description": "Der Name eines einzelnen freizugebenden Nodes (für mehrere node_names verwenden)."
+        },
+        "node_names": {
+          "name": "Node-Namen",
+          "description": "Eine Liste der freizugebenden Nodes (für einen einzelnen node_name verwenden)."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag-ID",
+          "description": "Einen bestimmten konfigurierten Cluster ansprechen (optional; standardmäßig der erste)."
+        }
+      }
+    },
+    "drain_node": {
+      "name": "Node leeren (Drain)",
+      "description": "Sperrt einen oder mehrere Kubernetes-Nodes und verdrängt ihre Pods über die Eviction-API unter Beachtung von PodDisruptionBudgets. Gibt pro Node die verdrängten, übersprungenen und weiterhin blockierten Pods zurück.",
+      "fields": {
+        "node_name": {
+          "name": "Node-Name",
+          "description": "Der Name eines einzelnen zu leerenden Nodes (für mehrere node_names verwenden)."
+        },
+        "node_names": {
+          "name": "Node-Namen",
+          "description": "Eine Liste der zu leerenden Nodes (für einen einzelnen node_name verwenden)."
+        },
+        "ignore_daemonsets": {
+          "name": "DaemonSets ignorieren",
+          "description": "Von einem DaemonSet verwaltete Pods überspringen. Wenn deaktiviert, wird ein Node mit DaemonSet-Pods nicht geleert."
+        },
+        "delete_emptydir_data": {
+          "name": "emptyDir-Daten löschen",
+          "description": "Auch Pods mit emptyDir-Volumes verdrängen (ihre Daten gehen verloren). Wenn deaktiviert, werden diese Pods übersprungen."
+        },
+        "force": {
+          "name": "Erzwingen",
+          "description": "Auch Pods verdrängen, die von keinem Controller (etwa ReplicaSet, StatefulSet oder Job) verwaltet werden. Nichts legt sie neu an, sie sind also endgültig weg. Wenn deaktiviert, werden diese Pods übersprungen."
+        },
+        "timeout": {
+          "name": "Zeitlimit",
+          "description": "Wie lange von einem PodDisruptionBudget blockierte Verdrängungen wiederholt werden. Danach noch blockierte Pods werden gemeldet, nicht als Fehler behandelt."
+        },
+        "wait": {
+          "name": "Auf Beenden warten",
+          "description": "Innerhalb desselben Zeitlimits warten, bis die verdrängten Pods weg sind. Danach noch beendende Pods werden gemeldet, nicht als Fehler behandelt."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag-ID",
+          "description": "Einen bestimmten konfigurierten Cluster ansprechen (optional; standardmäßig der erste)."
+        }
+      }
+    }
+  },
+  "system_health": {
+    "info": {
+      "clusters_configured": "Konfigurierte Cluster",
+      "cluster_health": "Cluster-Zustand",
+      "total_pods": "Pods insgesamt",
+      "total_nodes": "Nodes insgesamt"
+    }
+  },
+  "issues": {
+    "metrics_server_unavailable": {
+      "title": "Metrics-Server für {cluster} nicht verfügbar",
+      "description": "Der Cluster `{cluster}` hat keine CPU-/Speicher-Metriken geliefert. Entweder ist das Add-on metrics-server nicht installiert, oder der ClusterRole der Integration fehlt die Berechtigung `list` auf der API `metrics.k8s.io`. Installiere metrics-server (siehe Link „Mehr erfahren“) oder vergib die zusätzlichen RBAC-Berechtigungen. Dieser Hinweis verschwindet automatisch, sobald Metriken geliefert werden."
+    },
+    "watch_connection_failing": {
+      "title": "Watch-Verbindung zu {cluster} schlägt fehl",
+      "description": "Die Watch-/Event-Stream-Verbindung der Integration zum Cluster `{cluster}` ist wiederholt fehlgeschlagen und wird mit wachsender Wartezeit neu versucht (genutzt von der Watch-API und dem Cluster-Ereignisstream). Live-Aktualisierungen können sich währenddessen verzögern; die Integration fragt in der Zwischenzeit regelmäßig ab, die Daten bleiben also aktuell. Prüfe, ob die Cluster-API erreichbar ist und der ServiceAccount die Berechtigung `watch` hat (vergeben durch manifests/full/ – nicht durch manifests/minimal/). Um nur regelmäßig abzufragen, deaktiviere die Watch-API unter „Konfigurieren“. Dieser Hinweis verschwindet automatisch, sobald die Watch-Verbindung wieder steht oder wenn sowohl die Watch-API als auch die Cluster-Ereignisse deaktiviert sind."
+    },
+    "watch_forbidden": {
+      "title": "Fehlende Berechtigungen für {resources} auf {cluster}",
+      "description": "Der für den Cluster `{cluster}` verwendete ServiceAccount darf Folgendes nicht auflisten oder beobachten: {resources} (HTTP 403 Forbidden). Echtzeit-Aktualisierungen für diese Ressourcen sind aus, und die zugehörigen Zählsensoren und Panel-Ansichten zeigen keine Daten. Vergib `get`, `list` und `watch` darauf – der Modus `full` des Charts und manifests/full/ tun das bereits (führe `helm upgrade` aus oder wende die Manifeste erneut an). Die Integration versucht es jede Minute erneut, und dieser Hinweis verschwindet von selbst, sobald der Zugriff wieder funktioniert (ein kurzzeitiger 403 direkt nach einem Neustart des API-Servers löst sich genauso). Um nur regelmäßig abzufragen, deaktiviere die Watch-API unter „Konfigurieren“."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "cluster_health": {
+        "name": "Cluster-Zustand"
+      },
+      "node_ready": {
+        "name": "{name} bereit"
+      },
+      "node_memory_pressure": {
+        "name": "{name} Speicherdruck"
+      },
+      "node_disk_pressure": {
+        "name": "{name} Festplattendruck"
+      },
+      "node_pid_pressure": {
+        "name": "{name} PID-Druck"
+      },
+      "node_network_unavailable": {
+        "name": "{name} Netzwerk nicht verfügbar"
+      }
+    },
+    "event": {
+      "cluster_events": {
+        "name": "Cluster-Ereignisse"
+      }
+    },
+    "number": {
+      "replicas": {
+        "name": "{name} Replikate"
+      }
+    },
+    "sensor": {
+      "pods_count": {
+        "name": "Anzahl Pods"
+      },
+      "nodes_count": {
+        "name": "Anzahl Nodes"
+      },
+      "deployments_count": {
+        "name": "Anzahl Deployments"
+      },
+      "statefulsets_count": {
+        "name": "Anzahl StatefulSets"
+      },
+      "daemonsets_count": {
+        "name": "Anzahl DaemonSets"
+      },
+      "cronjobs_count": {
+        "name": "Anzahl CronJobs"
+      },
+      "jobs_count": {
+        "name": "Anzahl Jobs"
+      },
+      "ingresses_count": {
+        "name": "Anzahl Ingresses"
+      },
+      "services_count": {
+        "name": "Anzahl Services"
+      },
+      "degraded_workloads": {
+        "name": "Beeinträchtigte Workloads"
+      },
+      "problem_pods": {
+        "name": "Problem-Pods"
+      },
+      "restarting_pods": {
+        "name": "Neustartende Pods"
+      },
+      "nodes_under_pressure": {
+        "name": "Nodes unter Druck"
+      },
+      "failed_jobs": {
+        "name": "Fehlgeschlagene Jobs"
+      },
+      "certificate_problems": {
+        "name": "Zertifikatsprobleme"
+      },
+      "node": {
+        "name": "{name}"
+      },
+      "node_cpu": {
+        "name": "{name} CPU-Auslastung"
+      },
+      "node_memory": {
+        "name": "{name} Speicherauslastung"
+      },
+      "node_cpu_percent": {
+        "name": "{name} CPU-Auslastung in Prozent"
+      },
+      "node_memory_percent": {
+        "name": "{name} Speicherauslastung in Prozent"
+      },
+      "pod": {
+        "name": "{name}"
+      },
+      "workload_cpu": {
+        "name": "{name} CPU-Auslastung"
+      },
+      "workload_memory": {
+        "name": "{name} Speicherauslastung"
+      },
+      "workload_status": {
+        "name": "{name}"
+      },
+      "daemonset": {
+        "name": "{name}"
+      },
+      "cronjob": {
+        "name": "{name}"
+      },
+      "job": {
+        "name": "{name}"
+      }
+    },
+    "switch": {
+      "deployment": {
+        "name": "{name}"
+      },
+      "statefulset": {
+        "name": "{name}"
+      },
+      "cronjob": {
+        "name": "{name}"
+      },
+      "node_schedulable": {
+        "name": "{name} einplanbar"
+      }
+    }
+  },
+  "exceptions": {
+    "no_config_entry": {
+      "message": "Keine Kubernetes-Integration konfiguriert."
+    },
+    "entry_not_loaded": {
+      "message": "Kein geladener Kubernetes-Konfigurationseintrag mit der ID {entry_id}."
+    },
+    "workloads_span_entries": {
+      "message": "{service} kann nicht ausgeführt werden: Die Ziel-Workloads gehören zu verschiedenen Kubernetes-Konfigurationseinträgen ({entries}). Rufe die Aktion einmal pro Cluster auf."
+    },
+    "no_valid_workloads": {
+      "message": "Keine gültigen Workloads für {service} gefunden. Angefragt: {requested}. Stelle sicher, dass workload_name/workload_names auf vorhandene Schalter-Entitäten (z. B. switch.xxx) mit den Attributen namespace und workload_type verweisen, oder auf reine Workload-Namen, die in einem geladenen Cluster existieren."
+    },
+    "unresolved_workloads": {
+      "message": "{targets} konnte nicht aufgelöst werden; es wurde nichts geändert."
+    },
+    "unsupported_workload_type": {
+      "message": "{operation} nicht möglich für {workloads}: Unterstützt werden nur {supported}."
+    },
+    "unsupported_workload_type_stop": {
+      "message": "{operation} nicht möglich für {workloads}: Unterstützt werden nur {supported}. Setze CronJobs über die Schalter-Entität aus."
+    },
+    "hpa_managed": {
+      "message": "{workloads} kann nicht skaliert werden: Wird von einem HorizontalPodAutoscaler verwaltet; passe stattdessen dessen minimale/maximale Replikate an."
+    },
+    "no_job_names": {
+      "message": "delete_job benötigt mindestens einen nicht leeren Job-Namen."
+    },
+    "no_node_names": {
+      "message": "{service} benötigt mindestens einen nicht leeren Node-Namen."
+    },
+    "operation_failed": {
+      "message": "{operation} fehlgeschlagen: {failures}."
+    },
+    "scale_failed": {
+      "message": "{workload_type} {workload} konnte nicht auf {replicas} Replikate skaliert werden."
+    },
+    "node_schedule_failed": {
+      "message": "{action} für Node {node} fehlgeschlagen."
+    },
+    "cronjob_suspend_failed": {
+      "message": "{action} für CronJob {cronjob} fehlgeschlagen: {error}."
+    }
+  }
+}

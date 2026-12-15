@@ -137,7 +137,7 @@ Custom integrations are not part of Home Assistant's official [Integration Quali
 - An enforced test-coverage gate of 95% overall; the config flow is kept at 100% by convention
 - Clean config entry lifecycle handling (typed runtime data, proper unload, no leftovers)
 - Fully async, an injected web session, and strict type checking
-- Translated entity names, icons and error messages, diagnostic entity categories, and automatic removal of devices and entities for resources that no longer exist
+- Translated entity names, icons and error messages (English and German), diagnostic entity categories, and automatic removal of devices and entities for resources that no longer exist
 
 These requirements are maintained for every change as part of code review. The status of every rule is tracked in [`quality_scale.yaml`](custom_components/kubernetes/quality_scale.yaml).
 

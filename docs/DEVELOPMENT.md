@@ -77,7 +77,8 @@ homeassistant-kubernetes/
 │       ├── frontend/
 │       │   └── kubernetes-panel.js  # Built panel JS bundle (committed)
 │       └── translations/
-│           └── en.json              # Entity names, exceptions, config flow strings
+│           ├── en.json              # Entity names, exceptions, config flow strings (source)
+│           └── de.json              # German; same keys and placeholders as en.json
 ├── frontend/                        # Panel source (Lit + TypeScript + Vite)
 │   ├── package.json
 │   ├── tsconfig.json
