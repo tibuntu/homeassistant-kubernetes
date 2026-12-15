@@ -11,7 +11,7 @@ import logging
 import re
 import ssl
 import time
-from typing import Any, Literal, NamedTuple
+from typing import Any, Literal, NamedTuple, cast
 from urllib.parse import quote
 
 import aiohttp
@@ -655,7 +655,7 @@ class KubernetesClient:
             ssl=await self._get_ssl_param(),
             timeout=aiohttp.ClientTimeout(total=10),
         ) as response:
-            return response.status
+            return int(response.status)
 
     async def _test_connection_aiohttp(self) -> bool:
         """Probe the API server with aiohttp.
@@ -1423,7 +1423,7 @@ class KubernetesClient:
                         f"with status {response.status}",
                         response.status,
                     )
-                return await response.json()
+                return cast(dict[str, Any], await response.json())
 
         # ponytail: unbounded fan-out, add a semaphore if someone monitors
         # hundreds of namespaces.

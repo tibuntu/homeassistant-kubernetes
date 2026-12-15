@@ -242,7 +242,7 @@ class KubernetesNodeConditionBinarySensor(BinarySensorEntity):
     @property
     def available(self) -> bool:
         """Return True if the coordinator last update succeeded."""
-        return self.coordinator.last_update_success
+        return bool(self.coordinator.last_update_success)
 
     @property
     def is_on(self) -> bool | None:

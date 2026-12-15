@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import Any
+from typing import Any, cast
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
@@ -316,8 +316,11 @@ class KubernetesReplicaWorkloadSwitch(SwitchEntity):
         """Get workload data from coordinator."""
         if not self.coordinator.data or self._resource_key not in self.coordinator.data:
             return None
-        return self.coordinator.data[self._resource_key].get(
-            f"{self.namespace}_{self.workload_name}"
+        return cast(
+            dict[str, Any] | None,
+            self.coordinator.data[self._resource_key].get(
+                f"{self.namespace}_{self.workload_name}"
+            ),
         )
 
     @property
@@ -356,7 +359,7 @@ class KubernetesReplicaWorkloadSwitch(SwitchEntity):
     @property
     def available(self) -> bool:
         """Return True if entity is available."""
-        return self.coordinator.last_update_success
+        return bool(self.coordinator.last_update_success)
 
     async def async_added_to_hass(self) -> None:
         """When entity is added to hass."""
@@ -583,7 +586,7 @@ class KubernetesCronJobSwitch(SwitchEntity):
     @property
     def available(self) -> bool:
         """Return True if entity is available."""
-        return self.coordinator.last_update_success
+        return bool(self.coordinator.last_update_success)
 
     @property
     def is_on(self) -> bool:

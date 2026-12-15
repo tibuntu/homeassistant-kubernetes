@@ -114,7 +114,8 @@ def _get_coordinator(
     """Return the coordinator of a loaded config entry, or None."""
     for entry in get_loaded_entries(hass):
         if entry.entry_id == entry_id:
-            return entry.runtime_data.coordinator
+            coordinator: KubernetesDataCoordinator = entry.runtime_data.coordinator
+            return coordinator
     return None
 
 
@@ -368,7 +369,7 @@ def _empty_ns_counts() -> dict[str, int]:
     return dict.fromkeys(_NAMESPACED_KEYS, 0)
 
 
-def _empty_alerts() -> dict[str, list]:
+def _empty_alerts() -> dict[str, list[Any]]:
     """Return empty alerts."""
     return {
         "nodes_with_pressure": [],

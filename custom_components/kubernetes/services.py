@@ -10,7 +10,7 @@ import logging
 import os
 import socket
 from time import monotonic
-from typing import Any
+from typing import Any, cast
 
 from homeassistant.core import (
     HomeAssistant,
@@ -122,7 +122,7 @@ def _entity_entry_id(hass: HomeAssistant, entity_id: str) -> str | None:
     entity = async_get_entity_registry(hass).async_get(entity_id)
     if entity is None or entity.platform != DOMAIN:
         return None
-    return entity.config_entry_id
+    return cast(str | None, entity.config_entry_id)
 
 
 def _find_raw_workloads(
@@ -536,7 +536,7 @@ async def _wait_for_evicted(
         await asyncio.sleep(min(DRAIN_RETRY_INTERVAL, deadline - monotonic()))
 
 
-def _validate_workload_schema(data: dict) -> dict:
+def _validate_workload_schema(data: dict[str, Any]) -> dict[str, Any]:
     """Validate that at least one workload field is provided."""
     if ATTR_WORKLOAD_NAME not in data and ATTR_WORKLOAD_NAMES not in data:
         raise vol.Invalid("Either workload_name or workload_names must be provided")
@@ -776,7 +776,7 @@ def _get_entry_data(
     if entry_id:
         for entry in entries:
             if entry.entry_id == entry_id:
-                return entry.runtime_data
+                return cast(KubernetesEntryData, entry.runtime_data)
         raise ServiceValidationError(
             translation_domain=DOMAIN,
             translation_key="entry_not_loaded",
@@ -785,7 +785,7 @@ def _get_entry_data(
 
     # Fallback: first loaded config entry
     if entries:
-        return entries[0].runtime_data
+        return cast(KubernetesEntryData, entries[0].runtime_data)
     raise ServiceValidationError(
         translation_domain=DOMAIN, translation_key="no_config_entry"
     )
