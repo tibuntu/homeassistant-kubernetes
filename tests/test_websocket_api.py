@@ -2979,9 +2979,7 @@ class TestWebsocketPodsDescribe:
     def _client(self, *, pod_exc=None, events_exc=None) -> MagicMock:
         client = MagicMock()
         client.get_pod_detail = AsyncMock(return_value=self._POD, side_effect=pod_exc)
-        client.get_pod_events = AsyncMock(
-            return_value=self._EVENTS, side_effect=events_exc
-        )
+        client.get_events = AsyncMock(return_value=self._EVENTS, side_effect=events_exc)
         return client
 
     async def test_returns_pod_and_events(
@@ -3000,7 +2998,7 @@ class TestWebsocketPodsDescribe:
             "events_error": None,
         }
         client.get_pod_detail.assert_awaited_once_with("nginx-abc123", "default")
-        client.get_pod_events.assert_awaited_once_with("nginx-abc123", "default")
+        client.get_events.assert_awaited_once_with("Pod", "nginx-abc123", "default")
 
     @pytest.mark.parametrize(
         ("events_exc", "code"),
@@ -3090,7 +3088,7 @@ class TestWebsocketPodsDescribe:
         assert msg["success"] is False
         assert msg["error"]["code"] == "invalid_format"
         client.get_pod_detail.assert_not_called()
-        client.get_pod_events.assert_not_called()
+        client.get_events.assert_not_called()
 
     async def test_entry_not_found(self, hass: HomeAssistant, hass_ws_client):
         """An entry that is not loaded is reported as not_found."""
@@ -3123,6 +3121,160 @@ class TestWebsocketPodsDescribe:
         assert msg["success"] is success
         if not success:
             assert msg["error"]["code"] == "unauthorized"
+
+
+class TestWebsocketWorkloadsDescribe:
+    """Drive kubernetes/workloads/describe through HA's real WebSocket stack.
+
+    The error mapping is shared with pods/describe (``_send_describe``), which
+    ``TestWebsocketPodsDescribe`` covers case by case.
+    """
+
+    _DETAIL: ClassVar[dict] = {"kind": "Deployment", "name": "web", "pods": []}
+    _EVENTS: ClassVar[list] = [{"type": "Normal", "reason": "ScalingReplicaSet"}]
+
+    @staticmethod
+    def _msg(msg_id: int, entry_id: str = "entry_1", **extra) -> dict:
+        return {
+            "id": msg_id,
+            "type": "kubernetes/workloads/describe",
+            "entry_id": entry_id,
+            "kind": "Deployment",
+            "name": "web",
+            "namespace": "default",
+            **extra,
+        }
+
+    async def _send(self, hass, hass_ws_client, msg, token=None) -> dict:
+        async_register_websocket_commands(hass)
+        ws = await hass_ws_client(hass, token) if token else await hass_ws_client(hass)
+        await ws.send_json(msg)
+        return await ws.receive_json()
+
+    def _client(self, *, detail_exc=None, events_exc=None) -> MagicMock:
+        client = MagicMock()
+        client.get_workload_detail = AsyncMock(
+            return_value=self._DETAIL, side_effect=detail_exc
+        )
+        client.get_events = AsyncMock(return_value=self._EVENTS, side_effect=events_exc)
+        return client
+
+    @pytest.mark.parametrize("kind", ["Deployment", "StatefulSet", "DaemonSet"])
+    async def test_returns_workload_and_events(
+        self, hass: HomeAssistant, hass_ws_client, add_loaded_client_entry, kind
+    ):
+        """Detail and events of the given kind are returned together."""
+        client = self._client()
+        add_loaded_client_entry(client)
+
+        msg = await self._send(hass, hass_ws_client, self._msg(1, kind=kind))
+
+        assert msg["success"] is True
+        assert msg["result"] == {
+            "workload": self._DETAIL,
+            "events": self._EVENTS,
+            "events_error": None,
+        }
+        client.get_workload_detail.assert_awaited_once_with(kind, "web", "default")
+        client.get_events.assert_awaited_once_with(kind, "web", "default")
+
+    async def test_events_forbidden_degrades(
+        self, hass: HomeAssistant, hass_ws_client, add_loaded_client_entry
+    ):
+        """The minimal RBAC set has no events rule: detail only."""
+        add_loaded_client_entry(
+            self._client(events_exc=KubernetesApiError("denied", 403))
+        )
+
+        msg = await self._send(hass, hass_ws_client, self._msg(1))
+
+        assert msg["result"] == {
+            "workload": self._DETAIL,
+            "events": [],
+            "events_error": "forbidden",
+        }
+
+    @pytest.mark.parametrize(
+        ("exc", "code", "message"),
+        [
+            (
+                KubernetesApiError("x", 403),
+                "forbidden",
+                "Access to this workload is forbidden",
+            ),
+            (
+                KubernetesApiError("Deployment default/web not found", 404),
+                "describe_failed",
+                "Deployment default/web not found",
+            ),
+            (
+                TimeoutError("https://10.0.0.1:6443"),
+                "describe_failed",
+                "Failed to fetch workload",
+            ),
+        ],
+    )
+    async def test_detail_failure(
+        self,
+        hass: HomeAssistant,
+        hass_ws_client,
+        add_loaded_client_entry,
+        exc,
+        code,
+        message,
+    ):
+        """A detail failure is an error with the shared mapping."""
+        add_loaded_client_entry(self._client(detail_exc=exc))
+
+        msg = await self._send(hass, hass_ws_client, self._msg(1))
+
+        assert msg["success"] is False
+        assert msg["error"] == {"code": code, "message": message}
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [("kind", "CronJob"), ("name", ".."), ("namespace", "a/b")],
+    )
+    async def test_invalid_input_rejected(
+        self,
+        hass: HomeAssistant,
+        hass_ws_client,
+        add_loaded_client_entry,
+        field,
+        value,
+    ):
+        """Unsupported kinds and invalid names never reach the client."""
+        client = self._client()
+        add_loaded_client_entry(client)
+
+        msg = await self._send(hass, hass_ws_client, {**self._msg(1), field: value})
+
+        assert msg["error"]["code"] == "invalid_format"
+        client.get_workload_detail.assert_not_called()
+
+    async def test_entry_not_found(self, hass: HomeAssistant, hass_ws_client):
+        """An entry that is not loaded is reported as not_found."""
+        msg = await self._send(
+            hass, hass_ws_client, self._msg(1, entry_id="nonexistent")
+        )
+
+        assert msg["error"]["code"] == "not_found"
+
+    async def test_admin_only_panel_refuses_non_admin(
+        self,
+        hass: HomeAssistant,
+        hass_ws_client,
+        hass_read_only_access_token,
+        add_loaded_client_entry,
+    ):
+        """A read command behind _require_panel_access."""
+        add_loaded_client_entry(self._client(), options={"panel_admin_only": True})
+
+        msg = await self._send(
+            hass, hass_ws_client, self._msg(1), hass_read_only_access_token
+        )
+
+        assert msg["error"]["code"] == "unauthorized"
 
 
 class TestWebsocketDeleteJob:

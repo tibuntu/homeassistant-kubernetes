@@ -1,8 +1,15 @@
 import { html, css, nothing, PropertyValues } from "lit";
 import { customElement, state } from "lit/decorators.js";
-import { oneOf, queryParam } from "../utils/nav";
+import { navigate, oneOf, queryParam, searchTarget } from "../utils/nav";
 import { actionStyles } from "../styles/actions";
 import { K8sDataView } from "./base-view";
+import {
+  detailStyles,
+  renderConditions,
+  renderEvents,
+  type Condition,
+  type DescribeEvents,
+} from "./detail";
 import {
   stateStyles,
   filterStyles,
@@ -76,6 +83,44 @@ const JOB_STATE_BADGE: Record<string, string> = {
   Suspended: "suspended",
   Pending: "pending",
 };
+
+type DetailKind = "Deployment" | "StatefulSet" | "DaemonSet";
+
+interface DetailTarget {
+  entry_id: string;
+  kind: DetailKind;
+  name: string;
+  namespace: string;
+}
+
+interface WorkloadPod {
+  name: string;
+  phase: string;
+  ready_containers: number;
+  total_containers: number;
+  restart_count: number;
+  node_name: string | null;
+  problem?: boolean;
+  problem_reason?: string | null;
+}
+
+interface WorkloadDetail {
+  kind: DetailKind;
+  creation_timestamp: string | null;
+  desired: number;
+  ready: number;
+  updated: number;
+  available: number;
+  strategy: string | null;
+  selector: string | null;
+  containers: { name: string; image: string }[];
+  conditions: Condition[];
+  pods: WorkloadPod[];
+}
+
+interface WorkloadDescribeResponse extends DescribeEvents {
+  workload: WorkloadDetail;
+}
 
 interface ClusterWorkloads {
   entry_id: string;
@@ -194,6 +239,12 @@ export class K8sWorkloads extends K8sDataView<WorkloadsResponse> {
   } | null = null;
   @state() private _scaleValue: number | null = 0;
   @state() private _scaling = false;
+  @state() private _detailTarget: DetailTarget | null = null;
+  @state() private _detail: WorkloadDescribeResponse | null = null;
+  @state() private _detailLoading = false;
+  @state() private _detailError: string | null = null;
+  /** Drops a slow response that belongs to a dialog closed meanwhile. */
+  private _detailRequest = 0;
 
   protected loadErrorFallback = "Failed to load workloads data";
 
@@ -320,6 +371,7 @@ export class K8sWorkloads extends K8sDataView<WorkloadsResponse> {
     badgeStyles,
     dialogStyles,
     clusterStyles,
+    detailStyles,
     css`
       .category-section {
         margin-bottom: 20px;
@@ -382,6 +434,23 @@ export class K8sWorkloads extends K8sDataView<WorkloadsResponse> {
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+
+      .workload-link {
+        cursor: pointer;
+      }
+
+      .workload-link:hover,
+      .workload-link:focus-visible,
+      .detail-pod-link:hover,
+      .detail-pod-link:focus-visible {
+        color: var(--primary-color);
+        text-decoration: underline;
+        outline: none;
+      }
+
+      .detail-pod-link {
+        cursor: pointer;
       }
 
       .workload-namespace {
@@ -539,6 +608,7 @@ export class K8sWorkloads extends K8sDataView<WorkloadsResponse> {
       ${this._data!.clusters.map((c) => this._renderCluster(c))}
       ${this._jobDeleteConfirm ? this._renderJobDeleteDialog() : nothing}
       ${this._scaleTarget ? this._renderScaleDialog() : nothing}
+      ${this._detailTarget ? this._renderDetailDialog() : nothing}
     `;
   }
 
@@ -752,7 +822,7 @@ export class K8sWorkloads extends K8sDataView<WorkloadsResponse> {
       <ha-card class="workload-card">
         <div class="workload-row">
           <div class="workload-info">
-            <div class="workload-name">${item.name}</div>
+            ${this._renderDetailLink(entryId, meta.workloadType as DetailKind, item)}
             <div class="workload-namespace">${item.namespace}</div>
           </div>
           ${
@@ -921,7 +991,7 @@ export class K8sWorkloads extends K8sDataView<WorkloadsResponse> {
       <ha-card class="workload-card">
         <div class="workload-row">
           <div class="workload-info">
-            <div class="workload-name">${ds.name}</div>
+            ${this._renderDetailLink(entryId, "DaemonSet", ds)}
             <div class="workload-namespace">${ds.namespace}</div>
           </div>
           <span class="replica-info">
@@ -1173,6 +1243,204 @@ export class K8sWorkloads extends K8sDataView<WorkloadsResponse> {
           </div>
         </div>
       </ha-card>
+    `;
+  }
+
+  /** The card's name, opening the detail dialog (also for non-admins). */
+  private _renderDetailLink(
+    entryId: string,
+    kind: DetailKind,
+    item: { name: string; namespace: string },
+  ) {
+    const open = () =>
+      void this._openDetail({
+        entry_id: entryId,
+        kind,
+        name: item.name,
+        namespace: item.namespace,
+      });
+    return html`<div
+      class="workload-name workload-link"
+      role="button"
+      tabindex="0"
+      title="Show details, pods and events"
+      @click=${open}
+      @keydown=${(e: KeyboardEvent) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open();
+        }
+      }}
+    >
+      ${item.name}
+    </div>`;
+  }
+
+  private async _openDetail(target: DetailTarget): Promise<void> {
+    this._detailTarget = target;
+    this._detail = null;
+    this._detailError = null;
+    this._detailLoading = true;
+    const request = ++this._detailRequest;
+    try {
+      const result: WorkloadDescribeResponse = await this.hass.callWS({
+        type: "kubernetes/workloads/describe",
+        ...target,
+      });
+      if (request === this._detailRequest) this._detail = result;
+    } catch (err: unknown) {
+      if (request === this._detailRequest) {
+        this._detailError = errorMessage(err, "Failed to load workload details");
+      }
+    } finally {
+      if (request === this._detailRequest) this._detailLoading = false;
+    }
+  }
+
+  private _closeDetail(): void {
+    this._detailTarget = null;
+    this._detailRequest++;
+  }
+
+  private _goToPod(name: string): void {
+    this._closeDetail();
+    navigate(`${this.prefix}${searchTarget("/pods", name)}`);
+  }
+
+  private _renderDetailDialog() {
+    const target = this._detailTarget!;
+    const detail = this._detail;
+    const w = detail?.workload;
+    const close = this._closeDetail;
+    return html`
+      <div
+        class="confirm-overlay"
+        tabindex="-1"
+        ${this._autofocusOverlay()}
+        @click=${close}
+        @keydown=${this._onOverlayKeydown(close)}
+      >
+        <div
+          class="confirm-dialog detail-dialog"
+          @click=${(e: Event) => e.stopPropagation()}
+        >
+          <h3>
+            ${target.kind}
+            <span class="confirm-ref">${target.namespace}/${target.name}</span>
+          </h3>
+          ${
+            this._detailError
+              ? html`<div class="inline-error">${this._detailError}</div>`
+              : nothing
+          }
+          ${this._detailLoading ? html`<ha-spinner></ha-spinner>` : nothing}
+          ${
+            detail && w
+              ? html`
+                  <div class="detail-section">
+                    <h4>Summary</h4>
+                    <dl class="detail-summary">
+                      <dt>Replicas</dt>
+                      <dd>
+                        ${w.desired} desired · ${w.ready} ready · ${w.updated} updated ·
+                        ${w.available} available
+                      </dd>
+                      <dt>Strategy</dt>
+                      <dd>${w.strategy ?? "-"}</dd>
+                      <dt>Selector</dt>
+                      <dd>${w.selector ?? "-"}</dd>
+                      <dt>Age</dt>
+                      <dd>${formatAge(w.creation_timestamp)}</dd>
+                      ${
+                        w.conditions.length
+                          ? html`<dt>Conditions</dt>
+                              <dd>${renderConditions(w.conditions)}</dd>`
+                          : nothing
+                      }
+                    </dl>
+                  </div>
+                  <div class="detail-section">
+                    <h4>Containers</h4>
+                    <table class="detail-table containers-table">
+                      <thead>
+                        <tr>
+                          <th>Name</th>
+                          <th>Image</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${w.containers.map(
+                          (c) =>
+                            html`<tr>
+                              <td>${c.name}</td>
+                              <td class="detail-message">${c.image}</td>
+                            </tr>`,
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="detail-section">
+                    <h4>Pods (${w.pods.length})</h4>
+                    ${this._renderDetailPods(w.pods)}
+                  </div>
+                  <div class="detail-section">
+                    <h4>Events</h4>
+                    ${renderEvents(detail, target.kind)}
+                  </div>
+                `
+              : nothing
+          }
+          <div class="confirm-actions">
+            <button @click=${close}>Close</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  private _renderDetailPods(pods: WorkloadPod[]) {
+    if (!pods.length) {
+      return html`<div class="detail-note">No pods match the selector.</div>`;
+    }
+    return html`
+      <table class="detail-table pods-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Status</th>
+            <th>Ready</th>
+            <th>Restarts</th>
+            <th>Node</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${pods.map(
+            (p) =>
+              html`<tr>
+                <td>
+                  <span
+                    class="detail-pod-link"
+                    role="button"
+                    tabindex="0"
+                    title="Show in the Pods tab"
+                    @click=${() => this._goToPod(p.name)}
+                    @keydown=${(e: KeyboardEvent) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        this._goToPod(p.name);
+                      }
+                    }}
+                    >${p.name}</span
+                  >
+                </td>
+                <td>${p.problem && p.problem_reason ? p.problem_reason : p.phase}</td>
+                <td>${p.ready_containers}/${p.total_containers}</td>
+                <td>${p.restart_count}</td>
+                <td>${p.node_name ?? "-"}</td>
+              </tr>`,
+          )}
+        </tbody>
+      </table>
     `;
   }
 

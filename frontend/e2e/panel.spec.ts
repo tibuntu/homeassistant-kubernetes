@@ -740,6 +740,55 @@ test("pod detail dialog shows containers and events, closes on Escape and overla
   await expect(dialog).toHaveCount(0);
 });
 
+test("workload detail dialog shows pods and events, links a pod to the Pods tab", async ({
+  page,
+}) => {
+  await page.goto(`${HARNESS}/workloads`);
+  const link = page.locator(".workload-link", { hasText: "web" }).first();
+  await link.focus();
+  await page.keyboard.press("Enter");
+
+  const dialog = page.locator(".detail-dialog");
+  await expect(dialog).toContainText("Deployment");
+  await expect(dialog).toContainText("default/web");
+  await expect(dialog).toContainText("app=web");
+  await expect(dialog).toContainText("Available: True (MinimumReplicasAvailable)");
+  await expect(dialog.locator(".containers-table")).toContainText("nginx:1.27");
+  await expect(dialog.locator(".events-table")).toContainText("ScalingReplicaSet");
+  expect(
+    await page.evaluate(() =>
+      window.__k8s.calls.filter((c) => c.type === "kubernetes/workloads/describe"),
+    ),
+  ).toEqual([
+    {
+      type: "kubernetes/workloads/describe",
+      entry_id: "entry_1",
+      kind: "Deployment",
+      name: "web",
+      namespace: "default",
+    },
+  ]);
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+
+  await link.click();
+  await dialog.locator(".detail-pod-link", { hasText: "web-7d9f8b-abc12" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator(".tab[active]")).toHaveText(/Pods/);
+  expect(await pathAndQuery(page)).toBe(
+    "/e2e/harness.html/pods?search=web-7d9f8b-abc12",
+  );
+});
+
+test("workload detail opens for non-admins and shows a load error inline", async ({
+  page,
+}) => {
+  await page.goto(`${HARNESS}/workloads?admin=0&fail=kubernetes/workloads/describe`);
+  await page.locator(".workload-link", { hasText: "web" }).first().click();
+  await expect(page.locator(".detail-dialog .inline-error")).toBeVisible();
+});
+
 test("pod detail renders detail-only with the RBAC hint when events are forbidden", async ({
   page,
 }) => {
