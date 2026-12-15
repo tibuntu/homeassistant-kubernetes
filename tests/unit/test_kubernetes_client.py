@@ -1056,6 +1056,174 @@ def test_parse_certificate_item_invalid(mock_client):
 
 
 # ---------------------------------------------------------------------------
+# PersistentVolumeClaims and StorageClasses
+# ---------------------------------------------------------------------------
+
+
+async def test_get_pvcs_success(mock_client):
+    """PVCs are listed from the core API with their parser."""
+    mock_client._fetch_resource_list = AsyncMock(return_value=[{"name": "data"}])
+
+    assert await mock_client.get_pvcs() == [{"name": "data"}]
+    mock_client._fetch_resource_list.assert_awaited_once_with(
+        "api/v1", "persistentvolumeclaims", mock_client._parse_pvc_item
+    )
+
+    mock_client._fetch_resource_list.return_value = []
+    assert await mock_client.get_pvcs() == []
+
+
+async def test_get_pvcs_count(mock_client):
+    """The PVC count uses the cheap count endpoint and re-raises failures."""
+    mock_client._fetch_resource_count = AsyncMock(return_value=3)
+    assert await mock_client.get_pvcs_count() == 3
+    mock_client._fetch_resource_count.assert_awaited_once_with(
+        "api/v1", "persistentvolumeclaims"
+    )
+
+    mock_client._fetch_resource_count = AsyncMock(side_effect=Exception("API Error"))
+    with pytest.raises(Exception, match="API Error"):
+        await mock_client.get_pvcs_count()
+
+
+async def test_get_storage_classes_success(mock_client):
+    """StorageClasses are listed cluster-wide, also in per-namespace mode."""
+    mock_client._fetch_resource_list = AsyncMock(return_value=[])
+
+    assert await mock_client.get_storage_classes() == []
+    mock_client._fetch_resource_list.assert_awaited_once_with(
+        "apis/storage.k8s.io/v1",
+        "storageclasses",
+        mock_client._parse_storageclass_item,
+        cluster_scoped=True,
+    )
+
+    mock_client._fetch_resource_list.return_value = [{"name": "fast"}]
+    assert await mock_client.get_storage_classes() == [{"name": "fast"}]
+
+
+@pytest.mark.parametrize("method", ["get_pvcs", "get_storage_classes"])
+@pytest.mark.parametrize(
+    ("error", "logged"),
+    [
+        (KubernetesApiError("forbidden", 403), False),
+        (KubernetesApiError("boom", 500), True),
+        (Exception("API Error"), True),
+    ],
+)
+async def test_storage_fetch_errors(mock_client, method, error, logged):
+    """Failures re-raise; a 403 is left to the coordinator's once-per-episode log."""
+    mock_client._fetch_resource_list = AsyncMock(side_effect=error)
+    mock_client._log_error = MagicMock()
+
+    with pytest.raises(type(error)):
+        await getattr(mock_client, method)()
+
+    assert mock_client._log_error.called is logged
+
+
+def test_parse_pvc_item_full(mock_client):
+    """Spec, status and the scheduler's selected-node annotation are parsed."""
+    item = {
+        "metadata": {
+            "name": "data",
+            "namespace": "default",
+            "creationTimestamp": "2026-01-01T00:00:00Z",
+            "annotations": {"volume.kubernetes.io/selected-node": "node-1"},
+        },
+        "spec": {
+            "storageClassName": "fast",
+            "accessModes": ["ReadWriteMany"],
+            "resources": {"requests": {"storage": "10Gi"}},
+            "volumeName": "pvc-123",
+        },
+        "status": {
+            "phase": "Bound",
+            "capacity": {"storage": "10Gi"},
+            "accessModes": ["ReadWriteOnce"],
+        },
+    }
+
+    assert mock_client._parse_pvc_item(item) == {
+        "name": "data",
+        "namespace": "default",
+        "phase": "Bound",
+        "storage_class": "fast",
+        "requested": "10Gi",
+        "capacity": "10Gi",
+        "access_modes": ["ReadWriteOnce"],
+        "volume_name": "pvc-123",
+        "selected_node": "node-1",
+        "creation_timestamp": "2026-01-01T00:00:00Z",
+    }
+
+
+def test_parse_pvc_item_minimal(mock_client):
+    """A claim without status is Pending; missing fields become None/[]."""
+    item = {
+        "metadata": {"name": "new", "namespace": "ns"},
+        "spec": {"accessModes": ["ReadWriteOnce"], "volumeName": ""},
+    }
+
+    result = mock_client._parse_pvc_item(item)
+
+    assert result["phase"] == "Pending"
+    assert result["storage_class"] is None
+    assert result["requested"] is None
+    assert result["capacity"] is None
+    assert result["access_modes"] == ["ReadWriteOnce"]
+    assert result["volume_name"] is None
+    assert result["selected_node"] is None
+    assert result["creation_timestamp"] == ""
+    # No namespace (or no metadata): dropped
+    assert mock_client._parse_pvc_item({"metadata": {"name": "x"}}) is None
+    assert mock_client._parse_pvc_item({}) is None
+
+
+@pytest.mark.parametrize(
+    ("annotations", "is_default"),
+    [
+        ({"storageclass.kubernetes.io/is-default-class": "true"}, True),
+        ({"storageclass.beta.kubernetes.io/is-default-class": "true"}, True),
+        ({"storageclass.kubernetes.io/is-default-class": "false"}, False),
+        (None, False),
+    ],
+)
+def test_parse_storageclass_item(mock_client, annotations, is_default):
+    """Binding mode and reclaim policy default like the API server's."""
+    item = {
+        "metadata": {"name": "fast", "annotations": annotations},
+        "provisioner": "ebs.csi.aws.com",
+    }
+
+    assert mock_client._parse_storageclass_item(item) == {
+        "name": "fast",
+        "provisioner": "ebs.csi.aws.com",
+        "volume_binding_mode": "Immediate",
+        "reclaim_policy": "Delete",
+        "allow_volume_expansion": False,
+        "is_default": is_default,
+        "creation_timestamp": "",
+    }
+
+
+def test_parse_storageclass_item_explicit_and_invalid(mock_client):
+    """Explicit fields win; an item without metadata is dropped."""
+    item = {
+        "metadata": {"name": "local", "creationTimestamp": "2026-01-01T00:00:00Z"},
+        "provisioner": "rancher.io/local-path",
+        "volumeBindingMode": "WaitForFirstConsumer",
+        "reclaimPolicy": "Retain",
+        "allowVolumeExpansion": True,
+    }
+    result = mock_client._parse_storageclass_item(item)
+    assert result["volume_binding_mode"] == "WaitForFirstConsumer"
+    assert result["reclaim_policy"] == "Retain"
+    assert result["allow_volume_expansion"] is True
+    assert mock_client._parse_storageclass_item({}) is None
+
+
+# ---------------------------------------------------------------------------
 # HTTPRoutes
 # ---------------------------------------------------------------------------
 

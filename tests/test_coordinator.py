@@ -74,6 +74,9 @@ def mock_client():
     client.get_hpas = AsyncMock(return_value=[])
     client.get_httproutes = AsyncMock(return_value=[])
     client.get_certificates = AsyncMock(return_value=[])
+    client.get_pvcs = AsyncMock(return_value=[])
+    client.get_storage_classes = AsyncMock(return_value=[])
+    client.get_pvcs_count = AsyncMock(return_value=0)
     client.get_daemonsets_count = AsyncMock(return_value=0)
     client.get_jobs_count = AsyncMock(return_value=0)
     client.get_ingresses_count = AsyncMock(return_value=0)
@@ -3749,13 +3752,15 @@ class TestBuildWatchConfigs:
         assert "hpas" in resource_types
         assert "httproutes" in resource_types
         assert "certificates" in resource_types
+        assert "pvcs" in resource_types
+        assert "storageclasses" in resource_types
 
         # All URLs should be cluster-wide (no /namespaces/ in them)
         for url in urls:
             assert "/namespaces/" not in url
 
-        # 12 resource types total
-        assert len(configs) == 12
+        # 14 resource types total
+        assert len(configs) == 14
 
     async def test_per_namespace_configs_when_not_monitor_all(self, coord, mock_client):
         """When monitor_all_namespaces=False, should return per-namespace URLs."""
@@ -3765,8 +3770,9 @@ class TestBuildWatchConfigs:
 
         configs = coord._build_watch_configs(base_url)
 
-        # Nodes is always cluster-scoped (1 config) plus 11 resource types * 2 namespaces
-        assert len(configs) == 1 + 11 * 2
+        # Nodes and StorageClasses are cluster-scoped (2 configs) plus 12
+        # resource types * 2 namespaces
+        assert len(configs) == 2 + 12 * 2
 
         # The nodes URL should be cluster-wide
         nodes_configs = [(rt, url) for rt, url, _ in configs if rt == "nodes"]
@@ -3780,18 +3786,20 @@ class TestBuildWatchConfigs:
         assert any("/namespaces/kube-system/pods" in url for _, url in pod_configs)
 
     async def test_single_namespace_config(self, coord, mock_client):
-        """With one namespace and not monitoring all, should have 12 configs."""
+        """With one namespace and not monitoring all, should have 14 configs."""
         mock_client.monitor_all_namespaces = False
         mock_client.namespaces = ["production"]
         base_url = "https://test-cluster.example.com:6443"
 
         configs = coord._build_watch_configs(base_url)
 
-        # 1 nodes (cluster-wide) + 11 per-namespace resources * 1 namespace
-        assert len(configs) == 12
+        # 2 cluster-wide + 12 per-namespace resources * 1 namespace
+        assert len(configs) == 14
 
         # Verify namespace appears in URLs for namespace-scoped resources
-        ns_urls = [url for rt, url, _ in configs if rt != "nodes"]
+        ns_urls = [
+            url for rt, url, _ in configs if rt not in ("nodes", "storageclasses")
+        ]
         for url in ns_urls:
             assert "/namespaces/production/" in url
 
@@ -3816,6 +3824,8 @@ class TestBuildWatchConfigs:
         assert parse_fn_map["hpas"] is mock_client._parse_hpa_item
         assert parse_fn_map["httproutes"] is mock_client._parse_httproute_item
         assert parse_fn_map["certificates"] is mock_client._parse_certificate_item
+        assert parse_fn_map["pvcs"] is mock_client._parse_pvc_item
+        assert parse_fn_map["storageclasses"] is mock_client._parse_storageclass_item
 
     async def test_watch_configs_include_ingresses_all_namespaces(
         self, coord, mock_client
@@ -3883,6 +3893,11 @@ class TestBuildWatchConfigs:
                 "certificates",
                 "https://host:6443/apis/cert-manager.io/v1/certificates",
             ),
+            ("pvcs", "https://host:6443/api/v1/persistentvolumeclaims"),
+            (
+                "storageclasses",
+                "https://host:6443/apis/storage.k8s.io/v1/storageclasses",
+            ),
         }
         assert got == expected
         assert len(configs) == len(expected)
@@ -3900,7 +3915,13 @@ class TestBuildWatchConfigs:
         configs = coord._build_watch_configs(base_url)
         got = {(rt, url) for rt, url, _ in configs}
 
-        expected = {("nodes", "https://host:6443/api/v1/nodes")}
+        expected = {
+            ("nodes", "https://host:6443/api/v1/nodes"),
+            (
+                "storageclasses",
+                "https://host:6443/apis/storage.k8s.io/v1/storageclasses",
+            ),
+        }
         for ns in ("a", "b"):
             expected |= {
                 ("pods", f"https://host:6443/api/v1/namespaces/{ns}/pods"),
@@ -3940,6 +3961,10 @@ class TestBuildWatchConfigs:
                 (
                     "certificates",
                     f"https://host:6443/apis/cert-manager.io/v1/namespaces/{ns}/certificates",
+                ),
+                (
+                    "pvcs",
+                    f"https://host:6443/api/v1/namespaces/{ns}/persistentvolumeclaims",
                 ),
             }
         assert got == expected
@@ -4017,8 +4042,8 @@ class TestStartStopWatchTasksExtended:
         ):
             await coord.async_start_watch_tasks()
 
-        # 12 resource types for monitor_all_namespaces=True
-        assert len(coord._watch_tasks) == 12
+        # 14 resource types for monitor_all_namespaces=True
+        assert len(coord._watch_tasks) == 14
 
         for coro in created_coros:
             coro.close()
@@ -5080,8 +5105,10 @@ class TestDisabledResources:
                 "hpas",
                 "httproutes",
                 "certificates",
+                "pvcs",
             ],
         )
+        mock_client.get_pvcs_count.return_value = 5
         mock_client.get_daemonsets_count.return_value = 4
         mock_client.get_jobs_count.return_value = 2
         mock_client.get_ingresses_count.return_value = 3
@@ -5097,7 +5124,12 @@ class TestDisabledResources:
         mock_client.get_hpas.assert_not_called()
         mock_client.get_httproutes.assert_not_called()
         mock_client.get_certificates.assert_not_called()
+        mock_client.get_pvcs.assert_not_called()
+        mock_client.get_storage_classes.assert_not_called()
         assert data["certificates"] == {}
+        assert data["pvcs"] == {}
+        assert data["storageclasses"] == {}
+        assert data["pvcs_count"] == 5
         assert data["pods"] == {}
         assert data["daemonsets"] == {}
         assert data["jobs"] == {}
@@ -5354,6 +5386,7 @@ class TestDisabledResources:
                 "hpas",
                 "httproutes",
                 "certificates",
+                "pvcs",
                 "deployments",
                 "nodes",
             ],
@@ -5371,6 +5404,8 @@ class TestDisabledResources:
         assert "hpas" not in resource_types
         assert "httproutes" not in resource_types
         assert "certificates" not in resource_types
+        assert "pvcs" not in resource_types
+        assert "storageclasses" not in resource_types
         # Sensors-off resources keep their watch (switches consume the data)
         assert "deployments" in resource_types
         assert "nodes" in resource_types
@@ -5471,6 +5506,8 @@ class TestDisabledResources:
             "nodes_under_pressure",
             "failed_jobs",
             "certificate_problems",
+            "pvc_problems",
+            "pvcs_count",
         ):
             assert f"{eid}_{suffix}" in expected
 
@@ -5505,6 +5542,18 @@ class TestDisabledResources:
 
         eid = coordinator.config_entry.entry_id
         assert f"{eid}_certificate_problems" not in expected
+
+    async def test_expected_unique_ids_pvcs_disabled(
+        self, hass: HomeAssistant, mock_client
+    ):
+        """Disabling PVCs drops the PVC Problems sensor; the count stays."""
+        coordinator = self._make_coordinator(hass, mock_client, ["pvcs"])
+
+        expected = coordinator._build_expected_unique_ids({})
+
+        eid = coordinator.config_entry.entry_id
+        assert f"{eid}_pvc_problems" not in expected
+        assert f"{eid}_pvcs_count" in expected
 
 
 class TestFetchHpas:
@@ -5664,6 +5713,112 @@ class TestFetchCertificates:
         data = await coordinator._async_update_data()
 
         assert data["certificates"] == {"default_web-tls": cert}
+
+
+class TestFetchPvcs:
+    """PVCs and StorageClasses share the best-effort fetch (old RBAC: 403)."""
+
+    @pytest.mark.parametrize(
+        ("method", "bucket", "message"),
+        [
+            (
+                "get_pvcs",
+                "pvcs",
+                "disable PersistentVolumeClaims in the options",
+            ),
+            (
+                "get_storage_classes",
+                "storageclasses",
+                "disable PersistentVolumeClaims in the options",
+            ),
+        ],
+    )
+    async def test_forbidden_yields_empty_bucket(
+        self, coordinator, mock_client, caplog, method, bucket, message
+    ):
+        """A 403 empties the bucket and warns once, naming the PVC opt-out."""
+        getattr(mock_client, method).side_effect = KubernetesApiError("no", 403)
+
+        data = await coordinator._async_update_data()
+        await coordinator._async_update_data()
+
+        assert data[bucket] == {}
+        expected = coordinator._build_expected_unique_ids(data)
+        assert f"{coordinator.config_entry.entry_id}_pvc_problems" in expected
+        records = [r for r in caplog.records if message in r.message]
+        assert [r.levelname for r in records] == ["WARNING"]
+
+    async def test_success_populates_buckets(self, coordinator, mock_client):
+        """PVCs are keyed by namespace and name, StorageClasses by name."""
+        pvc = {"name": "data", "namespace": "default"}
+        sc = {"name": "fast"}
+        mock_client.get_pvcs.return_value = [pvc]
+        mock_client.get_storage_classes.return_value = [sc]
+
+        data = await coordinator._async_update_data()
+
+        assert data["pvcs"] == {"default_data": pvc}
+        assert data["storageclasses"] == {"fast": sc}
+        mock_client.get_pvcs_count.assert_not_called()
+
+
+class TestPvcsCountDisabled:
+    """With PVCs disabled the count is best-effort on a 403 only."""
+
+    @pytest.fixture
+    def coordinator(self, hass: HomeAssistant, make_config_entry, mock_client):
+        entry = make_config_entry(options={CONF_DISABLED_RESOURCES: ["pvcs"]})
+        with patch("homeassistant.helpers.frame.report_usage"):
+            return KubernetesDataCoordinator(hass, entry, mock_client)
+
+    async def test_forbidden_count_keeps_the_poll(self, coordinator, mock_client):
+        """A 403 leaves out pvcs_count, so the sensor counts the empty bucket."""
+        mock_client.get_pvcs_count.side_effect = KubernetesApiError("no", 403)
+
+        data = await coordinator._async_update_data()
+
+        assert "pvcs_count" not in data
+        assert data["pvcs"] == {}
+
+    async def test_other_count_errors_fail_the_poll(self, coordinator, mock_client):
+        """Any other failure fails the poll like every count call."""
+        mock_client.get_pvcs_count.side_effect = KubernetesApiError("boom", 500)
+
+        with pytest.raises(UpdateFailed):
+            await coordinator._async_update_data()
+
+
+class TestStorageClassWatch:
+    """StorageClasses are cluster-scoped: watch and relist key them by name."""
+
+    async def test_watch_event_keys_by_name(self, coordinator, mock_client):
+        coordinator.data = {"storageclasses": {}}
+        coordinator.async_update_listeners = MagicMock()
+        parse = MagicMock(return_value={"name": "fast"})
+
+        coordinator._apply_watch_event(
+            "storageclasses", "ADDED", {"metadata": {"name": "fast"}}, parse
+        )
+
+        assert coordinator.data["storageclasses"] == {"fast": {"name": "fast"}}
+
+    async def test_relist_keys_by_name_and_keeps_unparsable(
+        self, coordinator, mock_client
+    ):
+        coordinator.data = {"storageclasses": {"old": {"name": "old"}}}
+
+        def parse(item):
+            if item["metadata"]["name"] == "old":
+                raise ValueError("bad")
+            return {"name": item["metadata"]["name"]}
+
+        coordinator._populate_from_list(
+            "storageclasses",
+            [{"metadata": {"name": "fast"}}, {"metadata": {"name": "old"}}],
+            parse,
+        )
+
+        assert set(coordinator.data["storageclasses"]) == {"fast", "old"}
 
 
 class TestDiscoveryKeys:

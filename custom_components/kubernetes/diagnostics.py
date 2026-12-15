@@ -35,6 +35,8 @@ _COUNT_KEYS = (
     "hpas",
     "httproutes",
     "certificates",
+    "pvcs",
+    "storageclasses",
 )
 
 

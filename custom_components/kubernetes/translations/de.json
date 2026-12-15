@@ -152,6 +152,7 @@
         "hpas": "HorizontalPodAutoscaler (HPA-Erkennung + Skalierungsschutz)",
         "httproutes": "HTTPRoutes (Gateway API, Netzwerk-Tab)",
         "certificates": "Certificates (cert-manager, Sensor Zertifikatsprobleme + Netzwerk-Tab)",
+        "pvcs": "PersistentVolumeClaims und StorageClasses (Anzahl, Sensor PVC-Probleme + Speicher-Tab)",
         "metrics": "CPU-/Speicher-Metriken (Metrics-API)",
         "counts": "Zählsensoren"
       }
@@ -448,6 +449,9 @@
       "services_count": {
         "name": "Anzahl Services"
       },
+      "pvcs_count": {
+        "name": "Anzahl PersistentVolumeClaims"
+      },
       "degraded_workloads": {
         "name": "Beeinträchtigte Workloads"
       },
@@ -465,6 +469,9 @@
       },
       "certificate_problems": {
         "name": "Zertifikatsprobleme"
+      },
+      "pvc_problems": {
+        "name": "PVC-Probleme"
       },
       "node": {
         "name": "{name}"

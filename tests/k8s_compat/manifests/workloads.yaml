@@ -193,3 +193,16 @@ spec:
         target:
           type: Utilization
           averageUtilization: 80
+---
+# No pod mounts it, so with kind's default (WaitForFirstConsumer) class it
+# stays Pending without counting as a PVC problem.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: test-pvc
+  namespace: default
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Mi

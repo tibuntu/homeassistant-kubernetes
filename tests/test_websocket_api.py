@@ -239,7 +239,7 @@ class TestAsyncRegisterWebsocketCommands:
             "custom_components.kubernetes.websocket_api.websocket_api"
         ) as mock_ws_api:
             async_register_websocket_commands(mock_hass)
-            assert mock_ws_api.async_register_command.call_count == 17
+            assert mock_ws_api.async_register_command.call_count == 18
 
 
 class TestWebsocketClusterOverview:
@@ -1354,6 +1354,51 @@ class TestWebsocketCertificatesList:
         ]
 
 
+class TestWebsocketStorageList:
+    """Tests for the kubernetes/storage/list command."""
+
+    async def test_end_to_end_over_websocket(self, hass: HomeAssistant, hass_ws_client):
+        """PVCs come with their problem reason, StorageClasses as stored."""
+        lost = {"name": "data", "namespace": "default", "phase": "Lost"}
+        bound = {"name": "ok", "namespace": "default", "phase": "Bound"}
+        fast = {"name": "fast", "volume_binding_mode": "Immediate"}
+        coordinator = MagicMock()
+        coordinator.data = {
+            "pvcs": {"default_data": lost, "default_ok": bound},
+            "storageclasses": {"fast": fast},
+        }
+        empty = MagicMock()
+        empty.data = None
+        for entry_id, coord in (("entry_1", coordinator), ("entry_2", empty)):
+            entry = MockConfigEntry(
+                domain=DOMAIN,
+                entry_id=entry_id,
+                data={"host": "test", "cluster_name": entry_id},
+                state=ConfigEntryState.LOADED,
+            )
+            entry.add_to_hass(hass)
+            entry.runtime_data = KubernetesEntryData(
+                config=entry.data, client=MagicMock(), coordinator=coord
+            )
+        async_register_websocket_commands(hass)
+        ws = await hass_ws_client(hass)
+
+        await ws.send_json({"id": 3, "type": "kubernetes/storage/list"})
+        msg = await ws.receive_json()
+
+        assert msg["success"] is True
+        first, second = msg["result"]["clusters"]
+        assert first["pvcs"] == [
+            {**lost, "problem": "Lost"},
+            {**bound, "problem": None},
+        ]
+        assert first["storageclasses"] == [fast]
+        # The coordinator data is not mutated
+        assert "problem" not in lost
+        assert second["pvcs"] == []
+        assert second["storageclasses"] == []
+
+
 class TestReadCommandsEndToEnd:
     """Each read-only list/overview command answers a real WebSocket request.
 
@@ -1373,6 +1418,7 @@ class TestReadCommandsEndToEnd:
             ("kubernetes/services/list", "clusters"),
             ("kubernetes/httproutes/list", "clusters"),
             ("kubernetes/certificates/list", "clusters"),
+            ("kubernetes/storage/list", "clusters"),
             ("kubernetes/config/list", "entries"),
         ],
     )
@@ -1403,6 +1449,8 @@ class TestReadCommandsEndToEnd:
             "services": {},
             "httproutes": {},
             "certificates": {},
+            "pvcs": {},
+            "storageclasses": {},
             "last_update": 0.0,
         }
         async_register_websocket_commands(hass)
@@ -1424,6 +1472,7 @@ _PANEL_READ_COMMANDS = [
     "kubernetes/services/list",
     "kubernetes/httproutes/list",
     "kubernetes/certificates/list",
+    "kubernetes/storage/list",
     "kubernetes/events/list",
     "kubernetes/config/list",
     "kubernetes/subscribe_updates",
@@ -2205,6 +2254,7 @@ class TestHandlersEdgeCases:
         assert cluster["alerts"]["restarting_pods"] == []
         assert cluster["alerts"]["failed_jobs"] == []
         assert cluster["alerts"]["certificate_problems"] == []
+        assert cluster["alerts"]["pvc_problems"] == []
 
     def test_nodes_list_empty_nodes_dict(self, mock_hass):
         """Test nodes list returns empty list when nodes dict is empty."""

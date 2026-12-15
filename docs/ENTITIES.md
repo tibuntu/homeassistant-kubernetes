@@ -17,10 +17,11 @@ The integration provides the following sensors to monitor your Kubernetes cluste
 | **Jobs Count** | Number of jobs in the monitored namespace(s) | `3` | jobs |
 | **Ingresses Count** | Number of ingresses in the monitored namespace(s) | `4` | ingresses |
 | **Services Count** | Number of services in the monitored namespace(s) | `12` | services |
+| **PersistentVolumeClaims Count** | Number of PersistentVolumeClaims in the monitored namespace(s) | `6` | pvcs |
 
 ### Cluster Alert Sensors
 
-Six per-cluster sensors count resources that currently need attention, so a single automation can cover the whole cluster. They use the same rules as the sidebar panel's Overview alerts, so both always agree. The offending resources are listed in an attribute; that list is excluded from the recorder (history keeps the count only).
+Seven per-cluster sensors count resources that currently need attention, so a single automation can cover the whole cluster. They use the same rules as the sidebar panel's Overview alerts, so both always agree. The offending resources are listed in an attribute; that list is excluded from the recorder (history keeps the count only).
 
 | Sensor | Counts | Attribute | Unit |
 |--------|--------|-----------|------|
@@ -30,8 +31,9 @@ Six per-cluster sensors count resources that currently need attention, so a sing
 | **Nodes Under Pressure** | Nodes with Memory/Disk/PID Pressure or Network Unavailable | `nodes`: list of `{name, conditions}` | nodes |
 | **Failed Jobs** | Jobs whose terminal `Failed` condition (e.g. `BackoffLimitExceeded`, `DeadlineExceeded`) was set within the last 24 hours. A Job still retrying below its `backoffLimit` is not counted, and a failed CronJob run drops out as soon as a later run of the same CronJob succeeds. A failed Job that Kubernetes deletes earlier (`ttlSecondsAfterFinished`, `failedJobsHistoryLimit: 0`) drops out with it, so for "did the backup run?" also watch the CronJob's `last_successful_time` | `jobs`: list of `{name, namespace, cronjob, reason, message, failed_at}` (`cronjob` is the owning CronJob, `null` for a standalone Job) | jobs |
 | **Certificate Problems** | cert-manager Certificates that need attention: not Ready, or their renewal time (`status.renewalTime`) passed more than 24 hours ago (cert-manager failed to renew them), or already expired (`status.notAfter` in the past). Deliberately independent of the certificate lifetime, so it works for 90-day and 6-day certificates alike. Stays at 0 without cert-manager | `certificates`: list of `{name, namespace, reason, message, not_after, renewal_time}` — `reason` is `Expired`, the Ready condition's reason when not Ready (e.g. `DoesNotExist`, `NotReady` without one), or `RenewalOverdue` | certificates |
+| **PVC Problems** | PersistentVolumeClaims whose volume is `Lost`, or that have been `Pending` for more than 15 minutes. A Pending claim does not count while its StorageClass binds `WaitForFirstConsumer` and no pod has been scheduled for it yet (it waits for a consumer by design); a claim without a class is judged by the cluster's default StorageClass, and an unknown class (or the explicit empty class) binds immediately. While no StorageClass can be listed (an RBAC without the `storageclasses` rule), only claims with the explicit empty class are judged | `pvcs`: list of `{name, namespace, reason, storage_class, creation_timestamp}` — `reason` is `Lost` or `Pending` | pvcs |
 
-Gating: *Problem Pods* and *Restarting Pods* are not created when **Pods** is disabled under **Configure → Disable data collection for**, *Nodes Under Pressure* when **Node sensors** is disabled, *Failed Jobs* when **Jobs** is disabled, *Certificate Problems* when **Certificates** is disabled (it exists, at 0, on clusters without cert-manager — disable the category to hide it), and *Degraded Workloads* only when Deployment sensors, StatefulSet sensors **and** DaemonSets are all disabled.
+Gating: *Problem Pods* and *Restarting Pods* are not created when **Pods** is disabled under **Configure → Disable data collection for**, *Nodes Under Pressure* when **Node sensors** is disabled, *Failed Jobs* when **Jobs** is disabled, *Certificate Problems* when **Certificates** is disabled (it exists, at 0, on clusters without cert-manager — disable the category to hide it), *PVC Problems* when **PersistentVolumeClaims** is disabled, and *Degraded Workloads* only when Deployment sensors, StatefulSet sensors **and** DaemonSets are all disabled.
 
 ### Individual Node Sensors
 
@@ -461,7 +463,8 @@ Cluster Device (e.g., "production-cluster")
 │   ├── Jobs Count (sensor)
 │   ├── Ingresses Count (sensor)
 │   ├── Services Count (sensor)
-│   ├── Degraded Workloads / Problem Pods / Restarting Pods / Nodes Under Pressure / Failed Jobs / Certificate Problems (sensors)
+│   ├── PersistentVolumeClaims Count (sensor)
+│   ├── Degraded Workloads / Problem Pods / Restarting Pods / Nodes Under Pressure / Failed Jobs / Certificate Problems / PVC Problems (sensors)
 │   ├── Cluster events (event — opt-in, only when enable_events is on)
 │   ├── Individual Node sensors (one per node)
 │   ├── Node condition binary sensors (5 per node: Ready, Memory/Disk/PID Pressure, Network Unavailable)
@@ -529,8 +532,8 @@ The integration automatically discovers and creates entities for:
 - Individual Kubernetes nodes in the cluster
 - Node condition binary sensors (5 per node: Ready, Memory Pressure, Disk Pressure, PID Pressure, Network Unavailable)
 - Node schedulable switches (one per node, for cordon / uncordon)
-- Cluster-wide metrics (pods, nodes, deployments, statefulsets, daemonsets, cronjobs, jobs, ingresses, services count)
-- Cluster alert sensors (degraded workloads, problem pods, restarting pods, nodes under pressure, failed jobs, certificate problems)
+- Cluster-wide metrics (pods, nodes, deployments, statefulsets, daemonsets, cronjobs, jobs, ingresses, services, persistentvolumeclaims count)
+- Cluster alert sensors (degraded workloads, problem pods, restarting pods, nodes under pressure, failed jobs, certificate problems, PVC problems)
 - Overall cluster health
 
 Entities are automatically added when new resources are created and removed when resources are deleted from the cluster.
