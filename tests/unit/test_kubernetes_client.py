@@ -4,7 +4,7 @@ import asyncio
 import ipaddress
 import logging
 import ssl
-from typing import Any
+from typing import Any, ClassVar
 from unittest.mock import AsyncMock, MagicMock, mock_open, patch
 
 import aiohttp
@@ -23,6 +23,7 @@ from custom_components.kubernetes.kubernetes_client import (
     drain_skip_reason,
     is_valid_k8s_name,
     is_valid_k8s_namespace,
+    label_selector,
     normalize_host,
 )
 
@@ -7433,8 +7434,8 @@ class TestGetPodDetail:
         assert not session.mock_calls
 
 
-class TestGetPodEvents:
-    """get_pod_events: field-selected core v1 events, newest first, capped."""
+class TestGetEvents:
+    """get_events: field-selected core v1 events, newest first, capped."""
 
     async def test_sorts_newest_first_with_timestamp_fallbacks(self, mock_client):
         """lastTimestamp, then eventTime, then series.lastObservedTime."""
@@ -7471,7 +7472,7 @@ class TestGetPodEvents:
         )
 
         with patch.object(mock_client, "_session", session):
-            events = await mock_client.get_pod_events("web-1", "apps")
+            events = await mock_client.get_events("Pod", "web-1", "apps")
 
         assert [e["reason"] for e in events] == [
             "Unhealthy",
@@ -7497,11 +7498,22 @@ class TestGetPodEvents:
         session = mock_aiohttp_session(get=_mock_response(200, json_data={"items": []}))
 
         with patch.object(mock_client, "_session", session):
-            assert await mock_client.get_pod_events("web-1", "apps") == []
+            assert await mock_client.get_events("Pod", "web-1", "apps") == []
 
         assert session.get.call_args[0][0].endswith("/api/v1/namespaces/apps/events")
         assert session.get.call_args[1]["params"] == {
             "fieldSelector": "involvedObject.kind=Pod,involvedObject.name=web-1"
+        }
+
+    async def test_kind_in_field_selector(self, mock_client):
+        """Any involvedObject kind can be selected."""
+        session = mock_aiohttp_session(get=_mock_response(200, json_data={"items": []}))
+
+        with patch.object(mock_client, "_session", session):
+            await mock_client.get_events("Deployment", "web", "apps")
+
+        assert session.get.call_args[1]["params"] == {
+            "fieldSelector": "involvedObject.kind=Deployment,involvedObject.name=web"
         }
 
     async def test_missing_items_key(self, mock_client):
@@ -7509,7 +7521,7 @@ class TestGetPodEvents:
         session = mock_aiohttp_session(get=_mock_response(200, json_data={}))
 
         with patch.object(mock_client, "_session", session):
-            assert await mock_client.get_pod_events("p", "default") == []
+            assert await mock_client.get_events("Pod", "p", "default") == []
 
     async def test_capped_at_fifty(self, mock_client):
         """Only the 50 newest events are returned."""
@@ -7522,7 +7534,7 @@ class TestGetPodEvents:
         )
 
         with patch.object(mock_client, "_session", session):
-            events = await mock_client.get_pod_events("p", "default")
+            events = await mock_client.get_events("Pod", "p", "default")
 
         assert len(events) == 50
         assert events[0]["reason"] == "r59"
@@ -7537,7 +7549,7 @@ class TestGetPodEvents:
             patch.object(mock_client, "_session", session),
             pytest.raises(KubernetesApiError, match="denied") as exc_info,
         ):
-            await mock_client.get_pod_events("p", "default")
+            await mock_client.get_events("Pod", "p", "default")
 
         assert exc_info.value.status == status
 
@@ -7552,7 +7564,216 @@ class TestGetPodEvents:
             patch.object(mock_client, "_session") as session,
             pytest.raises(KubernetesApiError, match="Rejected"),
         ):
-            await mock_client.get_pod_events(name, namespace)
+            await mock_client.get_events("Pod", name, namespace)
+
+        assert not session.mock_calls
+
+
+class TestLabelSelector:
+    """label_selector renders spec.selector as a labelSelector query string."""
+
+    @pytest.mark.parametrize(
+        ("selector", "expected"),
+        [
+            ({"matchLabels": {"app": "web", "tier": "fe"}}, "app=web,tier=fe"),
+            (
+                {
+                    "matchLabels": {"app": "web"},
+                    "matchExpressions": [
+                        {"key": "env", "operator": "In", "values": ["a", "b"]},
+                        {"key": "x", "operator": "NotIn", "values": ["c"]},
+                        {"key": "k8s.io/y", "operator": "Exists"},
+                        {"key": "z", "operator": "DoesNotExist"},
+                    ],
+                },
+                "app=web,env in (a,b),x notin (c),k8s.io/y,!z",
+            ),
+            # Empty would match every pod; unknown operators fail closed.
+            ({}, None),
+            (None, None),
+            ({"matchLabels": None, "matchExpressions": None}, None),
+            (
+                {
+                    "matchLabels": {"app": "web"},
+                    "matchExpressions": [{"key": "a", "operator": "Gt"}],
+                },
+                None,
+            ),
+        ],
+    )
+    def test_render(self, selector, expected):
+        """Every operator, empty selectors and unknown operators."""
+        assert label_selector(selector) == expected
+
+
+class TestGetWorkloadDetail:
+    """get_workload_detail: list by name, then the pods of its selector."""
+
+    _DEPLOYMENT: ClassVar[dict] = {
+        "metadata": {
+            "name": "web",
+            "namespace": "apps",
+            "creationTimestamp": "2026-12-01T10:00:00Z",
+        },
+        "spec": {
+            "replicas": 3,
+            "selector": {"matchLabels": {"app": "web"}},
+            "strategy": {"type": "RollingUpdate"},
+            "template": {
+                "spec": {"containers": [{"name": "nginx", "image": "nginx:1.27"}]}
+            },
+        },
+        "status": {
+            "readyReplicas": 2,
+            "updatedReplicas": 3,
+            "availableReplicas": 2,
+            "conditions": [
+                {
+                    "type": "Progressing",
+                    "status": "False",
+                    "reason": "ProgressDeadlineExceeded",
+                    "message": "timed out",
+                }
+            ],
+        },
+    }
+    _POD: ClassVar[dict] = {
+        "metadata": {"name": "web-1", "namespace": "apps", "labels": {"app": "web"}},
+        "spec": {"containers": [{"name": "nginx"}]},
+        "status": {"phase": "Running"},
+    }
+
+    async def test_deployment_with_pods(self, mock_client):
+        """Summary, conditions, containers and the selector's pods."""
+        session = mock_aiohttp_session(
+            get=[
+                _mock_response(200, json_data={"items": [self._DEPLOYMENT]}),
+                _mock_response(200, json_data={"items": [self._POD]}),
+            ]
+        )
+
+        with patch.object(mock_client, "_session", session):
+            detail = await mock_client.get_workload_detail("Deployment", "web", "apps")
+
+        assert {k: v for k, v in detail.items() if k != "pods"} == {
+            "kind": "Deployment",
+            "name": "web",
+            "namespace": "apps",
+            "creation_timestamp": "2026-12-01T10:00:00Z",
+            "desired": 3,
+            "ready": 2,
+            "updated": 3,
+            "available": 2,
+            "strategy": "RollingUpdate",
+            "selector": "app=web",
+            "containers": [{"name": "nginx", "image": "nginx:1.27"}],
+            "conditions": [
+                {
+                    "type": "Progressing",
+                    "status": "False",
+                    "reason": "ProgressDeadlineExceeded",
+                    "message": "timed out",
+                }
+            ],
+        }
+        assert [p["name"] for p in detail["pods"]] == ["web-1"]
+        first, second = session.get.call_args_list
+        assert first[0][0].endswith("/apis/apps/v1/namespaces/apps/deployments")
+        assert first[1]["params"] == {"fieldSelector": "metadata.name=web"}
+        assert second[0][0].endswith("/api/v1/namespaces/apps/pods")
+        assert second[1]["params"] == {"labelSelector": "app=web"}
+
+    async def test_daemonset_fields_and_update_strategy(self, mock_client):
+        """DaemonSets report desired/ready/updated/available under other names."""
+        item = {
+            "metadata": {"name": "agent", "namespace": "kube-system"},
+            "spec": {"updateStrategy": {"type": "OnDelete"}},
+            "status": {
+                "desiredNumberScheduled": 4,
+                "numberReady": 3,
+                "updatedNumberScheduled": 2,
+                "numberAvailable": 1,
+            },
+        }
+        session = mock_aiohttp_session(
+            get=_mock_response(200, json_data={"items": [item]})
+        )
+
+        with patch.object(mock_client, "_session", session):
+            detail = await mock_client.get_workload_detail(
+                "DaemonSet", "agent", "kube-system"
+            )
+
+        assert (detail["desired"], detail["ready"], detail["updated"]) == (4, 3, 2)
+        assert detail["available"] == 1
+        assert detail["strategy"] == "OnDelete"
+        assert session.get.call_args[0][0].endswith("/daemonsets")
+        # No selector: no pod list, so no pods (never every pod).
+        assert detail["selector"] is None
+        assert detail["pods"] == []
+        assert session.get.call_count == 1
+
+    async def test_minimal_statefulset(self, mock_client):
+        """An almost empty object still parses."""
+        session = mock_aiohttp_session(
+            get=_mock_response(200, json_data={"items": [{}]})
+        )
+
+        with patch.object(mock_client, "_session", session):
+            detail = await mock_client.get_workload_detail("StatefulSet", "db", "x")
+
+        assert detail["desired"] == 0
+        assert detail["strategy"] is None
+        assert detail["containers"] == []
+        assert detail["conditions"] == []
+
+    async def test_not_found(self, mock_client):
+        """An empty list is a 404."""
+        session = mock_aiohttp_session(get=_mock_response(200, json_data={}))
+
+        with (
+            patch.object(mock_client, "_session", session),
+            pytest.raises(KubernetesApiError, match="not found") as exc_info,
+        ):
+            await mock_client.get_workload_detail("Deployment", "web", "apps")
+
+        assert exc_info.value.status == 404
+
+    @pytest.mark.parametrize("fail_call", [0, 1])
+    async def test_non_200_raises_with_status(self, mock_client, fail_call):
+        """A failing workload or pod list raises with the status."""
+        responses = [
+            _mock_response(200, json_data={"items": [self._DEPLOYMENT]}),
+            _mock_response(200, json_data={"items": []}),
+        ]
+        responses[fail_call] = _mock_response(403, text="denied")
+        session = mock_aiohttp_session(get=responses)
+
+        with (
+            patch.object(mock_client, "_session", session),
+            pytest.raises(KubernetesApiError, match="denied") as exc_info,
+        ):
+            await mock_client.get_workload_detail("Deployment", "web", "apps")
+
+        assert exc_info.value.status == 403
+
+    @pytest.mark.parametrize(
+        ("kind", "name", "namespace", "match"),
+        [
+            ("CronJob", "web", "apps", "Unsupported"),
+            ("Deployment", "..", "apps", "Rejected"),
+            ("Deployment", "web", "a/b", "Rejected"),
+        ],
+    )
+    async def test_rejected_before_any_request(
+        self, mock_client, kind, name, namespace, match
+    ):
+        """Unsupported kinds and unsafe names raise without a request."""
+        with (
+            patch.object(mock_client, "_session") as session,
+            pytest.raises(KubernetesApiError, match=match),
+        ):
+            await mock_client.get_workload_detail(kind, name, namespace)
 
         assert not session.mock_calls
 

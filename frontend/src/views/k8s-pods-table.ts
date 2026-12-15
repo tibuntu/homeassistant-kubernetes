@@ -4,6 +4,14 @@ import { oneOf, queryParam } from "../utils/nav";
 import { actionStyles } from "../styles/actions";
 import { K8sDataView } from "./base-view";
 import {
+  RBAC_DOCS_URL,
+  detailStyles,
+  renderConditions,
+  renderEvents,
+  type Condition,
+  type DescribeEvents,
+} from "./detail";
+import {
   stateStyles,
   filterStyles,
   badgeStyles,
@@ -89,26 +97,11 @@ interface PodDetail {
   owner_kind: string | null;
   owner_name: string | null;
   containers: ContainerDetail[];
-  conditions: {
-    type: string;
-    status: string;
-    reason: string | null;
-    message: string | null;
-  }[];
+  conditions: Condition[];
 }
 
-interface PodEvent {
-  type: string | null;
-  reason: string | null;
-  message: string | null;
-  count: number;
-  timestamp: string | null;
-}
-
-interface DescribeResponse {
+interface DescribeResponse extends DescribeEvents {
   pod: PodDetail;
-  events: PodEvent[];
-  events_error: "forbidden" | "events_failed" | null;
 }
 
 interface DetailTarget extends PodIdentifier {
@@ -125,8 +118,6 @@ interface LogsResponse {
 }
 
 const TAIL_OPTIONS = [100, 500, 2000] as const;
-const RBAC_DOCS_URL =
-  "https://github.com/tibuntu/homeassistant-kubernetes/blob/main/docs/RBAC.md";
 
 interface ClusterPods {
   entry_id: string;
@@ -643,6 +634,7 @@ export class K8sPodsTable extends K8sDataView<PodsResponse> {
     dialogStyles,
     tableStyles,
     clusterStyles,
+    detailStyles,
     css`
       .pod-count {
         font-size: 13px;
@@ -726,62 +718,6 @@ export class K8sPodsTable extends K8sDataView<PodsResponse> {
         outline: none;
       }
 
-      .confirm-dialog.detail-dialog {
-        max-width: 860px;
-        max-height: 85vh;
-        overflow-y: auto;
-      }
-
-      .detail-section {
-        margin-bottom: 16px;
-      }
-
-      .detail-section h4 {
-        margin: 0 0 8px;
-        font-size: 14px;
-      }
-
-      .detail-summary {
-        display: grid;
-        grid-template-columns: max-content 1fr;
-        gap: 4px 16px;
-        font-size: 13px;
-        margin: 0;
-      }
-
-      .detail-summary dt {
-        color: var(--secondary-text-color);
-      }
-
-      .detail-summary dd {
-        margin: 0;
-        word-break: break-all;
-      }
-
-      .detail-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 13px;
-      }
-
-      .detail-table th,
-      .detail-table td {
-        text-align: left;
-        padding: 4px 8px;
-        vertical-align: top;
-        border-bottom: 1px solid var(--divider-color);
-      }
-
-      .detail-table .detail-message {
-        color: var(--secondary-text-color);
-        word-break: break-word;
-      }
-
-      .detail-table .event-warning {
-        color: var(--warning-color, #ff9800);
-        font-weight: 500;
-      }
-
       .owner-info {
         font-size: 12px;
         color: var(--secondary-text-color);
@@ -851,19 +787,6 @@ export class K8sPodsTable extends K8sDataView<PodsResponse> {
         font-size: 12px;
         color: var(--secondary-text-color);
         margin-bottom: 8px;
-      }
-
-      .inline-error {
-        padding: 10px 16px;
-        margin-bottom: 12px;
-        border-radius: 8px;
-        background: rgba(var(--rgb-error-color, 244, 67, 54), 0.1);
-        color: var(--error-color, #f44336);
-        font-size: 14px;
-      }
-
-      .inline-error a {
-        color: inherit;
       }
 
       .column-menu-wrapper {
@@ -1256,50 +1179,6 @@ export class K8sPodsTable extends K8sDataView<PodsResponse> {
     `;
   }
 
-  private _renderDetailEvents(detail: DescribeResponse) {
-    if (detail.events_error === "forbidden") {
-      return html`<div class="inline-error events-forbidden">
-        The integration's ServiceAccount needs <code>get</code> and <code>list</code> on
-        <code>events</code> — see the
-        <a href=${RBAC_DOCS_URL} target="_blank" rel="noreferrer">RBAC docs</a>.
-      </div>`;
-    }
-    if (detail.events_error) {
-      return html`<div class="inline-error">Failed to load events.</div>`;
-    }
-    if (!detail.events.length) {
-      return html`<div class="logs-note">No events recorded for this pod.</div>`;
-    }
-    return html`
-      <table class="detail-table events-table">
-        <thead>
-          <tr>
-            <th>Type</th>
-            <th>Reason</th>
-            <th>Age</th>
-            <th>Count</th>
-            <th>Message</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${detail.events.map(
-            (e) => html`
-              <tr>
-                <td class=${e.type === "Warning" ? "event-warning" : ""}>
-                  ${e.type ?? "-"}
-                </td>
-                <td>${e.reason ?? "-"}</td>
-                <td>${e.timestamp ? formatAge(e.timestamp) : "-"}</td>
-                <td>${e.count}</td>
-                <td class="detail-message">${e.message ?? ""}</td>
-              </tr>
-            `,
-          )}
-        </tbody>
-      </table>
-    `;
-  }
-
   private _renderDetailDialog() {
     const target = this._detailTarget!;
     const detail = this._detail;
@@ -1358,15 +1237,7 @@ export class K8sPodsTable extends K8sDataView<PodsResponse> {
                       ${
                         pod.conditions.length
                           ? html`<dt>Conditions</dt>
-                              <dd>
-                                ${pod.conditions.map(
-                                  (c) =>
-                                    html`<div>
-                                      ${c.type}:
-                                      ${c.status}${c.reason ? html` (${c.reason})` : nothing}
-                                    </div>`,
-                                )}
-                              </dd>`
+                              <dd>${renderConditions(pod.conditions)}</dd>`
                           : nothing
                       }
                     </dl>
@@ -1391,7 +1262,7 @@ export class K8sPodsTable extends K8sDataView<PodsResponse> {
                   </div>
                   <div class="detail-section">
                     <h4>Events</h4>
-                    ${this._renderDetailEvents(detail)}
+                    ${renderEvents(detail, "pod")}
                   </div>
                 `
               : nothing

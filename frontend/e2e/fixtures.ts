@@ -269,6 +269,50 @@ export const RESPONSES: Record<string, unknown> = {
     events_error: null,
   },
 
+  "kubernetes/workloads/describe": {
+    workload: {
+      kind: "Deployment",
+      name: "web",
+      namespace: "default",
+      creation_timestamp: "2026-01-01T00:00:00Z",
+      desired: 2,
+      ready: 2,
+      updated: 2,
+      available: 2,
+      strategy: "RollingUpdate",
+      selector: "app=web",
+      containers: [{ name: "web", image: "nginx:1.27" }],
+      conditions: [
+        {
+          type: "Available",
+          status: "True",
+          reason: "MinimumReplicasAvailable",
+          message: null,
+        },
+      ],
+      pods: [
+        {
+          name: "web-7d9f8b-abc12",
+          phase: "Running",
+          ready_containers: 1,
+          total_containers: 1,
+          restart_count: 0,
+          node_name: "node-1",
+        },
+      ],
+    },
+    events: [
+      {
+        type: "Normal",
+        reason: "ScalingReplicaSet",
+        message: "Scaled up replica set web-7d9f8b to 2",
+        count: 1,
+        timestamp: "2026-01-01T00:00:01Z",
+      },
+    ],
+    events_error: null,
+  },
+
   "kubernetes/pods/logs": {
     logs: `starting server\nlistening on :8080\n${"x".repeat(600)}\n`,
     truncated: false,

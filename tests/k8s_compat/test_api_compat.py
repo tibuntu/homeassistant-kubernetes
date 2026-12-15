@@ -89,10 +89,30 @@ class TestPods:
         assert nginx["image"]
         assert nginx["state"]["state"] == "running"
 
-        events = await k8s_client.get_pod_events(pod["name"], pod["namespace"])
+        events = await k8s_client.get_events("Pod", pod["name"], pod["namespace"])
         # Scheduled/Pulled/Created/Started are recorded for every pod start.
         assert len(events) >= 1
         assert {"type", "reason", "message", "count", "timestamp"} <= set(events[0])
+
+    async def test_get_workload_detail_and_events(self, k8s_client):
+        # The panel's workload dialog: list by fieldSelector (no `get` verb),
+        # then the pods of the workload's label selector.
+        dep = next(
+            d for d in await k8s_client.get_deployments() if d["name"] == "test-nginx"
+        )
+        detail = await k8s_client.get_workload_detail(
+            "Deployment", "test-nginx", dep["namespace"]
+        )
+        assert detail["name"] == "test-nginx"
+        assert detail["selector"] == "app=test-nginx"
+        assert detail["containers"][0]["image"]
+        assert detail["pods"]
+        assert all(p["name"].startswith("test-nginx-") for p in detail["pods"])
+
+        events = await k8s_client.get_events(
+            "Deployment", "test-nginx", dep["namespace"]
+        )
+        assert isinstance(events, list)
 
     async def test_get_pods_count(self, k8s_client):
         count = await k8s_client.get_pods_count()

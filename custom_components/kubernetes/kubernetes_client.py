@@ -196,7 +196,7 @@ class KubernetesApiError(Exception):
         self.status = status
 
 
-POD_EVENTS_LIMIT = 50
+EVENTS_LIMIT = 50
 
 
 def _container_state(state: dict[str, Any] | None) -> dict[str, Any]:
@@ -265,6 +265,90 @@ def _parse_pod_detail(item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+# Workload kinds the panel's workload detail dialog describes → apps/v1 plural.
+WORKLOAD_DETAIL_PLURALS = {
+    "Deployment": "deployments",
+    "StatefulSet": "statefulsets",
+    "DaemonSet": "daemonsets",
+}
+# (ready, updated, available) status fields; DaemonSets name them apart.
+_REPLICA_FIELDS = (
+    "readyReplicas",
+    "updatedReplicas",
+    "availableReplicas",
+)
+_DAEMONSET_FIELDS = (
+    "numberReady",
+    "updatedNumberScheduled",
+    "numberAvailable",
+)
+_SELECTOR_OPERATORS = {"In": "in", "NotIn": "notin"}
+
+
+def label_selector(selector: dict[str, Any] | None) -> str | None:
+    """Render a LabelSelector as a ``labelSelector`` query string.
+
+    None for an empty selector (it would match every pod) and for an unknown
+    operator, so the caller lists no pods rather than too many.
+    """
+    selector = selector or {}
+    parts = [f"{k}={v}" for k, v in (selector.get("matchLabels") or {}).items()]
+    for expr in selector.get("matchExpressions") or []:
+        key, op = expr.get("key"), expr.get("operator")
+        if op in _SELECTOR_OPERATORS:
+            values = ",".join(expr.get("values") or [])
+            parts.append(f"{key} {_SELECTOR_OPERATORS[op]} ({values})")
+        elif op == "Exists":
+            parts.append(key)
+        elif op == "DoesNotExist":
+            parts.append(f"!{key}")
+        else:
+            return None
+    return ",".join(parts) or None
+
+
+def _parse_workload_detail(kind: str, item: dict[str, Any]) -> dict[str, Any]:
+    """Parse a raw Deployment/StatefulSet/DaemonSet for the detail dialog."""
+    meta = item.get("metadata") or {}
+    spec = item.get("spec") or {}
+    status = item.get("status") or {}
+    if kind == "DaemonSet":
+        desired = status.get("desiredNumberScheduled", 0)
+        fields = _DAEMONSET_FIELDS
+    else:
+        desired = spec.get("replicas", 0)
+        fields = _REPLICA_FIELDS
+    # Deployments call it strategy, StatefulSets and DaemonSets updateStrategy.
+    strategy = spec.get("strategy") or spec.get("updateStrategy") or {}
+    ready, updated, available = (status.get(f, 0) for f in fields)
+    template = (spec.get("template") or {}).get("spec") or {}
+    return {
+        "kind": kind,
+        "name": meta.get("name"),
+        "namespace": meta.get("namespace"),
+        "creation_timestamp": meta.get("creationTimestamp"),
+        "desired": desired,
+        "ready": ready,
+        "updated": updated,
+        "available": available,
+        "strategy": strategy.get("type"),
+        "selector": label_selector(spec.get("selector")),
+        "containers": [
+            {"name": c.get("name"), "image": c.get("image")}
+            for c in template.get("containers") or []
+        ],
+        "conditions": [
+            {
+                "type": c.get("type"),
+                "status": c.get("status"),
+                "reason": c.get("reason"),
+                "message": c.get("message"),
+            }
+            for c in status.get("conditions") or []
+        ],
+    }
+
+
 def _event_timestamp(event: dict[str, Any]) -> str | None:
     """Newest timestamp of an event; newer producers leave lastTimestamp empty."""
     return (
@@ -275,7 +359,7 @@ def _event_timestamp(event: dict[str, Any]) -> str | None:
     )
 
 
-def _parse_pod_events(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _parse_events(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Reduce raw events to the panel shape, newest first, capped."""
     events = [
         {
@@ -289,7 +373,7 @@ def _parse_pod_events(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
     # RFC 3339 UTC timestamps sort lexicographically; None sorts last.
     events.sort(key=lambda e: e["timestamp"] or "", reverse=True)
-    return events[:POD_EVENTS_LIMIT]
+    return events[:EVENTS_LIMIT]
 
 
 class KubernetesClient:
@@ -1696,25 +1780,62 @@ class KubernetesClient:
         )
         return _parse_pod_detail(item)
 
-    async def get_pod_events(
-        self, pod_name: str, namespace: str
-    ) -> list[dict[str, Any]]:
-        """Fetch the core ``v1`` events of one pod, newest first, capped at 50.
+    async def get_workload_detail(
+        self, kind: str, name: str, namespace: str
+    ) -> dict[str, Any]:
+        """Fetch one Deployment/StatefulSet/DaemonSet and its pods, live.
 
+        Raises KubernetesApiError on any non-200, a missing object, an
+        unsupported kind or an invalid name/namespace. Passed through, never
+        stored.
+        """
+        plural = WORKLOAD_DETAIL_PLURALS.get(kind)
+        if plural is None:
+            raise KubernetesApiError(f"Unsupported workload kind {kind!r}")
+        if msg := self._invalid_target(kind.lower(), name, namespace):
+            raise KubernetesApiError(msg)
+        ns = quote(namespace, safe="")
+        # ponytail: list + fieldSelector instead of a GET, so neither RBAC mode
+        # needs the `get` verb on apps resources; both grant `list`.
+        data = await self._get_namespaced_json(
+            f"apis/apps/v1/namespaces/{ns}/{plural}",
+            "workload detail",
+            params={"fieldSelector": f"metadata.name={name}"},
+        )
+        items = data.get("items") or []
+        if not items:
+            raise KubernetesApiError(f"{kind} {namespace}/{name} not found", 404)
+        detail = _parse_workload_detail(kind, items[0])
+        detail["pods"] = []
+        if detail["selector"]:
+            pods = await self._get_namespaced_json(
+                f"api/v1/namespaces/{ns}/pods",
+                "workload pods",
+                params={"labelSelector": detail["selector"]},
+            )
+            detail["pods"] = self._parse_pods_data(pods.get("items") or [])
+        return detail
+
+    async def get_events(
+        self, kind: str, name: str, namespace: str
+    ) -> list[dict[str, Any]]:
+        """Fetch the core ``v1`` events of one object, newest first, capped at 50.
+
+        ``kind`` is the involvedObject kind (``Pod``, ``Deployment``, …).
         Raises KubernetesApiError on any non-200 or an invalid name/namespace.
         """
-        if msg := self._invalid_target("pod", pod_name, namespace):
+        if msg := self._invalid_target(kind.lower(), name, namespace):
             raise KubernetesApiError(msg)
         data = await self._get_namespaced_json(
             f"api/v1/namespaces/{quote(namespace, safe='')}/events",
-            "pod events",
+            f"{kind.lower()} events",
             params={
                 "fieldSelector": (
-                    f"involvedObject.kind=Pod,involvedObject.name={pod_name}"
+                    f"involvedObject.kind={kind},involvedObject.name={name}"
                 )
             },
         )
-        return _parse_pod_events(data.get("items") or [])
+        return _parse_events(data.get("items") or [])
 
     async def delete_job(self, job_name: str, namespace: str | None = None) -> bool:
         """Delete a job by name (cascade-deletes its pods via Background propagation)."""

@@ -56,6 +56,7 @@ from .coordinator import (
     panel_requires_admin,
 )
 from .kubernetes_client import (
+    WORKLOAD_DETAIL_PLURALS,
     KubernetesApiError,
     is_valid_k8s_name,
     is_valid_k8s_namespace,
@@ -158,6 +159,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_config_list)
     websocket_api.async_register_command(hass, websocket_delete_pod)
     websocket_api.async_register_command(hass, websocket_pods_describe)
+    websocket_api.async_register_command(hass, websocket_workloads_describe)
     websocket_api.async_register_command(hass, websocket_pod_logs)
     websocket_api.async_register_command(hass, websocket_delete_job)
     websocket_api.async_register_command(hass, websocket_suspend_cronjob)
@@ -522,9 +524,7 @@ async def websocket_pods_describe(
 ) -> None:
     """Return a pod's containers, conditions and events (``kubectl describe``).
 
-    Fetched live and passed through, never stored. An events failure degrades
-    to detail-only with an ``events_error`` code, since the minimal RBAC set
-    has no ``events`` rule.
+    Fetched live and passed through, never stored (see ``_send_describe``).
     """
     coordinator = _get_coordinator(hass, msg["entry_id"])
     if coordinator is None:
@@ -532,33 +532,88 @@ async def websocket_pods_describe(
         return
 
     client = coordinator.client
-    pod, events = await asyncio.gather(
-        _capture(client.get_pod_detail(msg["pod_name"], msg["namespace"])),
-        _capture(client.get_pod_events(msg["pod_name"], msg["namespace"])),
+    await _send_describe(
+        connection,
+        msg,
+        "pod",
+        client.get_pod_detail(msg["pod_name"], msg["namespace"]),
+        client.get_events("Pod", msg["pod_name"], msg["namespace"]),
     )
-    if isinstance(pod, KubernetesApiError):
-        if pod.status == 403:
-            # Non-admins may call this command; the 403 Status text names the
-            # integration's ServiceAccount, so it stays out of the browser.
-            connection.send_error(
-                msg["id"], "forbidden", "Access to this pod is forbidden"
-            )
-        else:
-            connection.send_error(msg["id"], "describe_failed", str(pod))
-        return
-    if isinstance(pod, Exception):
-        # Transport errors can carry hosts/URLs; keep them in the log only.
-        _LOGGER.error("Failed to describe pod %s", msg["pod_name"], exc_info=pod)
-        connection.send_error(msg["id"], "describe_failed", "Failed to fetch pod")
+
+
+@_require_panel_access
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "kubernetes/workloads/describe",
+        vol.Required("entry_id"): str,
+        vol.Required("kind"): vol.In(list(WORKLOAD_DETAIL_PLURALS)),
+        vol.Required("name"): _K8S_NAME,
+        vol.Required("namespace"): _K8S_NAMESPACE,
+    }
+)
+@websocket_api.async_response
+async def websocket_workloads_describe(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Return a workload's status, conditions, pods and events.
+
+    Same contract as ``kubernetes/pods/describe``: fetched live, never stored.
+    """
+    coordinator = _get_coordinator(hass, msg["entry_id"])
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_found", "Config entry not found")
         return
 
-    result: dict[str, Any] = {"pod": pod, "events": [], "events_error": None}
+    client = coordinator.client
+    kind, name, namespace = msg["kind"], msg["name"], msg["namespace"]
+    await _send_describe(
+        connection,
+        msg,
+        "workload",
+        client.get_workload_detail(kind, name, namespace),
+        client.get_events(kind, name, namespace),
+    )
+
+
+async def _send_describe(
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    key: str,
+    detail_call: Awaitable[Any],
+    events_call: Awaitable[Any],
+) -> None:
+    """Fetch detail and events concurrently and answer a describe command.
+
+    The result carries the detail under ``key``. An events failure degrades to
+    detail-only with an ``events_error`` code, since the minimal RBAC set has
+    no ``events`` rule.
+    """
+    detail, events = await asyncio.gather(_capture(detail_call), _capture(events_call))
+    if isinstance(detail, KubernetesApiError):
+        if detail.status == 403:
+            # Non-admins may call these commands; the 403 Status text names the
+            # integration's ServiceAccount, so it stays out of the browser.
+            connection.send_error(
+                msg["id"], "forbidden", f"Access to this {key} is forbidden"
+            )
+        else:
+            connection.send_error(msg["id"], "describe_failed", str(detail))
+        return
+    if isinstance(detail, Exception):
+        # Transport errors can carry hosts/URLs; keep them in the log only.
+        _LOGGER.error("Failed to describe %s", key, exc_info=detail)
+        connection.send_error(msg["id"], "describe_failed", f"Failed to fetch {key}")
+        return
+
+    result: dict[str, Any] = {key: detail, "events": [], "events_error": None}
     if isinstance(events, Exception):
         if isinstance(events, KubernetesApiError) and events.status == 403:
             result["events_error"] = "forbidden"
         else:
             result["events_error"] = "events_failed"
-            _LOGGER.debug("Failed to fetch events of pod %s", msg["pod_name"])
+            _LOGGER.debug("Failed to fetch events of %s", key)
     else:
         result["events"] = events
     connection.send_result(msg["id"], result)
