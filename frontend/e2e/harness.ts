@@ -10,7 +10,8 @@
  * `?empty=<ws type>` (repeatable) answers those list calls with no clusters.
  * `?metrics=0` reports `metrics_available: false` on every cluster (no
  * metrics-server). `?events_error=<code>` makes `kubernetes/pods/describe`
- * report that `events_error` with no events. `?clusters=2` appends a copy of
+ * and every cluster of `kubernetes/events/list` report that `events_error`
+ * with no events. `?clusters=2` appends a copy of
  * the first cluster (`entry_2`, `second-cluster`) to every `clusters` response,
  * with its `default` namespace renamed to `staging` so the shared namespace
  * filter must list the union of both clusters.
@@ -109,10 +110,20 @@ const hass: HomeAssistant = {
       events?: unknown[];
       events_error?: string | null;
     };
-    // `?events_error=forbidden` degrades pods/describe to detail-only.
-    if (type === "kubernetes/pods/describe" && eventsError) {
+    // `?events_error=forbidden` degrades pods/describe to detail-only and
+    // reports that error for every cluster of events/list.
+    if (eventsError && type === "kubernetes/pods/describe") {
       response.events = [];
       response.events_error = eventsError;
+    }
+    if (eventsError && type === "kubernetes/events/list") {
+      for (const c of response.clusters as {
+        events: unknown[];
+        events_error: string;
+      }[]) {
+        c.events = [];
+        c.events_error = eventsError;
+      }
     }
     if (noMetrics) {
       response.clusters?.forEach((c) => {

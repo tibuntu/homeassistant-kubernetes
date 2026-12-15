@@ -7434,6 +7434,81 @@ class TestGetPodDetail:
         assert not session.mock_calls
 
 
+class TestGetWarningEvents:
+    """get_warning_events: Warning events of all monitored namespaces."""
+
+    async def test_cluster_wide_with_object_fields(self, mock_client):
+        """One cluster-wide GET with a type=Warning field selector."""
+        mock_client.monitor_all_namespaces = True
+        items = [
+            {
+                "metadata": {"namespace": "apps"},
+                "involvedObject": {"kind": "Pod", "name": "web-1"},
+                "type": "Warning",
+                "reason": "BackOff",
+                "lastTimestamp": "2026-11-01T10:00:00Z",
+            },
+            {"type": "Warning", "reason": "NoObject"},
+        ]
+        session = mock_aiohttp_session(
+            get=_mock_response(200, json_data={"items": items})
+        )
+
+        with patch.object(mock_client, "_session", session):
+            events = await mock_client.get_warning_events()
+
+        assert session.get.call_count == 1
+        assert session.get.call_args[0][0].endswith("/api/v1/events")
+        assert session.get.call_args[1]["params"] == {"fieldSelector": "type=Warning"}
+        assert events[0] == {
+            "namespace": "apps",
+            "kind": "Pod",
+            "name": "web-1",
+            "type": "Warning",
+            "reason": "BackOff",
+            "message": None,
+            "count": 1,
+            "timestamp": "2026-11-01T10:00:00Z",
+        }
+        assert events[1]["namespace"] is None
+        assert events[1]["kind"] is None
+
+    async def test_per_namespace_merged_newest_first_capped(self, mock_client):
+        """Per-namespace mode merges every namespace and keeps the 200 newest."""
+        mock_client.monitor_all_namespaces = False
+        mock_client.namespaces = ["a", "b"]
+        items = [
+            {
+                "reason": f"r{i}",
+                "lastTimestamp": f"2026-11-01T{i // 60:02d}:{i % 60:02d}:00Z",
+            }
+            for i in range(150)
+        ]
+        session = mock_aiohttp_session(
+            get=_mock_response(200, json_data={"items": items})
+        )
+
+        with patch.object(mock_client, "_session", session):
+            events = await mock_client.get_warning_events()
+
+        assert session.get.call_count == 2
+        assert len(events) == 200
+        assert events[0]["reason"] == "r149"
+
+    async def test_non_200_raises_with_status(self, mock_client):
+        """A 403 (minimal RBAC) raises KubernetesApiError with the status."""
+        mock_client.monitor_all_namespaces = True
+        session = mock_aiohttp_session(get=_mock_response(403))
+
+        with (
+            patch.object(mock_client, "_session", session),
+            pytest.raises(KubernetesApiError) as exc_info,
+        ):
+            await mock_client.get_warning_events()
+
+        assert exc_info.value.status == 403
+
+
 class TestGetEvents:
     """get_events: field-selected core v1 events, newest first, capped."""
 

@@ -422,6 +422,38 @@ export const RESPONSES: Record<string, unknown> = {
     ],
   },
 
+  "kubernetes/events/list": {
+    clusters: [
+      {
+        entry_id: "entry_1",
+        cluster_name: "test-cluster",
+        events: [
+          {
+            namespace: "default",
+            kind: "Pod",
+            name: "web-abc123",
+            type: "Warning",
+            reason: "BackOff",
+            message: "Back-off restarting failed container",
+            count: 7,
+            timestamp: "2026-01-01T00:00:00Z",
+          },
+          {
+            namespace: "kube-system",
+            kind: "Lease",
+            name: "leader",
+            type: "Warning",
+            reason: "LeaderElectionFailed",
+            message: "lost lease",
+            count: 1,
+            timestamp: "2026-01-01T00:00:00Z",
+          },
+        ],
+        events_error: null,
+      },
+    ],
+  },
+
   "kubernetes/ingresses/list": {
     clusters: [
       {

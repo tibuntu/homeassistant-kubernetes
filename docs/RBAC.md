@@ -106,7 +106,7 @@ Read-only access to every resource the integration monitors. No write permission
 - No switches (scaling, CronJob control, or node cordon/uncordon)
 - No rollout restart, pod deletion, Job deletion, or node drain
 - No pod logs in the sidebar panel (`pods/log` not granted)
-- No Cluster Events platform and no events in the panel's pod and workload detail dialogs (`events` not granted) — the dialogs still show everything else
+- No Cluster Events platform, no events in the panel's pod and workload detail dialogs and an empty Events tab (`events` not granted) — the dialogs still show everything else, the tab a hint
 - No Watch API support (`watch` verb not granted) — each stream gets HTTP 403 on connect and retries once a minute, a **Missing permissions** repair issue names the affected resource(s), and once every stream is forbidden the integration polls at the regular interval instead; disable the Watch API under **Configure** to silence the repair issue
 - Sensors and binary sensors only
 
@@ -194,7 +194,7 @@ Every verb listed is one the integration requests, and `get` appears only where 
 | **pods/log** | `get` | ✅ | ❌ | Pod log snapshots in the sidebar panel (opt-in, admin-only — logs can contain secrets; drop the rule if you never want them readable) |
 | **nodes** | `list`, `watch`, `patch` | ✅ | `list` only | Node sensors and binary sensors; `patch` enables cordon/uncordon |
 | **namespaces** | `list` | ✅ | `list` only | Namespace discovery |
-| **events** | `list`, `watch` | ✅ | ❌ | Cluster Events platform (`watch`) and the Events section of the panel's pod and workload detail dialogs (`list`). Without it (e.g. `minimal`) the dialogs show a hint instead of events |
+| **events** | `list`, `watch` | ✅ | ❌ | Cluster Events platform (`watch`) and the panel's Events tab and the Events section of its pod and workload detail dialogs (`list`). Without it (e.g. `minimal`) the tab and the dialogs show a hint instead of events |
 | **services** | `list`, `watch` | ✅ | `list` only | Services Count sensor + Network tab in the sidebar panel |
 
 ### Apps API Group (`apps`)

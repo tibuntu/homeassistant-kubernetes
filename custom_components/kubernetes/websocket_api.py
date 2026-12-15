@@ -160,6 +160,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_delete_pod)
     websocket_api.async_register_command(hass, websocket_pods_describe)
     websocket_api.async_register_command(hass, websocket_workloads_describe)
+    websocket_api.async_register_command(hass, websocket_events_list)
     websocket_api.async_register_command(hass, websocket_pod_logs)
     websocket_api.async_register_command(hass, websocket_delete_job)
     websocket_api.async_register_command(hass, websocket_suspend_cronjob)
@@ -575,6 +576,47 @@ async def websocket_workloads_describe(
         client.get_workload_detail(kind, name, namespace),
         client.get_events(kind, name, namespace),
     )
+
+
+@_require_panel_access
+@websocket_api.websocket_command({vol.Required("type"): "kubernetes/events/list"})
+@websocket_api.async_response
+async def websocket_events_list(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Return each cluster's recent Warning events, fetched live, never stored.
+
+    A failing cluster reports ``events_error`` (``forbidden`` for a 403: the
+    minimal RBAC set has no ``events`` rule) instead of failing the command.
+    """
+    entries = get_loaded_entries(hass)
+    results = await asyncio.gather(
+        *(_capture(e.runtime_data.client.get_warning_events()) for e in entries)
+    )
+    clusters: list[dict[str, Any]] = []
+    for entry, result in zip(entries, results, strict=True):
+        events = result
+        error: str | None = None
+        if isinstance(result, Exception):
+            events = []
+            if isinstance(result, KubernetesApiError) and result.status == 403:
+                error = "forbidden"
+            else:
+                error = "events_failed"
+                _LOGGER.debug("Failed to fetch cluster events", exc_info=result)
+        clusters.append(
+            {
+                "entry_id": entry.entry_id,
+                "cluster_name": entry.runtime_data.config.get(
+                    CONF_CLUSTER_NAME, DEFAULT_CLUSTER_NAME
+                ),
+                "events": events,
+                "events_error": error,
+            }
+        )
+    connection.send_result(msg["id"], {"clusters": clusters})
 
 
 async def _send_describe(

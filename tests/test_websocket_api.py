@@ -239,7 +239,7 @@ class TestAsyncRegisterWebsocketCommands:
             "custom_components.kubernetes.websocket_api.websocket_api"
         ) as mock_ws_api:
             async_register_websocket_commands(mock_hass)
-            assert mock_ws_api.async_register_command.call_count == 16
+            assert mock_ws_api.async_register_command.call_count == 17
 
 
 class TestWebsocketClusterOverview:
@@ -1424,6 +1424,7 @@ _PANEL_READ_COMMANDS = [
     "kubernetes/services/list",
     "kubernetes/httproutes/list",
     "kubernetes/certificates/list",
+    "kubernetes/events/list",
     "kubernetes/config/list",
     "kubernetes/subscribe_updates",
 ]
@@ -3121,6 +3122,71 @@ class TestWebsocketPodsDescribe:
         assert msg["success"] is success
         if not success:
             assert msg["error"]["code"] == "unauthorized"
+
+
+class TestWebsocketEventsList:
+    """Drive kubernetes/events/list through HA's real WebSocket stack."""
+
+    _EVENTS: ClassVar[list] = [
+        {"namespace": "apps", "kind": "Pod", "name": "web-1", "reason": "BackOff"}
+    ]
+
+    async def _send(self, hass, hass_ws_client) -> dict:
+        async_register_websocket_commands(hass)
+        ws = await hass_ws_client(hass)
+        await ws.send_json({"id": 1, "type": "kubernetes/events/list"})
+        return await ws.receive_json()
+
+    async def test_returns_events_per_cluster(
+        self, hass: HomeAssistant, hass_ws_client, add_loaded_client_entry
+    ):
+        """Each loaded entry is asked live and reported under its own cluster."""
+        client = MagicMock()
+        client.get_warning_events = AsyncMock(return_value=self._EVENTS)
+        add_loaded_client_entry(client)
+
+        msg = await self._send(hass, hass_ws_client)
+
+        assert msg["success"] is True
+        assert msg["result"] == {
+            "clusters": [
+                {
+                    "entry_id": "entry_1",
+                    "cluster_name": "test",
+                    "events": self._EVENTS,
+                    "events_error": None,
+                }
+            ]
+        }
+        client.get_warning_events.assert_awaited_once_with()
+
+    @pytest.mark.parametrize(
+        ("exc", "code"),
+        [
+            (KubernetesApiError("events denied", 403), "forbidden"),
+            (KubernetesApiError("events broke", 500), "events_failed"),
+            (TimeoutError("https://10.0.0.1:6443 timed out"), "events_failed"),
+        ],
+    )
+    async def test_failing_cluster_reports_error_others_unaffected(
+        self, hass: HomeAssistant, hass_ws_client, add_loaded_client_entry, exc, code
+    ):
+        """One failing cluster gets events_error; the command still succeeds."""
+        broken = MagicMock()
+        broken.get_warning_events = AsyncMock(side_effect=exc)
+        add_loaded_client_entry(broken)
+        healthy = MagicMock()
+        healthy.get_warning_events = AsyncMock(return_value=self._EVENTS)
+        add_loaded_client_entry(healthy, entry_id="entry_2")
+
+        msg = await self._send(hass, hass_ws_client)
+
+        assert msg["success"] is True
+        by_entry = {c["entry_id"]: c for c in msg["result"]["clusters"]}
+        assert by_entry["entry_1"]["events"] == []
+        assert by_entry["entry_1"]["events_error"] == code
+        assert by_entry["entry_2"]["events"] == self._EVENTS
+        assert by_entry["entry_2"]["events_error"] is None
 
 
 class TestWebsocketWorkloadsDescribe:
