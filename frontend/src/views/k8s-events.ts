@@ -58,6 +58,7 @@ export class K8sEvents extends K8sDataView<EventsResponse> {
   }
 
   protected willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
     // A namespace without warnings falls back to "all" once data is loaded,
     // unless no namespace is known at all (no events, or all forbidden).
     if (this._data && this._namespaceFilter !== "all") {
@@ -81,7 +82,9 @@ export class K8sEvents extends K8sDataView<EventsResponse> {
   }
 
   private _namespaces(): string[] {
-    const all = this._data!.clusters.flatMap((c) => c.events.map((e) => e.namespace));
+    const all = this.shownClusters(this._data!.clusters).flatMap((c) =>
+      c.events.map((e) => e.namespace),
+    );
     return [...new Set(all.filter((ns): ns is string => !!ns))].sort();
   }
 
@@ -97,11 +100,14 @@ export class K8sEvents extends K8sDataView<EventsResponse> {
     );
   }
 
-  private _renderObject(e: ClusterEvent) {
+  private _renderObject(entryId: string, e: ClusterEvent) {
     const label = `${e.kind ?? "?"}/${e.name ?? "?"}`;
     const tab = e.kind ? OBJECT_TABS[e.kind] : undefined;
     if (!tab || !e.name) return label;
-    const open = () => navigate(`${this.prefix}${searchTarget(tab, e.name!)}`);
+    const open = () =>
+      navigate(
+        `${this.prefix}${this.clusterTarget(searchTarget(tab, e.name!), entryId)}`,
+      );
     return html`<span
       class="object-link"
       role="button"
@@ -155,7 +161,7 @@ export class K8sEvents extends K8sDataView<EventsResponse> {
                 (e) => html`
                   <tr>
                     <td>${e.namespace ?? "-"}</td>
-                    <td>${this._renderObject(e)}</td>
+                    <td>${this._renderObject(cluster.entry_id, e)}</td>
                     <td class="event-warning">${e.reason ?? "-"}</td>
                     <td>${e.timestamp ? formatAge(e.timestamp) : "-"}</td>
                     <td>${e.count}</td>
@@ -205,6 +211,7 @@ export class K8sEvents extends K8sDataView<EventsResponse> {
     return html`
       ${this.renderStaleHint()}
       <div class="filters">
+        ${this.renderClusterFilter()}
         <input
           class="search-input"
           type="text"
@@ -229,7 +236,7 @@ export class K8sEvents extends K8sDataView<EventsResponse> {
           )}
         </select>
       </div>
-      ${clusters.map((c) => this._renderCluster(c, clusters.length > 1))}
+      ${this.shownClusters(clusters).map((c) => this._renderCluster(c, clusters.length > 1))}
     `;
   }
 }

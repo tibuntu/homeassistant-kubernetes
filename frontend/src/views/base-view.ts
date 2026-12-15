@@ -3,7 +3,13 @@ import { property, state } from "lit/decorators.js";
 import { ref } from "lit/directives/ref.js";
 import type { HomeAssistant } from "../types/homeassistant";
 import { errorMessage } from "../utils/format";
-import { replaceQuery } from "../utils/nav";
+import { queryParam, replaceQuery } from "../utils/nav";
+
+/** What every view's per-cluster data shares. */
+export interface ClusterRef {
+  entry_id: string;
+  cluster_name: string;
+}
 
 /**
  * Base class for the panel's data views.
@@ -47,8 +53,70 @@ export abstract class K8sDataView<T> extends LitElement {
   /** Path segment of the view's tab (`pods`); empty for views without filters. */
   protected tab = "";
 
+  /** Entry id of the `cluster` URL parameter; empty shows every cluster. */
+  @state() protected _cluster = "";
+
   /** Set the filter state from `location.search`; the default is "no filters". */
   protected readQuery(): void {}
+
+  private _readQuery(): void {
+    this._cluster = queryParam("cluster") ?? "";
+    this.readQuery();
+  }
+
+  /** The view's clusters; override when `_data` has no `clusters` list. */
+  protected clusterList(): ClusterRef[] {
+    return (this._data as { clusters?: ClusterRef[] } | null)?.clusters ?? [];
+  }
+
+  /** `clusters` narrowed to the cluster filter. */
+  protected shownClusters<C extends ClusterRef>(clusters: C[]): C[] {
+    return this._cluster
+      ? clusters.filter((c) => c.entry_id === this._cluster)
+      : clusters;
+  }
+
+  /** `target` pinned to `entryId`'s cluster when the panel shows several. */
+  protected clusterTarget(target: string, entryId: string): string {
+    if (this.clusterList().length < 2) return target;
+    return `${target}${target.includes("?") ? "&" : "?"}cluster=${encodeURIComponent(entryId)}`;
+  }
+
+  protected willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    // A cluster that is no longer configured falls back to "all".
+    const known = this.clusterList();
+    if (
+      this._cluster &&
+      known.length &&
+      !known.some((c) => c.entry_id === this._cluster)
+    ) {
+      this._cluster = "";
+    }
+    if (changed.has("_cluster")) this._syncQuery({ cluster: this._cluster });
+  }
+
+  /** Cluster `<select>` for a view's `.filters` bar; hidden with one cluster. */
+  protected renderClusterFilter(): TemplateResult | typeof nothing {
+    const clusters = this.clusterList();
+    if (clusters.length < 2) return nothing;
+    return html`<select
+      class="filter-select cluster-filter"
+      aria-label="Cluster"
+      .value=${this._cluster}
+      @change=${(e: Event) => {
+        this._cluster = (e.target as HTMLSelectElement).value;
+      }}
+    >
+      <option value="">All clusters</option>
+      ${clusters.map(
+        (c) =>
+          html`<option value=${c.entry_id} ?selected=${c.entry_id === this._cluster}>
+            ${c.cluster_name}
+          </option>`,
+      )}
+    </select>`;
+  }
 
   /** Whether the URL currently shows this view's tab inside this panel. */
   private _inTab(): boolean {
@@ -70,12 +138,12 @@ export abstract class K8sDataView<T> extends LitElement {
   // Our own `replaceQuery` fires neither event, so these only see outside
   // navigation: a notification link, a tab click on the current tab, back/forward.
   private _onLocationChange = () => {
-    if (this._inTab()) this.readQuery();
+    if (this._inTab()) this._readQuery();
   };
 
   connectedCallback(): void {
     super.connectedCallback();
-    this.readQuery();
+    this._readQuery();
     window.addEventListener("location-changed", this._onLocationChange);
     window.addEventListener("popstate", this._onLocationChange);
     // A re-attach (the first attach starts in firstUpdated): teardown stopped everything.

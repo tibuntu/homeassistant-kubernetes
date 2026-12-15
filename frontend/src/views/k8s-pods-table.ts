@@ -561,7 +561,9 @@ export class K8sPodsTable extends K8sDataView<PodsResponse> {
     // A namespace that no longer exists falls back to "all".
     // Skipped while no namespace is known at all (pods disabled), so a valid link survives.
     if (this._data && this._namespaceFilter !== "all") {
-      const known = this._data.clusters.flatMap((c) => this._getNamespaces(c.pods));
+      const known = this.shownClusters(this._data.clusters).flatMap((c) =>
+        this._getNamespaces(c.pods),
+      );
       if (known.length && !known.includes(this._namespaceFilter)) {
         this._namespaceFilter = "all";
       }
@@ -872,7 +874,7 @@ export class K8sPodsTable extends K8sDataView<PodsResponse> {
           : nothing
       }
       ${this._renderFilters()}
-      ${this._data!.clusters.map((c) => this._renderCluster(c))}
+      ${this.shownClusters(this._data!.clusters).map((c) => this._renderCluster(c))}
       ${this._deleteConfirm ? this._renderDeleteDialog() : nothing}
       ${this._detailTarget ? this._renderDetailDialog() : nothing}
       ${this._logsTarget ? this._renderLogsDialog() : nothing}
@@ -880,12 +882,13 @@ export class K8sPodsTable extends K8sDataView<PodsResponse> {
   }
 
   private _renderFilters() {
-    const allPods = this._data!.clusters.flatMap((c) => c.pods);
+    const allPods = this.shownClusters(this._data!.clusters).flatMap((c) => c.pods);
     const namespaces = this._getNamespaces(allPods);
     const phases = [...new Set(allPods.map((p) => p.phase))].sort();
 
     return html`
       <div class="filters">
+        ${this.renderClusterFilter()}
         <input
           class="search-input"
           type="text"

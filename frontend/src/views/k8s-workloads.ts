@@ -249,10 +249,13 @@ export class K8sWorkloads extends K8sDataView<WorkloadsResponse> {
   protected loadErrorFallback = "Failed to load workloads data";
 
   protected willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
     // A namespace that no longer exists falls back to "all".
     // Skipped while no namespace is known at all, so a valid link survives.
     if (this._data && this._namespaceFilter !== "all") {
-      const known = this._data.clusters.flatMap((c) => this._getNamespaces(c));
+      const known = this.shownClusters(this._data.clusters).flatMap((c) =>
+        this._getNamespaces(c),
+      );
       if (known.length && !known.includes(this._namespaceFilter)) {
         this._namespaceFilter = "all";
       }
@@ -605,7 +608,7 @@ export class K8sWorkloads extends K8sDataView<WorkloadsResponse> {
           : nothing
       }
       ${this._renderFilters()}
-      ${this._data!.clusters.map((c) => this._renderCluster(c))}
+      ${this.shownClusters(this._data!.clusters).map((c) => this._renderCluster(c))}
       ${this._jobDeleteConfirm ? this._renderJobDeleteDialog() : nothing}
       ${this._scaleTarget ? this._renderScaleDialog() : nothing}
       ${this._detailTarget ? this._renderDetailDialog() : nothing}
@@ -614,11 +617,14 @@ export class K8sWorkloads extends K8sDataView<WorkloadsResponse> {
 
   private _renderFilters() {
     const namespaces = [
-      ...new Set(this._data!.clusters.flatMap((c) => this._getNamespaces(c))),
+      ...new Set(
+        this.shownClusters(this._data!.clusters).flatMap((c) => this._getNamespaces(c)),
+      ),
     ].sort();
 
     return html`
       <div class="filters">
+        ${this.renderClusterFilter()}
         <input
           class="search-input"
           type="text"
@@ -1303,8 +1309,11 @@ export class K8sWorkloads extends K8sDataView<WorkloadsResponse> {
   }
 
   private _goToPod(name: string): void {
+    const entryId = this._detailTarget?.entry_id ?? "";
     this._closeDetail();
-    navigate(`${this.prefix}${searchTarget("/pods", name)}`);
+    navigate(
+      `${this.prefix}${this.clusterTarget(searchTarget("/pods", name), entryId)}`,
+    );
   }
 
   private _renderDetailDialog() {

@@ -139,19 +139,19 @@ export class K8sOverview extends K8sDataView<OverviewResponse> {
     this._expandedNamespaces = toggleInSet(this._expandedNamespaces, clusterId);
   }
 
-  private _navigate(key: string): void {
+  private _navigate(entryId: string, key: string): void {
     const target = CARD_TARGETS[key];
-    if (target) this._go(target);
+    if (target) this._go(entryId, target);
   }
 
-  private _go(target: string): void {
-    navigate(`${this.prefix}${target}`);
+  private _go(entryId: string, target: string): void {
+    navigate(`${this.prefix}${this.clusterTarget(target, entryId)}`);
   }
 
-  private _goOnKey(e: KeyboardEvent, target: string): void {
+  private _goOnKey(e: KeyboardEvent, entryId: string, target: string): void {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      this._go(target);
+      this._go(entryId, target);
     }
   }
 
@@ -470,11 +470,11 @@ export class K8sOverview extends K8sDataView<OverviewResponse> {
                 role="button"
                 tabindex="0"
                 title="Show ${RESOURCE_LABELS[key] || key}"
-                @click=${() => this._navigate(key)}
+                @click=${() => this._navigate(cluster.entry_id, key)}
                 @keydown=${(e: KeyboardEvent) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    this._navigate(key);
+                    this._navigate(cluster.entry_id, key);
                   }
                 }}
               >
@@ -504,7 +504,7 @@ export class K8sOverview extends K8sDataView<OverviewResponse> {
           </div>
           ${
             totalAlerts > 0
-              ? this._renderAlerts(cluster.alerts)
+              ? this._renderAlerts(cluster.entry_id, cluster.alerts)
               : html`
                   <div class="no-alerts">
                     <ha-icon icon="mdi:check-circle"></ha-icon>
@@ -600,7 +600,7 @@ export class K8sOverview extends K8sDataView<OverviewResponse> {
     `;
   }
 
-  private _renderAlerts(alerts: ClusterAlerts) {
+  private _renderAlerts(entryId: string, alerts: ClusterAlerts) {
     return html`
       ${alerts.nodes_with_pressure.map(
         (node) => html`
@@ -608,9 +608,9 @@ export class K8sOverview extends K8sDataView<OverviewResponse> {
             class="alert-card alert-warning"
             role="button"
             tabindex="0"
-            @click=${() => this._go(searchTarget("/nodes", node.name))}
+            @click=${() => this._go(entryId, searchTarget("/nodes", node.name))}
             @keydown=${(e: KeyboardEvent) =>
-              this._goOnKey(e, searchTarget("/nodes", node.name))}
+              this._goOnKey(e, entryId, searchTarget("/nodes", node.name))}
           >
             <ha-icon icon="mdi:server-network-off"></ha-icon>
             <div>
@@ -628,9 +628,9 @@ export class K8sOverview extends K8sDataView<OverviewResponse> {
             class="alert-card alert-warning"
             role="button"
             tabindex="0"
-            @click=${() => this._go(searchTarget("/workloads", wl.name))}
+            @click=${() => this._go(entryId, searchTarget("/workloads", wl.name))}
             @keydown=${(e: KeyboardEvent) =>
-              this._goOnKey(e, searchTarget("/workloads", wl.name))}
+              this._goOnKey(e, entryId, searchTarget("/workloads", wl.name))}
           >
             <ha-icon icon="mdi:alert"></ha-icon>
             <div>
@@ -649,9 +649,9 @@ export class K8sOverview extends K8sDataView<OverviewResponse> {
             class="alert-card alert-error"
             role="button"
             tabindex="0"
-            @click=${() => this._go(searchTarget("/pods", pod.name))}
+            @click=${() => this._go(entryId, searchTarget("/pods", pod.name))}
             @keydown=${(e: KeyboardEvent) =>
-              this._goOnKey(e, searchTarget("/pods", pod.name))}
+              this._goOnKey(e, entryId, searchTarget("/pods", pod.name))}
           >
             <ha-icon icon="mdi:alert-octagon"></ha-icon>
             <div>
@@ -667,9 +667,9 @@ export class K8sOverview extends K8sDataView<OverviewResponse> {
             class="alert-card alert-warning"
             role="button"
             tabindex="0"
-            @click=${() => this._go(searchTarget("/pods", pod.name))}
+            @click=${() => this._go(entryId, searchTarget("/pods", pod.name))}
             @keydown=${(e: KeyboardEvent) =>
-              this._goOnKey(e, searchTarget("/pods", pod.name))}
+              this._goOnKey(e, entryId, searchTarget("/pods", pod.name))}
           >
             <ha-icon icon="mdi:restart-alert"></ha-icon>
             <div>
@@ -696,8 +696,8 @@ export class K8sOverview extends K8sDataView<OverviewResponse> {
             class="alert-card alert-error"
             role="button"
             tabindex="0"
-            @click=${() => this._go(jobTarget(job))}
-            @keydown=${(e: KeyboardEvent) => this._goOnKey(e, jobTarget(job))}
+            @click=${() => this._go(entryId, jobTarget(job))}
+            @keydown=${(e: KeyboardEvent) => this._goOnKey(e, entryId, jobTarget(job))}
           >
             <ha-icon icon="mdi:briefcase-remove-outline"></ha-icon>
             <div>
@@ -718,8 +718,8 @@ export class K8sOverview extends K8sDataView<OverviewResponse> {
             class="alert-card alert-error"
             role="button"
             tabindex="0"
-            @click=${() => this._go(certificateTarget(cert))}
-            @keydown=${(e: KeyboardEvent) => this._goOnKey(e, certificateTarget(cert))}
+            @click=${() => this._go(entryId, certificateTarget(cert))}
+            @keydown=${(e: KeyboardEvent) => this._goOnKey(e, entryId, certificateTarget(cert))}
           >
             <ha-icon icon="mdi:certificate-outline"></ha-icon>
             <div>

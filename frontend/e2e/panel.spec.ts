@@ -1311,6 +1311,49 @@ test("two clusters share one filter bar", async ({ page }) => {
   await expect(page.locator(".empty")).toHaveCount(2);
 });
 
+test("the cluster filter lives in the URL", async ({ page }) => {
+  await page.goto(`${HARNESS}?clusters=2`);
+  // A card of the second cluster pins its cluster.
+  await page
+    .locator(".cluster-section")
+    .nth(1)
+    .locator('.count-card[title="Show Pods"]')
+    .click();
+  await expect.poll(() => pathAndQuery(page)).toBe(`${HARNESS}/pods?cluster=entry_2`);
+  await expect(page.locator(".cluster-name")).toHaveText(["second-cluster"]);
+  const select = page.locator("select.cluster-filter");
+  await expect(select).toHaveValue("entry_2");
+
+  await select.selectOption("");
+  await expect(page.locator(".cluster-name")).toHaveCount(2);
+  await expect.poll(() => pathAndQuery(page)).toBe(`${HARNESS}/pods`);
+
+  await select.selectOption("entry_1");
+  await expect.poll(() => pathAndQuery(page)).toBe(`${HARNESS}/pods?cluster=entry_1`);
+  // Deep link (the harness flag is read once at load, so pass it again).
+  await page.goto(`${HARNESS}/pods?clusters=2&cluster=entry_1`);
+  await expect(page.locator(".cluster-name")).toHaveText(["test-cluster"]);
+
+  // A namespace the newly chosen cluster lacks falls back to all.
+  await page.goto(`${HARNESS}/pods?clusters=2&namespace=staging`);
+  await page.locator("select.cluster-filter").selectOption("entry_1");
+  await expect
+    .poll(() => pathAndQuery(page))
+    .toBe(`${HARNESS}/pods?clusters=2&cluster=entry_1`);
+  await expect(page.locator("tbody tr").first()).toBeVisible();
+
+  // A cluster that is not configured falls back to all clusters.
+  await page.goto(`${HARNESS}/workloads?clusters=2&cluster=gone`);
+  await expect(page.locator(".cluster-name")).toHaveCount(2);
+  await expect.poll(() => pathAndQuery(page)).toBe(`${HARNESS}/workloads?clusters=2`);
+
+  // One cluster: no cluster filter, links stay unpinned.
+  await page.goto(HARNESS);
+  await expect(page.locator("select.cluster-filter")).toHaveCount(0);
+  await page.locator('.count-card[title="Show Pods"]').click();
+  await expect.poll(() => pathAndQuery(page)).toBe(`${HARNESS}/pods`);
+});
+
 test("overview namespace table includes ingresses and services", async ({ page }) => {
   await page.goto(HARNESS);
   await page.locator(".section-header", { hasText: "Namespaces" }).click();

@@ -101,6 +101,7 @@ export class K8sNodesTable extends K8sDataView<NodesResponse> {
   protected loadErrorFallback = "Failed to load nodes data";
 
   protected willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
     if (changed.has("_statusFilter") || changed.has("_searchQuery")) {
       this._syncQuery({
         search: this._searchQuery,
@@ -122,9 +123,11 @@ export class K8sNodesTable extends K8sDataView<NodesResponse> {
 
   // ponytail: the Pods search is a substring match, so `node-1` also lists
   // pods on `node-10`; a dedicated `node=` filter if that ever matters.
-  private _showPods(e: Event, node: NodeData): void {
+  private _showPods(e: Event, entryId: string, node: NodeData): void {
     e.stopPropagation(); // the name sits inside the expandable row
-    navigate(`${this.prefix}${searchTarget("/pods", node.name)}`);
+    navigate(
+      `${this.prefix}${this.clusterTarget(searchTarget("/pods", node.name), entryId)}`,
+    );
   }
 
   private _getConditions(node: NodeData): string[] {
@@ -453,7 +456,7 @@ export class K8sNodesTable extends K8sDataView<NodesResponse> {
           : nothing
       }
       ${this._renderFilters()}
-      ${this._data!.clusters.map((c) => this._renderCluster(c))}
+      ${this.shownClusters(this._data!.clusters).map((c) => this._renderCluster(c))}
       ${this._drainTarget ? this._renderDrainDialog() : nothing}
     `;
   }
@@ -636,6 +639,7 @@ export class K8sNodesTable extends K8sDataView<NodesResponse> {
   private _renderFilters() {
     return html`
       <div class="filters">
+        ${this.renderClusterFilter()}
         <input
           class="search-input"
           type="text"
@@ -733,11 +737,11 @@ export class K8sNodesTable extends K8sDataView<NodesResponse> {
               role="button"
               tabindex="0"
               title="Show pods on this node"
-              @click=${(e: Event) => this._showPods(e, node)}
+              @click=${(e: Event) => this._showPods(e, entryId, node)}
               @keydown=${(e: KeyboardEvent) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  this._showPods(e, node);
+                  this._showPods(e, entryId, node);
                 }
               }}
               >${node.name}</span
