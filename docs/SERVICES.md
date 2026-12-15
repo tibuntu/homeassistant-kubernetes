@@ -276,12 +276,13 @@ Drain cordons a node and evicts its pods through the Eviction API (also availabl
 - `ignore_daemonsets` (boolean, optional, default `true`): Skip DaemonSet-managed pods. When `false`, a node running DaemonSet pods is not drained and the call fails for it, like `kubectl drain` without `--ignore-daemonsets`
 - `delete_emptydir_data` (boolean, optional, default `false`): Also evict pods that use `emptyDir` volumes; their data is lost. When `false` they are skipped
 - `force` (boolean, optional, default `false`): Also evict pods not managed by a controller (such as a ReplicaSet, StatefulSet or Job). Nothing recreates them, so they are gone for good. When `false` they are skipped
-- `timeout` (integer seconds, optional, default `120`, max `3600`): How long to retry PDB-blocked evictions. `0` tries each pod once
+- `timeout` (integer seconds, optional, default `120`, max `3600`): How long to retry PDB-blocked evictions, and with `wait` also how long to wait for the evicted pods; one budget covers both, like `kubectl drain --timeout`. `0` tries each pod once
+- `wait` (boolean, optional, default `false`): After the evictions, wait until the evicted pods are gone from the node (checked every 5 seconds, by name and UID, so a StatefulSet pod recreated under the same name does not count). Pods still terminating when `timeout` runs out are reported under `terminating`, not raised. If PDB retries use up the whole `timeout`, the wait gets a single check
 - `entry_id` (string, optional): Config entry ID (defaults to the first configured entry if not specified)
 
 **Skipped pods** (reported with a `reason`): `mirror_pod` (static pods), `daemonset`, `completed` (phase `Succeeded`/`Failed`), `emptydir`, `unmanaged` (no owner with `controller: true`; `kubectl drain` would refuse the drain instead, unless `--force` is given), and `home_assistant` — the pod Home Assistant itself runs in, when it runs inside the cluster. Evicting it would kill the service call before it returns; stop Home Assistant from your automation instead. That guard recognises the pod by its UID, taken from the ServiceAccount token mounted into it, so it works with `hostNetwork: true`, a custom hostname, and when draining another cluster. Without a mounted projected token (`automountServiceAccountToken: false`, or a legacy Secret token) it falls back to the hostname and the mounted `namespace` file. In that case it cannot find Home Assistant's pod with `hostNetwork: true` or a custom `spec.hostname`, and it may skip a pod with the same name and namespace on a node of another cluster.
 
-**Response**: The service returns, per node, the pods whose eviction was accepted (`evicted`; they may still be terminating — the service does not wait for them), the `skipped` pods with their reason, and the pods still `blocked` by a PDB when the timeout ran out. Pods that are still blocked are reported, not raised; any other eviction error (e.g. a 403 because the RBAC lacks `create` on `pods/eviction`) fails the call after every pod was attempted.
+**Response**: The service returns, per node, the pods whose eviction was accepted (`evicted`; without `wait` they may still be terminating), the `skipped` pods with their reason, and the pods still `blocked` by a PDB when the timeout ran out, and — only with `wait` — the evicted pods still `terminating` at the end. Pods that are still blocked or terminating are reported, not raised; any other eviction error (e.g. a 403 because the RBAC lacks `create` on `pods/eviction`) fails the call after every pod was attempted.
 
 ```json
 {
@@ -295,7 +296,7 @@ Drain cordons a node and evicts its pods through the Eviction API (also availabl
 
 **Note**: Requires `create` on `pods/eviction` (included in `manifests/full/` — re-apply the RBAC if you installed it before this service existed) and lists pods across all namespaces, so it does not work with namespace-scoped roles. With `rbac.writeNamespaces` set to namespace names the chart grants `pods/eviction` only in the listed namespaces, so the drain evicts only there and fails on a node that runs other non-DaemonSet pods; see [Limiting write access to namespaces](RBAC.md#limiting-write-access-to-namespaces) for a rule that grants eviction cluster-wide again.
 
-**Example** — drain a node for maintenance, wait until nothing is blocked, then hand over to the reboot:
+**Example** — drain a node for maintenance, wait until its pods are gone and nothing is blocked, then hand over to the reboot:
 
 ```yaml
 script:
@@ -305,12 +306,15 @@ script:
         data:
           node_name: worker-node-1
           timeout: 300
+          wait: true
         response_variable: drain
       - if:
           - condition: template
-            value_template: "{{ drain['worker-node-1'].blocked | length > 0 }}"
+            value_template: >-
+              {{ drain['worker-node-1'].blocked | length > 0
+                 or drain['worker-node-1'].terminating | length > 0 }}
         then:
-          - stop: "Pods are still blocked by a PodDisruptionBudget"
+          - stop: "Pods are still blocked by a PodDisruptionBudget or terminating"
             error: true
       # ... reboot the node through another integration, wait for its Ready
       # binary sensor, then:

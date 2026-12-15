@@ -20,6 +20,7 @@
  * `{ code, message }` object like HA's WebSocket errors, else with an `Error`.
  * `subscribers` is the live list of `kubernetes/subscribe_updates` callbacks;
  * unsubscribing removes one, so specs can count leaked subscriptions.
+ * `serviceResponses` overrides `SERVICE_RESPONSES` per service name.
  */
 import { KubernetesPanel } from "../src/kubernetes-panel";
 import type { HomeAssistant } from "../src/types/homeassistant";
@@ -44,6 +45,8 @@ declare global {
       failCodes: Record<string, string>;
       /** When set, `kubernetes/pods/logs` answers with this text. */
       logs?: string;
+      /** Per-service override of `SERVICE_RESPONSES`. */
+      serviceResponses?: Record<string, unknown>;
       /** Fire a `kubernetes/subscribe_updates` push to every subscriber. */
       push: () => void;
       /** Live `kubernetes/subscribe_updates` callbacks. */
@@ -134,7 +137,9 @@ const hass: HomeAssistant = {
   },
   async callService(domain, service, data, _target, _notifyOnError, returnResponse) {
     services.push({ domain, service, data });
-    return { response: returnResponse ? SERVICE_RESPONSES[service] : undefined };
+    const response =
+      window.__k8s.serviceResponses?.[service] ?? SERVICE_RESPONSES[service];
+    return { response: returnResponse ? response : undefined };
   },
   connection: {
     async subscribeMessage<T>(callback: (msg: T) => void, msg: { type: string }) {

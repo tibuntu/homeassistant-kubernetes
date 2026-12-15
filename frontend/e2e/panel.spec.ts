@@ -929,6 +929,7 @@ test("drain dialog sends the options and shows the service response", async ({
         delete_emptydir_data: true,
         force: false,
         timeout: 30,
+        wait: false,
       },
     },
   ]);
@@ -959,6 +960,51 @@ test("drain dialog's force checkbox is sent to the service", async ({ page }) =>
         delete_emptydir_data: false,
         force: true,
         timeout: 120,
+        wait: false,
+      },
+    },
+  ]);
+});
+
+test("drain dialog's wait checkbox is sent and terminating pods are shown", async ({
+  page,
+}) => {
+  await page.goto(HARNESS);
+  await page.evaluate(() => {
+    window.__k8s.serviceResponses = {
+      drain_node: {
+        "node-1": {
+          evicted: ["default/web-1"],
+          skipped: [],
+          blocked: [],
+          terminating: ["default/web-1"],
+        },
+      },
+    };
+  });
+  await openTab(page, "Nodes");
+  await page.locator(".node-card .action-btn.drain").click();
+  await page
+    .locator(".drain-option", { hasText: "Wait until" })
+    .locator("input")
+    .check();
+  await page.locator("button.drain-action").click();
+
+  await expect(page.locator(".drain-section.terminating")).toContainText(
+    "default/web-1",
+  );
+  expect(await page.evaluate(() => window.__k8s.services)).toEqual([
+    {
+      domain: "kubernetes",
+      service: "drain_node",
+      data: {
+        node_name: "node-1",
+        entry_id: "entry_1",
+        ignore_daemonsets: true,
+        delete_emptydir_data: false,
+        force: false,
+        timeout: 120,
+        wait: true,
       },
     },
   ]);

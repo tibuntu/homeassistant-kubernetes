@@ -188,9 +188,10 @@ ATTR_IGNORE_DAEMONSETS = "ignore_daemonsets"
 ATTR_DELETE_EMPTYDIR_DATA = "delete_emptydir_data"
 ATTR_FORCE = "force"
 ATTR_TIMEOUT = "timeout"
+ATTR_WAIT = "wait"
 
-# drain_node: how long PDB-blocked evictions are retried, and how often
-# (kubectl drain also retries every 5 s)
+# drain_node: how long PDB-blocked evictions are retried (and, with wait,
+# evicted pods awaited), and how often (kubectl drain also retries every 5 s)
 DEFAULT_DRAIN_TIMEOUT = 120
 DRAIN_RETRY_INTERVAL = 5
 

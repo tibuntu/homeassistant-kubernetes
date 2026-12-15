@@ -356,6 +356,10 @@
           "name": "Timeout",
           "description": "How long to keep retrying evictions blocked by a PodDisruptionBudget. Pods still blocked afterwards are reported, not treated as an error."
         },
+        "wait": {
+          "name": "Wait for termination",
+          "description": "Wait until the evicted pods are gone, within the same timeout. Pods still terminating afterwards are reported, not treated as an error."
+        },
         "entry_id": {
           "name": "Config Entry ID",
           "description": "Target a specific configured cluster (optional; defaults to the first)."

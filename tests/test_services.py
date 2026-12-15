@@ -27,6 +27,7 @@ from custom_components.kubernetes.const import (
     ATTR_NODE_NAMES,
     ATTR_REPLICAS,
     ATTR_TIMEOUT,
+    ATTR_WAIT,
     ATTR_WORKLOAD_NAME,
     ATTR_WORKLOAD_NAMES,
     ATTR_WORKLOAD_TYPE,
@@ -3559,3 +3560,88 @@ class TestDrainNodeService:
 
         with pytest.raises(vol.Invalid):
             await self._drain(hass, **{ATTR_NODE_NAME: "n", ATTR_TIMEOUT: timeout})
+
+    async def test_wait_polls_until_evicted_pods_are_gone(
+        self, hass: HomeAssistant, mock_client, loaded_entry
+    ):
+        """wait re-lists the node until the evicted pod is gone."""
+        web = _raw_pod("web-1", metadata={"uid": "u1"})
+        mock_client.get_pods_on_node.side_effect = [[web], [web], []]
+
+        response = await self._drain(
+            hass, **{ATTR_NODE_NAME: "node-1", ATTR_WAIT: True}
+        )
+
+        assert mock_client.get_pods_on_node.call_count == 3
+        assert response["node-1"]["evicted"] == ["default/web-1"]
+        assert response["node-1"]["terminating"] == []
+
+    async def test_wait_ignores_recreated_pod_with_same_name(
+        self, hass: HomeAssistant, mock_client, loaded_entry
+    ):
+        """A new pod under the old name (other UID) does not count."""
+        old = _raw_pod("db-0", metadata={"uid": "old"})
+        new = _raw_pod("db-0", metadata={"uid": "new"})
+        mock_client.get_pods_on_node.side_effect = [[old], [new]]
+
+        response = await self._drain(
+            hass, **{ATTR_NODE_NAME: "node-1", ATTR_WAIT: True}
+        )
+
+        assert mock_client.get_pods_on_node.call_count == 2
+        assert response["node-1"]["terminating"] == []
+
+    async def test_wait_reports_pods_still_terminating_after_timeout(
+        self, hass: HomeAssistant, mock_client, loaded_entry
+    ):
+        """timeout 0 checks once; a pod still there is reported, not raised."""
+        web = _raw_pod("web-1", metadata={"uid": "u1"})
+        mock_client.get_pods_on_node.return_value = [web]
+
+        response = await self._drain(
+            hass, **{ATTR_NODE_NAME: "node-1", ATTR_WAIT: True, ATTR_TIMEOUT: 0}
+        )
+
+        assert mock_client.get_pods_on_node.call_count == 2
+        assert response["node-1"]["terminating"] == ["default/web-1"]
+
+    async def test_wait_list_error_raises_after_drain(
+        self, hass: HomeAssistant, mock_client, loaded_entry
+    ):
+        """A failed re-list fails the call; the node stays drained."""
+        mock_client.get_pods_on_node.side_effect = [
+            [_raw_pod("web-1")],
+            Exception("status 500"),
+        ]
+
+        with pytest.raises(HomeAssistantError, match="node node-1: status 500"):
+            await self._drain(hass, **{ATTR_NODE_NAME: "node-1", ATTR_WAIT: True})
+
+        mock_client.evict_pod.assert_called_once_with("web-1", "default")
+        coordinator = loaded_entry.runtime_data.coordinator
+        coordinator.async_request_refresh.assert_called_once()
+
+    async def test_wait_without_evictions_does_not_relist(
+        self, hass: HomeAssistant, mock_client, loaded_entry
+    ):
+        """Nothing evicted means nothing to wait for."""
+        response = await self._drain(
+            hass, **{ATTR_NODE_NAME: "node-1", ATTR_WAIT: True}
+        )
+
+        mock_client.get_pods_on_node.assert_called_once_with("node-1")
+        assert response == {
+            "node-1": {"evicted": [], "skipped": [], "blocked": [], "terminating": []}
+        }
+
+    async def test_wait_matches_pod_without_uid_by_name(
+        self, hass: HomeAssistant, mock_client, loaded_entry
+    ):
+        """Without a UID, a pod still listed under its name is still there."""
+        mock_client.get_pods_on_node.return_value = [_raw_pod("web-1")]
+
+        response = await self._drain(
+            hass, **{ATTR_NODE_NAME: "node-1", ATTR_WAIT: True, ATTR_TIMEOUT: 0}
+        )
+
+        assert response["node-1"]["terminating"] == ["default/web-1"]
