@@ -81,7 +81,9 @@ Once the integration is set up, a **Kubernetes** entry appears in the Home Assis
 | Events | `search`, `namespace` |
 | Network | `search`, `type` (`Ingress`, `HTTPRoute`, `Certificate`, `Services`, `LoadBalancer`, `NodePort`, `ClusterIP`, `ExternalName`) |
 
-Example: `/kubernetes/pods?phase=problems&namespace=default`. The cluster is not part of the URL, and the pods table's column selection is a per-browser preference, not a link parameter. See the [notification example](EXAMPLES.md#link-a-notification-to-the-panel).
+Every tab except Overview and Settings also takes `cluster`, the config entry ID of one cluster (with more than one cluster a **Cluster** dropdown appears in the filter bar and sets it). Links from Overview cards and alerts, from a node to its pods, from an event to its object and from the workload dialog to a pod carry the cluster they came from when several are configured.
+
+Example: `/kubernetes/pods?phase=problems&namespace=default`. The pods table's column selection is a per-browser preference, not a link parameter. See the [notification example](EXAMPLES.md#link-a-notification-to-the-panel).
 
 **Who sees the action buttons:** every mutation control in the panel (start, stop, restart, scale, delete pod, delete Job, suspend/resume and trigger CronJob, cordon/uncordon node) is shown only to Home Assistant **administrators**, and so is the opt-in **Logs** button; non-admin users get the same tables without the buttons. The hiding is a convenience, not a security boundary: pod deletion, Job deletion and CronJob suspend/resume are also enforced server-side (admin-only WebSocket commands), but start/stop/restart/scale and cordon/uncordon go through the integration's [services](SERVICES.md), and Home Assistant has no per-service admin restriction — a non-admin user can still call them from Developer Tools, a script or an automation. If you need a hard boundary, keep non-admin users away from the panel and the services via Home Assistant's user and dashboard settings.
 

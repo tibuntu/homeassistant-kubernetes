@@ -1,7 +1,7 @@
 import { html, css, nothing, PropertyValues } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { oneOf, queryParam } from "../utils/nav";
-import { K8sDataView } from "./base-view";
+import { K8sDataView, type ClusterRef } from "./base-view";
 import {
   stateStyles,
   filterStyles,
@@ -197,12 +197,23 @@ export class K8sNetwork extends K8sDataView<IngressesResponse> {
   protected loadErrorFallback = "Failed to load network data";
 
   protected willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
     if (changed.has("_typeFilter") || changed.has("_searchQuery")) {
       this._syncQuery({
         search: this._searchQuery,
         type: this._typeFilter === "all" ? "" : this._typeFilter,
       });
     }
+  }
+
+  protected clusterList(): ClusterRef[] {
+    const all = [
+      ...(this._data?.clusters ?? []),
+      ...(this._services?.clusters ?? []),
+      ...(this._httproutes?.clusters ?? []),
+      ...(this._certificates?.clusters ?? []),
+    ];
+    return [...new Map(all.map((c) => [c.entry_id, c])).values()];
   }
 
   protected hasData(): boolean {
@@ -493,6 +504,7 @@ export class K8sNetwork extends K8sDataView<IngressesResponse> {
     return html`
       ${this.renderStaleHint()}
       <div class="filters">
+        ${this.renderClusterFilter()}
         <input
           class="search-input"
           type="text"
@@ -523,7 +535,9 @@ export class K8sNetwork extends K8sDataView<IngressesResponse> {
                 this._ingressError
                   ? this._renderInlineError(this._ingressError)
                   : hasIngresses
-                    ? ingressClusters.map((cluster) => this._renderCluster(cluster))
+                    ? this.shownClusters(ingressClusters).map((cluster) =>
+                        this._renderCluster(cluster),
+                      )
                     : html`<div class="empty">No ingresses found.</div>`
               }
             `
@@ -540,7 +554,7 @@ export class K8sNetwork extends K8sDataView<IngressesResponse> {
                 this._httprouteError
                   ? this._renderInlineError(this._httprouteError)
                   : hasHTTPRoutes
-                    ? httprouteClusters.map((cluster) =>
+                    ? this.shownClusters(httprouteClusters).map((cluster) =>
                         this._renderHTTPRouteCluster(cluster),
                       )
                     : html`<div class="empty">No HTTPRoutes found.</div>`
@@ -558,7 +572,7 @@ export class K8sNetwork extends K8sDataView<IngressesResponse> {
                 this._certificateError
                   ? this._renderInlineError(this._certificateError)
                   : hasCertificates
-                    ? certificateClusters.map((cluster) =>
+                    ? this.shownClusters(certificateClusters).map((cluster) =>
                         this._renderCertificateCluster(cluster),
                       )
                     : html`<div class="empty">No certificates found.</div>`
@@ -576,7 +590,7 @@ export class K8sNetwork extends K8sDataView<IngressesResponse> {
                 this._servicesError
                   ? this._renderInlineError(this._servicesError)
                   : hasServices
-                    ? serviceClusters.map((cluster) =>
+                    ? this.shownClusters(serviceClusters).map((cluster) =>
                         this._renderServiceCluster(cluster),
                       )
                     : html`<div class="empty">No services found.</div>`
