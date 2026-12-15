@@ -114,6 +114,13 @@ class TestPods:
         )
         assert isinstance(events, list)
 
+    async def test_get_warning_events(self, k8s_client):
+        # The panel's Events tab: proves the API server accepts the
+        # type=Warning field selector (a fresh kind cluster may have none).
+        events = await k8s_client.get_warning_events()
+        assert isinstance(events, list)
+        assert all(e["type"] == "Warning" for e in events)
+
     async def test_get_pods_count(self, k8s_client):
         count = await k8s_client.get_pods_count()
         assert isinstance(count, int)

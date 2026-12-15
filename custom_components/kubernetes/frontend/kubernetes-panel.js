@@ -1,11 +1,11 @@
-var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&&`adoptedStyleSheets`in Document.prototype&&`replace`in CSSStyleSheet.prototype,n=Symbol(),r=/* @__PURE__ */ new WeakMap,i=class{constructor(e,t,r){if(this._$cssResult$=!0,r!==n)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=e,this.t=t}get styleSheet(){let e=this.o,n=this.t;if(t&&e===void 0){let t=n!==void 0&&n.length===1;t&&(e=r.get(n)),e===void 0&&((this.o=e=new CSSStyleSheet).replaceSync(this.cssText),t&&r.set(n,e))}return e}toString(){return this.cssText}},a=e=>new i(typeof e==`string`?e:e+``,void 0,n),o=(e,...t)=>new i(e.length===1?e[0]:t.reduce((t,n,r)=>t+(e=>{if(!0===e._$cssResult$)return e.cssText;if(typeof e==`number`)return e;throw Error(`Value passed to 'css' function must be a 'css' function result: `+e+`. Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.`)})(n)+e[r+1],e[0]),e,n),s=(n,r)=>{if(t)n.adoptedStyleSheets=r.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let t of r){let r=document.createElement(`style`),i=e.litNonce;i!==void 0&&r.setAttribute(`nonce`,i),r.textContent=t.cssText,n.appendChild(r)}},c=t?e=>e:e=>e instanceof CSSStyleSheet?(e=>{let t=``;for(let n of e.cssRules)t+=n.cssText;return a(t)})(e):e,{is:l,defineProperty:u,getOwnPropertyDescriptor:ee,getOwnPropertyNames:te,getOwnPropertySymbols:ne,getPrototypeOf:re}=Object,d=globalThis,ie=d.trustedTypes,ae=ie?ie.emptyScript:``,oe=d.reactiveElementPolyfillSupport,f=(e,t)=>e,p={toAttribute(e,t){switch(t){case Boolean:e=e?ae:null;break;case Object:case Array:e=e==null?e:JSON.stringify(e)}return e},fromAttribute(e,t){let n=e;switch(t){case Boolean:n=e!==null;break;case Number:n=e===null?null:Number(e);break;case Object:case Array:try{n=JSON.parse(e)}catch{n=null}}return n}},se=(e,t)=>!l(e,t),ce={attribute:!0,type:String,converter:p,reflect:!1,useDefault:!1,hasChanged:se};Symbol.metadata??=Symbol(`metadata`),d.litPropertyMetadata??=/* @__PURE__ */ new WeakMap;var m=class extends HTMLElement{static addInitializer(e){this._$Ei(),(this.l??=[]).push(e)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(e,t=ce){if(t.state&&(t.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(e)&&((t=Object.create(t)).wrapped=!0),this.elementProperties.set(e,t),!t.noAccessor){let n=Symbol(),r=this.getPropertyDescriptor(e,n,t);r!==void 0&&u(this.prototype,e,r)}}static getPropertyDescriptor(e,t,n){let{get:r,set:i}=ee(this.prototype,e)??{get(){return this[t]},set(e){this[t]=e}};return{get:r,set(t){let a=r?.call(this);i?.call(this,t),this.requestUpdate(e,a,n)},configurable:!0,enumerable:!0}}static getPropertyOptions(e){return this.elementProperties.get(e)??ce}static _$Ei(){if(this.hasOwnProperty(f(`elementProperties`)))return;let e=re(this);e.finalize(),e.l!==void 0&&(this.l=[...e.l]),this.elementProperties=new Map(e.elementProperties)}static finalize(){if(this.hasOwnProperty(f(`finalized`)))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(f(`properties`))){let e=this.properties,t=[...te(e),...ne(e)];for(let n of t)this.createProperty(n,e[n])}let e=this[Symbol.metadata];if(e!==null){let t=litPropertyMetadata.get(e);if(t!==void 0)for(let[e,n]of t)this.elementProperties.set(e,n)}this._$Eh=/* @__PURE__ */ new Map;for(let[e,t]of this.elementProperties){let n=this._$Eu(e,t);n!==void 0&&this._$Eh.set(n,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(e){let t=[];if(Array.isArray(e)){let n=new Set(e.flat(1/0).reverse());for(let e of n)t.unshift(c(e))}else e!==void 0&&t.push(c(e));return t}static _$Eu(e,t){let n=t.attribute;return!1===n?void 0:typeof n==`string`?n:typeof e==`string`?e.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(e=>this.enableUpdating=e),this._$AL=/* @__PURE__ */ new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(e=>e(this))}addController(e){(this._$EO??=/* @__PURE__ */ new Set).add(e),this.renderRoot!==void 0&&this.isConnected&&e.hostConnected?.()}removeController(e){this._$EO?.delete(e)}_$E_(){let e=/* @__PURE__ */ new Map,t=this.constructor.elementProperties;for(let n of t.keys())this.hasOwnProperty(n)&&(e.set(n,this[n]),delete this[n]);e.size>0&&(this._$Ep=e)}createRenderRoot(){let e=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return s(e,this.constructor.elementStyles),e}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(e=>e.hostConnected?.())}enableUpdating(e){}disconnectedCallback(){this._$EO?.forEach(e=>e.hostDisconnected?.())}attributeChangedCallback(e,t,n){this._$AK(e,n)}_$ET(e,t){let n=this.constructor.elementProperties.get(e),r=this.constructor._$Eu(e,n);if(r!==void 0&&!0===n.reflect){let i=(n.converter?.toAttribute===void 0?p:n.converter).toAttribute(t,n.type);this._$Em=e,i==null?this.removeAttribute(r):this.setAttribute(r,i),this._$Em=null}}_$AK(e,t){let n=this.constructor,r=n._$Eh.get(e);if(r!==void 0&&this._$Em!==r){let e=n.getPropertyOptions(r),i=typeof e.converter==`function`?{fromAttribute:e.converter}:e.converter?.fromAttribute===void 0?p:e.converter;this._$Em=r;let a=i.fromAttribute(t,e.type);this[r]=a??this._$Ej?.get(r)??a,this._$Em=null}}requestUpdate(e,t,n,r=!1,i){if(e!==void 0){let a=this.constructor;if(!1===r&&(i=this[e]),n??=a.getPropertyOptions(e),!((n.hasChanged??se)(i,t)||n.useDefault&&n.reflect&&i===this._$Ej?.get(e)&&!this.hasAttribute(a._$Eu(e,n))))return;this.C(e,t,n)}!1===this.isUpdatePending&&(this._$ES=this._$EP())}C(e,t,{useDefault:n,reflect:r,wrapped:i},a){n&&!(this._$Ej??=/* @__PURE__ */ new Map).has(e)&&(this._$Ej.set(e,a??t??this[e]),!0!==i||a!==void 0)||(this._$AL.has(e)||(this.hasUpdated||n||(t=void 0),this._$AL.set(e,t)),!0===r&&this._$Em!==e&&(this._$Eq??=/* @__PURE__ */ new Set).add(e))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let e=this.scheduleUpdate();return e!=null&&await e,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[e,t]of this._$Ep)this[e]=t;this._$Ep=void 0}let e=this.constructor.elementProperties;if(e.size>0)for(let[t,n]of e){let{wrapped:e}=n,r=this[t];!0!==e||this._$AL.has(t)||r===void 0||this.C(t,void 0,n,r)}}let e=!1,t=this._$AL;try{e=this.shouldUpdate(t),e?(this.willUpdate(t),this._$EO?.forEach(e=>e.hostUpdate?.()),this.update(t)):this._$EM()}catch(t){throw e=!1,this._$EM(),t}e&&this._$AE(t)}willUpdate(e){}_$AE(e){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(e)),this.updated(e)}_$EM(){this._$AL=/* @__PURE__ */ new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(e){return!0}update(e){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(e){}firstUpdated(e){}};m.elementStyles=[],m.shadowRootOptions={mode:`open`},m[f(`elementProperties`)]=/* @__PURE__ */ new Map,m[f(`finalized`)]=/* @__PURE__ */ new Map,oe?.({ReactiveElement:m}),(d.reactiveElementVersions??=[]).push(`2.1.2`);var le=globalThis,ue=e=>e,h=le.trustedTypes,de=h?h.createPolicy(`lit-html`,{createHTML:e=>e}):void 0,fe=`$lit$`,g=`lit$${Math.random().toFixed(9).slice(2)}$`,pe=`?`+g,me=`<${pe}>`,_=document,v=()=>_.createComment(``),y=e=>e===null||typeof e!=`object`&&typeof e!=`function`,he=Array.isArray,ge=e=>he(e)||typeof e?.[Symbol.iterator]==`function`,_e=`[ 	
-\f\r]`,b=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,ve=/-->/g,ye=/>/g,x=RegExp(`>|${_e}(?:([^\\s"'>=/]+)(${_e}*=${_e}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,`g`),be=/'/g,xe=/"/g,Se=/^(?:script|style|textarea|title)$/i,S=(e=>(t,...n)=>({_$litType$:e,strings:t,values:n}))(1),C=Symbol.for(`lit-noChange`),w=Symbol.for(`lit-nothing`),Ce=/* @__PURE__ */ new WeakMap,T=_.createTreeWalker(_,129);function we(e,t){if(!he(e)||!e.hasOwnProperty(`raw`))throw Error(`invalid template strings array`);return de===void 0?t:de.createHTML(t)}var Te=(e,t)=>{let n=e.length-1,r=[],i,a=t===2?`<svg>`:t===3?`<math>`:``,o=b;for(let t=0;t<n;t++){let n=e[t],s,c,l=-1,u=0;for(;u<n.length&&(o.lastIndex=u,c=o.exec(n),c!==null);)u=o.lastIndex,o===b?c[1]===`!--`?o=ve:c[1]===void 0?c[2]===void 0?c[3]!==void 0&&(o=x):(Se.test(c[2])&&(i=RegExp(`</`+c[2],`g`)),o=x):o=ye:o===x?c[0]===`>`?(o=i??b,l=-1):c[1]===void 0?l=-2:(l=o.lastIndex-c[2].length,s=c[1],o=c[3]===void 0?x:c[3]===`"`?xe:be):o===xe||o===be?o=x:o===ve||o===ye?o=b:(o=x,i=void 0);let ee=o===x&&e[t+1].startsWith(`/>`)?` `:``;a+=o===b?n+me:l>=0?(r.push(s),n.slice(0,l)+fe+n.slice(l)+g+ee):n+g+(l===-2?t:ee)}return[we(e,a+(e[n]||`<?>`)+(t===2?`</svg>`:t===3?`</math>`:``)),r]},Ee=class e{constructor({strings:t,_$litType$:n},r){let i;this.parts=[];let a=0,o=0,s=t.length-1,c=this.parts,[l,u]=Te(t,n);if(this.el=e.createElement(l,r),T.currentNode=this.el.content,n===2||n===3){let e=this.el.content.firstChild;e.replaceWith(...e.childNodes)}for(;(i=T.nextNode())!==null&&c.length<s;){if(i.nodeType===1){if(i.hasAttributes())for(let e of i.getAttributeNames())if(e.endsWith(fe)){let t=u[o++],n=i.getAttribute(e).split(g),r=/([.?@])?(.*)/.exec(t);c.push({type:1,index:a,name:r[2],strings:n,ctor:r[1]===`.`?Oe:r[1]===`?`?ke:r[1]===`@`?Ae:O}),i.removeAttribute(e)}else e.startsWith(g)&&(c.push({type:6,index:a}),i.removeAttribute(e));if(Se.test(i.tagName)){let e=i.textContent.split(g),t=e.length-1;if(t>0){i.textContent=h?h.emptyScript:``;for(let n=0;n<t;n++)i.append(e[n],v()),T.nextNode(),c.push({type:2,index:++a});i.append(e[t],v())}}}else if(i.nodeType===8){if(i.data===pe)c.push({type:2,index:a});else{let e=-1;for(;(e=i.data.indexOf(g,e+1))!==-1;)c.push({type:7,index:a}),e+=g.length-1}}a++}}static createElement(e,t){let n=_.createElement(`template`);return n.innerHTML=e,n}};function E(e,t,n=e,r){if(t===C)return t;let i=r===void 0?n._$Cl:n._$Co?.[r],a=y(t)?void 0:t._$litDirective$;return i?.constructor!==a&&(i?._$AO?.(!1),a===void 0?i=void 0:(i=new a(e),i._$AT(e,n,r)),r===void 0?n._$Cl=i:(n._$Co??=[])[r]=i),i!==void 0&&(t=E(e,i._$AS(e,t.values),i,r)),t}var De=class{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){let{el:{content:t},parts:n}=this._$AD,r=(e?.creationScope??_).importNode(t,!0);T.currentNode=r;let i=T.nextNode(),a=0,o=0,s=n[0];for(;s!==void 0;){if(a===s.index){let t;s.type===2?t=new D(i,i.nextSibling,this,e):s.type===1?t=new s.ctor(i,s.name,s.strings,this,e):s.type===6&&(t=new je(i,this,e)),this._$AV.push(t),s=n[++o]}a!==s?.index&&(i=T.nextNode(),a++)}return T.currentNode=_,r}p(e){let t=0;for(let n of this._$AV)n!==void 0&&(n.strings===void 0?n._$AI(e[t]):(n._$AI(e,n,t),t+=n.strings.length-2)),t++}},D=class e{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,n,r){this.type=2,this._$AH=w,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=n,this.options=r,this._$Cv=r?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode,t=this._$AM;return t!==void 0&&e?.nodeType===11&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=E(this,e,t),y(e)?e===w||e==null||e===``?(this._$AH!==w&&this._$AR(),this._$AH=w):e!==this._$AH&&e!==C&&this._(e):e._$litType$===void 0?e.nodeType===void 0?ge(e)?this.k(e):this._(e):this.T(e):this.$(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==w&&y(this._$AH)?this._$AA.nextSibling.data=e:this.T(_.createTextNode(e)),this._$AH=e}$(e){let{values:t,_$litType$:n}=e,r=typeof n==`number`?this._$AC(e):(n.el===void 0&&(n.el=Ee.createElement(we(n.h,n.h[0]),this.options)),n);if(this._$AH?._$AD===r)this._$AH.p(t);else{let e=new De(r,this),n=e.u(this.options);e.p(t),this.T(n),this._$AH=e}}_$AC(e){let t=Ce.get(e.strings);return t===void 0&&Ce.set(e.strings,t=new Ee(e)),t}k(t){he(this._$AH)||(this._$AH=[],this._$AR());let n=this._$AH,r,i=0;for(let a of t)i===n.length?n.push(r=new e(this.O(v()),this.O(v()),this,this.options)):r=n[i],r._$AI(a),i++;i<n.length&&(this._$AR(r&&r._$AB.nextSibling,i),n.length=i)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){let t=ue(e).nextSibling;ue(e).remove(),e=t}}setConnected(e){this._$AM===void 0&&(this._$Cv=e,this._$AP?.(e))}},O=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,n,r,i){this.type=1,this._$AH=w,this._$AN=void 0,this.element=e,this.name=t,this._$AM=r,this.options=i,n.length>2||n[0]!==``||n[1]!==``?(this._$AH=Array(n.length-1).fill(/* @__PURE__ */ new String),this.strings=n):this._$AH=w}_$AI(e,t=this,n,r){let i=this.strings,a=!1;if(i===void 0)e=E(this,e,t,0),a=!y(e)||e!==this._$AH&&e!==C,a&&(this._$AH=e);else{let r=e,o,s;for(e=i[0],o=0;o<i.length-1;o++)s=E(this,r[n+o],t,o),s===C&&(s=this._$AH[o]),a||=!y(s)||s!==this._$AH[o],s===w?e=w:e!==w&&(e+=(s??``)+i[o+1]),this._$AH[o]=s}a&&!r&&this.j(e)}j(e){e===w?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??``)}},Oe=class extends O{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===w?void 0:e}},ke=class extends O{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==w)}},Ae=class extends O{constructor(e,t,n,r,i){super(e,t,n,r,i),this.type=5}_$AI(e,t=this){if((e=E(this,e,t,0)??w)===C)return;let n=this._$AH,r=e===w&&n!==w||e.capture!==n.capture||e.once!==n.once||e.passive!==n.passive,i=e!==w&&(n===w||r);r&&this.element.removeEventListener(this.name,this,n),i&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){typeof this._$AH==`function`?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}},je=class{constructor(e,t,n){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=n}get _$AU(){return this._$AM._$AU}_$AI(e){E(this,e)}},Me={M:fe,P:g,A:pe,C:1,L:Te,R:De,D:ge,V:E,I:D,H:O,N:ke,U:Ae,B:Oe,F:je};(0,le.litHtmlPolyfillSupport)?.(Ee,D),(le.litHtmlVersions??=[]).push(`3.3.3`);var Ne=(e,t,n)=>{let r=n?.renderBefore??t,i=r._$litPart$;if(i===void 0){let e=n?.renderBefore??null;r._$litPart$=i=new D(t.insertBefore(v(),e),e,void 0,n??{})}return i._$AI(e),i},Pe=globalThis,k=class extends m{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let e=super.createRenderRoot();return this.renderOptions.renderBefore??=e.firstChild,e}update(e){let t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=Ne(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return C}};k._$litElement$=!0,k.finalized=!0,Pe.litElementHydrateSupport?.({LitElement:k}),(0,Pe.litElementPolyfillSupport)?.({LitElement:k}),(Pe.litElementVersions??=[]).push(`4.2.2`);var A=e=>(t,n)=>{n===void 0?customElements.define(e,t):n.addInitializer(()=>{customElements.define(e,t)})},Fe={attribute:!0,type:String,converter:p,reflect:!1,hasChanged:se},Ie=(e=Fe,t,n)=>{let{kind:r,metadata:i}=n,a=globalThis.litPropertyMetadata.get(i);if(a===void 0&&globalThis.litPropertyMetadata.set(i,a=/* @__PURE__ */ new Map),r===`setter`&&((e=Object.create(e)).wrapped=!0),a.set(n.name,e),r===`accessor`){let{name:r}=n;return{set(n){let i=t.get.call(this);t.set.call(this,n),this.requestUpdate(r,i,e,!0,n)},init(t){return t!==void 0&&this.C(r,void 0,e,t),t}}}if(r===`setter`){let{name:r}=n;return function(n){let i=this[r];t.call(this,n),this.requestUpdate(r,i,e,!0,n)}}throw Error(`Unsupported decorator location: `+r)};function j(e){return(t,n)=>typeof n==`object`?Ie(e,t,n):((e,t,n)=>{let r=t.hasOwnProperty(n);return t.constructor.createProperty(n,e),r?Object.getOwnPropertyDescriptor(t,n):void 0})(e,t,n)}function M(e){return j({...e,state:!0,attribute:!1})}var Le=1e4;async function Re(){await customElements.whenDefined(`partial-panel-resolver`);let e=document.createElement(`partial-panel-resolver`);e.hass={panels:[{url_path:`tmp`,component_name:`config`}]},e._updateRoutes(),await e.routerOptions.routes.tmp.load(),customElements.get(`ha-card`)||await customElements.whenDefined(`ha-card`)}var ze=async()=>{if(!customElements.get(`ha-card`))try{await Promise.race([Re(),new Promise((e,t)=>setTimeout(()=>t(/* @__PURE__ */ Error(`Timeout waiting for HA elements (${Le}ms)`)),Le))])}catch(e){console.warn(`[kubernetes-panel] Failed to load HA elements:`,e)}},{I:Be}=Me,Ve=e=>e.strings===void 0,He={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},Ue=e=>(...t)=>({_$litDirective$:e,values:t}),We=class{constructor(e){}get _$AU(){return this._$AM._$AU}_$AT(e,t,n){this._$Ct=e,this._$AM=t,this._$Ci=n}_$AS(e,t){return this.update(e,t)}update(e,t){return this.render(...t)}},N=(e,t)=>{let n=e._$AN;if(n===void 0)return!1;for(let e of n)e._$AO?.(t,!1),N(e,t);return!0},Ge=e=>{let t,n;do{if((t=e._$AM)===void 0)break;n=t._$AN,n.delete(e),e=t}while(n?.size===0)},Ke=e=>{for(let t;t=e._$AM;e=t){let n=t._$AN;if(n===void 0)t._$AN=n=/* @__PURE__ */ new Set;else if(n.has(e))break;n.add(e),Ye(t)}};function qe(e){this._$AN===void 0?this._$AM=e:(Ge(this),this._$AM=e,Ke(this))}function Je(e,t=!1,n=0){let r=this._$AH,i=this._$AN;if(i!==void 0&&i.size!==0){if(t){if(Array.isArray(r))for(let e=n;e<r.length;e++)N(r[e],!1),Ge(r[e]);else r!=null&&(N(r,!1),Ge(r))}else N(this,e)}}var Ye=e=>{e.type==He.CHILD&&(e._$AP??=Je,e._$AQ??=qe)},Xe=class extends We{constructor(){super(...arguments),this._$AN=void 0}_$AT(e,t,n){super._$AT(e,t,n),Ke(this),this.isConnected=e._$AU}_$AO(e,t=!0){e!==this.isConnected&&(this.isConnected=e,e?this.reconnected?.():this.disconnected?.()),t&&(N(this,e),Ge(this))}setValue(e){if(Ve(this._$Ct))this._$Ct._$AI(e,this);else{let t=[...this._$Ct._$AH];t[this._$Ci]=e,this._$Ct._$AI(t,this,0)}}disconnected(){}reconnected(){}},Ze=/* @__PURE__ */ new WeakMap,Qe=Ue(class extends Xe{render(e){return w}update(e,[t]){let n=t!==this.G;return n&&this.rt(void 0),(n||this.lt!==this.ct)&&(this.G=t,this.ht=e.options?.host,this.rt(this.ct=e.element)),w}rt(e){if(this.G!==void 0){if(this.isConnected||(e=void 0),typeof this.G==`function`){let t=this.ht??globalThis,n=Ze.get(t);n===void 0&&(n=/* @__PURE__ */ new WeakMap,Ze.set(t,n)),n.get(this.G)!==void 0&&this.G.call(this.ht,void 0),n.set(this.G,e),e!==void 0&&this.G.call(this.ht,e)}else this.G.value=e}}get lt(){return typeof this.G==`function`?Ze.get(this.ht??globalThis)?.get(this.G):this.G?.value}disconnected(){this.lt===this.ct&&this.rt(void 0)}reconnected(){this.rt(this.ct)}});function P(e){return e?.user?.is_admin??!1}var $e={memory_pressure:`Memory Pressure`,disk_pressure:`Disk Pressure`,pid_pressure:`PID Pressure`,network_unavailable:`Network Unavailable`};function F(e){if(!e||e===`N/A`)return`N/A`;let t=new Date(e).getTime(),n=Math.max(0,Math.floor((Date.now()-t)/1e3));return n<60?`${n}s`:n<3600?`${Math.floor(n/60)}m`:n<86400?`${Math.floor(n/3600)}h`:`${Math.floor(n/86400)}d`}function et(e){if(!e)return`Never`;let t=Date.now()/1e3,n=Math.max(0,Math.floor(t-e));return n<60?`${n}s ago`:n<3600?`${Math.floor(n/60)}m ago`:n<86400?`${Math.floor(n/3600)}h ago`:`${Math.floor(n/86400)}d ago`}function I(e,t){let n=new Set(e);return n.has(t)?n.delete(t):n.add(t),n}function L(e,t){return typeof e==`object`&&e&&`message`in e&&typeof e.message==`string`&&e.message?e.message:t}function tt(e){return`${Math.round(e)}m`}function nt(e){return`${Math.round(e)} Mi`}function rt(e){history.pushState(null,``,e),window.dispatchEvent(new CustomEvent(`location-changed`,{detail:{replace:!1}}))}var R=(e,t,n=``)=>`${e}?${n}search=${encodeURIComponent(t)}`;function z(e){return new URLSearchParams(location.search).get(e)}function B(e,t,n){return t.includes(e)?e:n}function it(e){let t=new URLSearchParams(location.search);for(let[n,r]of Object.entries(e))r?t.set(n,r):t.delete(n);let n=t.toString();history.replaceState(history.state,``,`${location.pathname}${n?`?${n}`:``}`)}function V(e,t,n,r){var i=arguments.length,a=i<3?t:r===null?r=Object.getOwnPropertyDescriptor(t,n):r,o;if(typeof Reflect==`object`&&typeof Reflect.decorate==`function`)a=Reflect.decorate(e,t,n,r);else for(var s=e.length-1;s>=0;s--)(o=e[s])&&(a=(i<3?o(a):i>3?o(t,n,a):o(t,n))||a);return i>3&&a&&Object.defineProperty(t,n,a),a}var H=class extends k{constructor(...e){super(...e),this._data=null,this._loading=!0,this._error=null,this.pollMs=6e4,this.subscribe=!0,this.loadErrorFallback=`Failed to load data`,this.emptyMessage=`No Kubernetes clusters configured.`,this._loadingInFlight=!1,this._boundVisibilityHandler=this._handleVisibilityChange.bind(this),this._subscribeGen=0,this.prefix=``,this.tab=``,this._onLocationChange=()=>{this._inTab()&&this.readQuery()}}readQuery(){}_inTab(){return this.tab!==``&&location.pathname.replace(/\/$/,``)===`${this.prefix}/${this.tab}`}_syncQuery(e){this.isConnected&&this._inTab()&&it(e)}connectedCallback(){super.connectedCallback(),this.readQuery(),window.addEventListener(`location-changed`,this._onLocationChange),window.addEventListener(`popstate`,this._onLocationChange),this.hasUpdated&&this._startLifecycle()}hasData(){return this._data!==null}firstUpdated(e){this._startLifecycle()}_startLifecycle(){this._loadData(),this.pollMs>0&&(this._startPolling(),document.addEventListener(`visibilitychange`,this._boundVisibilityHandler)),this.subscribe&&this._subscribeUpdates()}disconnectedCallback(){super.disconnectedCallback(),window.removeEventListener(`location-changed`,this._onLocationChange),window.removeEventListener(`popstate`,this._onLocationChange),this._subscribeGen++,this._stopPolling(),document.removeEventListener(`visibilitychange`,this._boundVisibilityHandler),this._unsubUpdates?.().catch(()=>{}),this._unsubUpdates=void 0,this._updateDebounce&&=(clearTimeout(this._updateDebounce),void 0),this._reloadTimer&&=(clearTimeout(this._reloadTimer),void 0)}_handleVisibilityChange(){document.hidden?this._stopPolling():(this._loadData(),this._startPolling())}_startPolling(){this._refreshInterval||=setInterval(()=>this._loadData(),this.pollMs)}_stopPolling(){this._refreshInterval&&=(clearInterval(this._refreshInterval),void 0)}async _subscribeUpdates(){let e=++this._subscribeGen;try{let t=await this.hass.connection.subscribeMessage(()=>this._scheduleLoad(),{type:`kubernetes/subscribe_updates`});if(!this.isConnected||e!==this._subscribeGen){t().catch(()=>{});return}this._unsubUpdates=t}catch{}}_scheduleLoad(){document.hidden||(this._updateDebounce||=setTimeout(()=>{this._updateDebounce=void 0,this._loadData()},1e3))}_scheduleReload(e){this._reloadTimer&&clearTimeout(this._reloadTimer),this._reloadTimer=setTimeout(()=>{this._reloadTimer=void 0,this._loadData()},e)}async _loadData(){if(this.isConnected&&!this._loadingInFlight){this._loadingInFlight=!0,this.hasData()||(this._loading=!0);try{await this.fetchData(),this._error=null}catch(e){this._error=L(e,this.loadErrorFallback)}finally{this._loading=!1,this._loadingInFlight=!1}}}_onOverlayKeydown(e){return t=>{t.key===`Escape`&&e!==w&&e.call(this)}}_autofocusOverlay(){return Qe(e=>{let t=e;t&&queueMicrotask(()=>{t.isConnected&&!t.matches(`:focus-within`)&&t.focus({preventScroll:!0})})})}renderStaleHint(){return!this._error||!this.hasData()?w:S`<div class="stale-hint" role="status">
+var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&&`adoptedStyleSheets`in Document.prototype&&`replace`in CSSStyleSheet.prototype,n=Symbol(),r=/* @__PURE__ */ new WeakMap,i=class{constructor(e,t,r){if(this._$cssResult$=!0,r!==n)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=e,this.t=t}get styleSheet(){let e=this.o,n=this.t;if(t&&e===void 0){let t=n!==void 0&&n.length===1;t&&(e=r.get(n)),e===void 0&&((this.o=e=new CSSStyleSheet).replaceSync(this.cssText),t&&r.set(n,e))}return e}toString(){return this.cssText}},a=e=>new i(typeof e==`string`?e:e+``,void 0,n),o=(e,...t)=>new i(e.length===1?e[0]:t.reduce((t,n,r)=>t+(e=>{if(!0===e._$cssResult$)return e.cssText;if(typeof e==`number`)return e;throw Error(`Value passed to 'css' function must be a 'css' function result: `+e+`. Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.`)})(n)+e[r+1],e[0]),e,n),s=(n,r)=>{if(t)n.adoptedStyleSheets=r.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let t of r){let r=document.createElement(`style`),i=e.litNonce;i!==void 0&&r.setAttribute(`nonce`,i),r.textContent=t.cssText,n.appendChild(r)}},c=t?e=>e:e=>e instanceof CSSStyleSheet?(e=>{let t=``;for(let n of e.cssRules)t+=n.cssText;return a(t)})(e):e,{is:l,defineProperty:u,getOwnPropertyDescriptor:ee,getOwnPropertyNames:te,getOwnPropertySymbols:ne,getPrototypeOf:re}=Object,d=globalThis,ie=d.trustedTypes,ae=ie?ie.emptyScript:``,oe=d.reactiveElementPolyfillSupport,f=(e,t)=>e,se={toAttribute(e,t){switch(t){case Boolean:e=e?ae:null;break;case Object:case Array:e=e==null?e:JSON.stringify(e)}return e},fromAttribute(e,t){let n=e;switch(t){case Boolean:n=e!==null;break;case Number:n=e===null?null:Number(e);break;case Object:case Array:try{n=JSON.parse(e)}catch{n=null}}return n}},ce=(e,t)=>!l(e,t),le={attribute:!0,type:String,converter:se,reflect:!1,useDefault:!1,hasChanged:ce};Symbol.metadata??=Symbol(`metadata`),d.litPropertyMetadata??=/* @__PURE__ */ new WeakMap;var p=class extends HTMLElement{static addInitializer(e){this._$Ei(),(this.l??=[]).push(e)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(e,t=le){if(t.state&&(t.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(e)&&((t=Object.create(t)).wrapped=!0),this.elementProperties.set(e,t),!t.noAccessor){let n=Symbol(),r=this.getPropertyDescriptor(e,n,t);r!==void 0&&u(this.prototype,e,r)}}static getPropertyDescriptor(e,t,n){let{get:r,set:i}=ee(this.prototype,e)??{get(){return this[t]},set(e){this[t]=e}};return{get:r,set(t){let a=r?.call(this);i?.call(this,t),this.requestUpdate(e,a,n)},configurable:!0,enumerable:!0}}static getPropertyOptions(e){return this.elementProperties.get(e)??le}static _$Ei(){if(this.hasOwnProperty(f(`elementProperties`)))return;let e=re(this);e.finalize(),e.l!==void 0&&(this.l=[...e.l]),this.elementProperties=new Map(e.elementProperties)}static finalize(){if(this.hasOwnProperty(f(`finalized`)))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(f(`properties`))){let e=this.properties,t=[...te(e),...ne(e)];for(let n of t)this.createProperty(n,e[n])}let e=this[Symbol.metadata];if(e!==null){let t=litPropertyMetadata.get(e);if(t!==void 0)for(let[e,n]of t)this.elementProperties.set(e,n)}this._$Eh=/* @__PURE__ */ new Map;for(let[e,t]of this.elementProperties){let n=this._$Eu(e,t);n!==void 0&&this._$Eh.set(n,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(e){let t=[];if(Array.isArray(e)){let n=new Set(e.flat(1/0).reverse());for(let e of n)t.unshift(c(e))}else e!==void 0&&t.push(c(e));return t}static _$Eu(e,t){let n=t.attribute;return!1===n?void 0:typeof n==`string`?n:typeof e==`string`?e.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(e=>this.enableUpdating=e),this._$AL=/* @__PURE__ */ new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(e=>e(this))}addController(e){(this._$EO??=/* @__PURE__ */ new Set).add(e),this.renderRoot!==void 0&&this.isConnected&&e.hostConnected?.()}removeController(e){this._$EO?.delete(e)}_$E_(){let e=/* @__PURE__ */ new Map,t=this.constructor.elementProperties;for(let n of t.keys())this.hasOwnProperty(n)&&(e.set(n,this[n]),delete this[n]);e.size>0&&(this._$Ep=e)}createRenderRoot(){let e=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return s(e,this.constructor.elementStyles),e}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(e=>e.hostConnected?.())}enableUpdating(e){}disconnectedCallback(){this._$EO?.forEach(e=>e.hostDisconnected?.())}attributeChangedCallback(e,t,n){this._$AK(e,n)}_$ET(e,t){let n=this.constructor.elementProperties.get(e),r=this.constructor._$Eu(e,n);if(r!==void 0&&!0===n.reflect){let i=(n.converter?.toAttribute===void 0?se:n.converter).toAttribute(t,n.type);this._$Em=e,i==null?this.removeAttribute(r):this.setAttribute(r,i),this._$Em=null}}_$AK(e,t){let n=this.constructor,r=n._$Eh.get(e);if(r!==void 0&&this._$Em!==r){let e=n.getPropertyOptions(r),i=typeof e.converter==`function`?{fromAttribute:e.converter}:e.converter?.fromAttribute===void 0?se:e.converter;this._$Em=r;let a=i.fromAttribute(t,e.type);this[r]=a??this._$Ej?.get(r)??a,this._$Em=null}}requestUpdate(e,t,n,r=!1,i){if(e!==void 0){let a=this.constructor;if(!1===r&&(i=this[e]),n??=a.getPropertyOptions(e),!((n.hasChanged??ce)(i,t)||n.useDefault&&n.reflect&&i===this._$Ej?.get(e)&&!this.hasAttribute(a._$Eu(e,n))))return;this.C(e,t,n)}!1===this.isUpdatePending&&(this._$ES=this._$EP())}C(e,t,{useDefault:n,reflect:r,wrapped:i},a){n&&!(this._$Ej??=/* @__PURE__ */ new Map).has(e)&&(this._$Ej.set(e,a??t??this[e]),!0!==i||a!==void 0)||(this._$AL.has(e)||(this.hasUpdated||n||(t=void 0),this._$AL.set(e,t)),!0===r&&this._$Em!==e&&(this._$Eq??=/* @__PURE__ */ new Set).add(e))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let e=this.scheduleUpdate();return e!=null&&await e,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[e,t]of this._$Ep)this[e]=t;this._$Ep=void 0}let e=this.constructor.elementProperties;if(e.size>0)for(let[t,n]of e){let{wrapped:e}=n,r=this[t];!0!==e||this._$AL.has(t)||r===void 0||this.C(t,void 0,n,r)}}let e=!1,t=this._$AL;try{e=this.shouldUpdate(t),e?(this.willUpdate(t),this._$EO?.forEach(e=>e.hostUpdate?.()),this.update(t)):this._$EM()}catch(t){throw e=!1,this._$EM(),t}e&&this._$AE(t)}willUpdate(e){}_$AE(e){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(e)),this.updated(e)}_$EM(){this._$AL=/* @__PURE__ */ new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(e){return!0}update(e){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(e){}firstUpdated(e){}};p.elementStyles=[],p.shadowRootOptions={mode:`open`},p[f(`elementProperties`)]=/* @__PURE__ */ new Map,p[f(`finalized`)]=/* @__PURE__ */ new Map,oe?.({ReactiveElement:p}),(d.reactiveElementVersions??=[]).push(`2.1.2`);var ue=globalThis,de=e=>e,m=ue.trustedTypes,fe=m?m.createPolicy(`lit-html`,{createHTML:e=>e}):void 0,pe=`$lit$`,h=`lit$${Math.random().toFixed(9).slice(2)}$`,me=`?`+h,he=`<${me}>`,g=document,_=()=>g.createComment(``),v=e=>e===null||typeof e!=`object`&&typeof e!=`function`,ge=Array.isArray,_e=e=>ge(e)||typeof e?.[Symbol.iterator]==`function`,ve=`[ 	
+\f\r]`,y=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,ye=/-->/g,be=/>/g,b=RegExp(`>|${ve}(?:([^\\s"'>=/]+)(${ve}*=${ve}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,`g`),xe=/'/g,Se=/"/g,Ce=/^(?:script|style|textarea|title)$/i,x=(e=>(t,...n)=>({_$litType$:e,strings:t,values:n}))(1),S=Symbol.for(`lit-noChange`),C=Symbol.for(`lit-nothing`),we=/* @__PURE__ */ new WeakMap,w=g.createTreeWalker(g,129);function Te(e,t){if(!ge(e)||!e.hasOwnProperty(`raw`))throw Error(`invalid template strings array`);return fe===void 0?t:fe.createHTML(t)}var Ee=(e,t)=>{let n=e.length-1,r=[],i,a=t===2?`<svg>`:t===3?`<math>`:``,o=y;for(let t=0;t<n;t++){let n=e[t],s,c,l=-1,u=0;for(;u<n.length&&(o.lastIndex=u,c=o.exec(n),c!==null);)u=o.lastIndex,o===y?c[1]===`!--`?o=ye:c[1]===void 0?c[2]===void 0?c[3]!==void 0&&(o=b):(Ce.test(c[2])&&(i=RegExp(`</`+c[2],`g`)),o=b):o=be:o===b?c[0]===`>`?(o=i??y,l=-1):c[1]===void 0?l=-2:(l=o.lastIndex-c[2].length,s=c[1],o=c[3]===void 0?b:c[3]===`"`?Se:xe):o===Se||o===xe?o=b:o===ye||o===be?o=y:(o=b,i=void 0);let ee=o===b&&e[t+1].startsWith(`/>`)?` `:``;a+=o===y?n+he:l>=0?(r.push(s),n.slice(0,l)+pe+n.slice(l)+h+ee):n+h+(l===-2?t:ee)}return[Te(e,a+(e[n]||`<?>`)+(t===2?`</svg>`:t===3?`</math>`:``)),r]},De=class e{constructor({strings:t,_$litType$:n},r){let i;this.parts=[];let a=0,o=0,s=t.length-1,c=this.parts,[l,u]=Ee(t,n);if(this.el=e.createElement(l,r),w.currentNode=this.el.content,n===2||n===3){let e=this.el.content.firstChild;e.replaceWith(...e.childNodes)}for(;(i=w.nextNode())!==null&&c.length<s;){if(i.nodeType===1){if(i.hasAttributes())for(let e of i.getAttributeNames())if(e.endsWith(pe)){let t=u[o++],n=i.getAttribute(e).split(h),r=/([.?@])?(.*)/.exec(t);c.push({type:1,index:a,name:r[2],strings:n,ctor:r[1]===`.`?ke:r[1]===`?`?Ae:r[1]===`@`?je:D}),i.removeAttribute(e)}else e.startsWith(h)&&(c.push({type:6,index:a}),i.removeAttribute(e));if(Ce.test(i.tagName)){let e=i.textContent.split(h),t=e.length-1;if(t>0){i.textContent=m?m.emptyScript:``;for(let n=0;n<t;n++)i.append(e[n],_()),w.nextNode(),c.push({type:2,index:++a});i.append(e[t],_())}}}else if(i.nodeType===8){if(i.data===me)c.push({type:2,index:a});else{let e=-1;for(;(e=i.data.indexOf(h,e+1))!==-1;)c.push({type:7,index:a}),e+=h.length-1}}a++}}static createElement(e,t){let n=g.createElement(`template`);return n.innerHTML=e,n}};function T(e,t,n=e,r){if(t===S)return t;let i=r===void 0?n._$Cl:n._$Co?.[r],a=v(t)?void 0:t._$litDirective$;return i?.constructor!==a&&(i?._$AO?.(!1),a===void 0?i=void 0:(i=new a(e),i._$AT(e,n,r)),r===void 0?n._$Cl=i:(n._$Co??=[])[r]=i),i!==void 0&&(t=T(e,i._$AS(e,t.values),i,r)),t}var Oe=class{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){let{el:{content:t},parts:n}=this._$AD,r=(e?.creationScope??g).importNode(t,!0);w.currentNode=r;let i=w.nextNode(),a=0,o=0,s=n[0];for(;s!==void 0;){if(a===s.index){let t;s.type===2?t=new E(i,i.nextSibling,this,e):s.type===1?t=new s.ctor(i,s.name,s.strings,this,e):s.type===6&&(t=new Me(i,this,e)),this._$AV.push(t),s=n[++o]}a!==s?.index&&(i=w.nextNode(),a++)}return w.currentNode=g,r}p(e){let t=0;for(let n of this._$AV)n!==void 0&&(n.strings===void 0?n._$AI(e[t]):(n._$AI(e,n,t),t+=n.strings.length-2)),t++}},E=class e{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,n,r){this.type=2,this._$AH=C,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=n,this.options=r,this._$Cv=r?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode,t=this._$AM;return t!==void 0&&e?.nodeType===11&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=T(this,e,t),v(e)?e===C||e==null||e===``?(this._$AH!==C&&this._$AR(),this._$AH=C):e!==this._$AH&&e!==S&&this._(e):e._$litType$===void 0?e.nodeType===void 0?_e(e)?this.k(e):this._(e):this.T(e):this.$(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==C&&v(this._$AH)?this._$AA.nextSibling.data=e:this.T(g.createTextNode(e)),this._$AH=e}$(e){let{values:t,_$litType$:n}=e,r=typeof n==`number`?this._$AC(e):(n.el===void 0&&(n.el=De.createElement(Te(n.h,n.h[0]),this.options)),n);if(this._$AH?._$AD===r)this._$AH.p(t);else{let e=new Oe(r,this),n=e.u(this.options);e.p(t),this.T(n),this._$AH=e}}_$AC(e){let t=we.get(e.strings);return t===void 0&&we.set(e.strings,t=new De(e)),t}k(t){ge(this._$AH)||(this._$AH=[],this._$AR());let n=this._$AH,r,i=0;for(let a of t)i===n.length?n.push(r=new e(this.O(_()),this.O(_()),this,this.options)):r=n[i],r._$AI(a),i++;i<n.length&&(this._$AR(r&&r._$AB.nextSibling,i),n.length=i)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){let t=de(e).nextSibling;de(e).remove(),e=t}}setConnected(e){this._$AM===void 0&&(this._$Cv=e,this._$AP?.(e))}},D=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,n,r,i){this.type=1,this._$AH=C,this._$AN=void 0,this.element=e,this.name=t,this._$AM=r,this.options=i,n.length>2||n[0]!==``||n[1]!==``?(this._$AH=Array(n.length-1).fill(/* @__PURE__ */ new String),this.strings=n):this._$AH=C}_$AI(e,t=this,n,r){let i=this.strings,a=!1;if(i===void 0)e=T(this,e,t,0),a=!v(e)||e!==this._$AH&&e!==S,a&&(this._$AH=e);else{let r=e,o,s;for(e=i[0],o=0;o<i.length-1;o++)s=T(this,r[n+o],t,o),s===S&&(s=this._$AH[o]),a||=!v(s)||s!==this._$AH[o],s===C?e=C:e!==C&&(e+=(s??``)+i[o+1]),this._$AH[o]=s}a&&!r&&this.j(e)}j(e){e===C?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??``)}},ke=class extends D{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===C?void 0:e}},Ae=class extends D{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==C)}},je=class extends D{constructor(e,t,n,r,i){super(e,t,n,r,i),this.type=5}_$AI(e,t=this){if((e=T(this,e,t,0)??C)===S)return;let n=this._$AH,r=e===C&&n!==C||e.capture!==n.capture||e.once!==n.once||e.passive!==n.passive,i=e!==C&&(n===C||r);r&&this.element.removeEventListener(this.name,this,n),i&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){typeof this._$AH==`function`?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}},Me=class{constructor(e,t,n){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=n}get _$AU(){return this._$AM._$AU}_$AI(e){T(this,e)}},Ne={M:pe,P:h,A:me,C:1,L:Ee,R:Oe,D:_e,V:T,I:E,H:D,N:Ae,U:je,B:ke,F:Me};(0,ue.litHtmlPolyfillSupport)?.(De,E),(ue.litHtmlVersions??=[]).push(`3.3.3`);var Pe=(e,t,n)=>{let r=n?.renderBefore??t,i=r._$litPart$;if(i===void 0){let e=n?.renderBefore??null;r._$litPart$=i=new E(t.insertBefore(_(),e),e,void 0,n??{})}return i._$AI(e),i},Fe=globalThis,O=class extends p{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let e=super.createRenderRoot();return this.renderOptions.renderBefore??=e.firstChild,e}update(e){let t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=Pe(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return S}};O._$litElement$=!0,O.finalized=!0,Fe.litElementHydrateSupport?.({LitElement:O}),(0,Fe.litElementPolyfillSupport)?.({LitElement:O}),(Fe.litElementVersions??=[]).push(`4.2.2`);var k=e=>(t,n)=>{n===void 0?customElements.define(e,t):n.addInitializer(()=>{customElements.define(e,t)})},Ie={attribute:!0,type:String,converter:se,reflect:!1,hasChanged:ce},Le=(e=Ie,t,n)=>{let{kind:r,metadata:i}=n,a=globalThis.litPropertyMetadata.get(i);if(a===void 0&&globalThis.litPropertyMetadata.set(i,a=/* @__PURE__ */ new Map),r===`setter`&&((e=Object.create(e)).wrapped=!0),a.set(n.name,e),r===`accessor`){let{name:r}=n;return{set(n){let i=t.get.call(this);t.set.call(this,n),this.requestUpdate(r,i,e,!0,n)},init(t){return t!==void 0&&this.C(r,void 0,e,t),t}}}if(r===`setter`){let{name:r}=n;return function(n){let i=this[r];t.call(this,n),this.requestUpdate(r,i,e,!0,n)}}throw Error(`Unsupported decorator location: `+r)};function A(e){return(t,n)=>typeof n==`object`?Le(e,t,n):((e,t,n)=>{let r=t.hasOwnProperty(n);return t.constructor.createProperty(n,e),r?Object.getOwnPropertyDescriptor(t,n):void 0})(e,t,n)}function j(e){return A({...e,state:!0,attribute:!1})}var Re=1e4;async function ze(){await customElements.whenDefined(`partial-panel-resolver`);let e=document.createElement(`partial-panel-resolver`);e.hass={panels:[{url_path:`tmp`,component_name:`config`}]},e._updateRoutes(),await e.routerOptions.routes.tmp.load(),customElements.get(`ha-card`)||await customElements.whenDefined(`ha-card`)}var Be=async()=>{if(!customElements.get(`ha-card`))try{await Promise.race([ze(),new Promise((e,t)=>setTimeout(()=>t(/* @__PURE__ */ Error(`Timeout waiting for HA elements (${Re}ms)`)),Re))])}catch(e){console.warn(`[kubernetes-panel] Failed to load HA elements:`,e)}},{I:Ve}=Ne,He=e=>e.strings===void 0,Ue={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},We=e=>(...t)=>({_$litDirective$:e,values:t}),Ge=class{constructor(e){}get _$AU(){return this._$AM._$AU}_$AT(e,t,n){this._$Ct=e,this._$AM=t,this._$Ci=n}_$AS(e,t){return this.update(e,t)}update(e,t){return this.render(...t)}},M=(e,t)=>{let n=e._$AN;if(n===void 0)return!1;for(let e of n)e._$AO?.(t,!1),M(e,t);return!0},Ke=e=>{let t,n;do{if((t=e._$AM)===void 0)break;n=t._$AN,n.delete(e),e=t}while(n?.size===0)},qe=e=>{for(let t;t=e._$AM;e=t){let n=t._$AN;if(n===void 0)t._$AN=n=/* @__PURE__ */ new Set;else if(n.has(e))break;n.add(e),Xe(t)}};function Je(e){this._$AN===void 0?this._$AM=e:(Ke(this),this._$AM=e,qe(this))}function Ye(e,t=!1,n=0){let r=this._$AH,i=this._$AN;if(i!==void 0&&i.size!==0){if(t){if(Array.isArray(r))for(let e=n;e<r.length;e++)M(r[e],!1),Ke(r[e]);else r!=null&&(M(r,!1),Ke(r))}else M(this,e)}}var Xe=e=>{e.type==Ue.CHILD&&(e._$AP??=Ye,e._$AQ??=Je)},Ze=class extends Ge{constructor(){super(...arguments),this._$AN=void 0}_$AT(e,t,n){super._$AT(e,t,n),qe(this),this.isConnected=e._$AU}_$AO(e,t=!0){e!==this.isConnected&&(this.isConnected=e,e?this.reconnected?.():this.disconnected?.()),t&&(M(this,e),Ke(this))}setValue(e){if(He(this._$Ct))this._$Ct._$AI(e,this);else{let t=[...this._$Ct._$AH];t[this._$Ci]=e,this._$Ct._$AI(t,this,0)}}disconnected(){}reconnected(){}},Qe=/* @__PURE__ */ new WeakMap,$e=We(class extends Ze{render(e){return C}update(e,[t]){let n=t!==this.G;return n&&this.rt(void 0),(n||this.lt!==this.ct)&&(this.G=t,this.ht=e.options?.host,this.rt(this.ct=e.element)),C}rt(e){if(this.G!==void 0){if(this.isConnected||(e=void 0),typeof this.G==`function`){let t=this.ht??globalThis,n=Qe.get(t);n===void 0&&(n=/* @__PURE__ */ new WeakMap,Qe.set(t,n)),n.get(this.G)!==void 0&&this.G.call(this.ht,void 0),n.set(this.G,e),e!==void 0&&this.G.call(this.ht,e)}else this.G.value=e}}get lt(){return typeof this.G==`function`?Qe.get(this.ht??globalThis)?.get(this.G):this.G?.value}disconnected(){this.lt===this.ct&&this.rt(void 0)}reconnected(){this.rt(this.ct)}});function N(e){return e?.user?.is_admin??!1}var et={memory_pressure:`Memory Pressure`,disk_pressure:`Disk Pressure`,pid_pressure:`PID Pressure`,network_unavailable:`Network Unavailable`};function P(e){if(!e||e===`N/A`)return`N/A`;let t=new Date(e).getTime(),n=Math.max(0,Math.floor((Date.now()-t)/1e3));return n<60?`${n}s`:n<3600?`${Math.floor(n/60)}m`:n<86400?`${Math.floor(n/3600)}h`:`${Math.floor(n/86400)}d`}function tt(e){if(!e)return`Never`;let t=Date.now()/1e3,n=Math.max(0,Math.floor(t-e));return n<60?`${n}s ago`:n<3600?`${Math.floor(n/60)}m ago`:n<86400?`${Math.floor(n/3600)}h ago`:`${Math.floor(n/86400)}d ago`}function F(e,t){let n=new Set(e);return n.has(t)?n.delete(t):n.add(t),n}function I(e,t){return typeof e==`object`&&e&&`message`in e&&typeof e.message==`string`&&e.message?e.message:t}function nt(e){return`${Math.round(e)}m`}function rt(e){return`${Math.round(e)} Mi`}function L(e){history.pushState(null,``,e),window.dispatchEvent(new CustomEvent(`location-changed`,{detail:{replace:!1}}))}var R=(e,t,n=``)=>`${e}?${n}search=${encodeURIComponent(t)}`;function z(e){return new URLSearchParams(location.search).get(e)}function B(e,t,n){return t.includes(e)?e:n}function it(e){let t=new URLSearchParams(location.search);for(let[n,r]of Object.entries(e))r?t.set(n,r):t.delete(n);let n=t.toString();history.replaceState(history.state,``,`${location.pathname}${n?`?${n}`:``}`)}function V(e,t,n,r){var i=arguments.length,a=i<3?t:r===null?r=Object.getOwnPropertyDescriptor(t,n):r,o;if(typeof Reflect==`object`&&typeof Reflect.decorate==`function`)a=Reflect.decorate(e,t,n,r);else for(var s=e.length-1;s>=0;s--)(o=e[s])&&(a=(i<3?o(a):i>3?o(t,n,a):o(t,n))||a);return i>3&&a&&Object.defineProperty(t,n,a),a}var H=class extends O{constructor(...e){super(...e),this._data=null,this._loading=!0,this._error=null,this.pollMs=6e4,this.subscribe=!0,this.loadErrorFallback=`Failed to load data`,this.emptyMessage=`No Kubernetes clusters configured.`,this._loadingInFlight=!1,this._boundVisibilityHandler=this._handleVisibilityChange.bind(this),this._subscribeGen=0,this.prefix=``,this.tab=``,this._onLocationChange=()=>{this._inTab()&&this.readQuery()}}readQuery(){}_inTab(){return this.tab!==``&&location.pathname.replace(/\/$/,``)===`${this.prefix}/${this.tab}`}_syncQuery(e){this.isConnected&&this._inTab()&&it(e)}connectedCallback(){super.connectedCallback(),this.readQuery(),window.addEventListener(`location-changed`,this._onLocationChange),window.addEventListener(`popstate`,this._onLocationChange),this.hasUpdated&&this._startLifecycle()}hasData(){return this._data!==null}firstUpdated(e){this._startLifecycle()}_startLifecycle(){this._loadData(),this.pollMs>0&&(this._startPolling(),document.addEventListener(`visibilitychange`,this._boundVisibilityHandler)),this.subscribe&&this._subscribeUpdates()}disconnectedCallback(){super.disconnectedCallback(),window.removeEventListener(`location-changed`,this._onLocationChange),window.removeEventListener(`popstate`,this._onLocationChange),this._subscribeGen++,this._stopPolling(),document.removeEventListener(`visibilitychange`,this._boundVisibilityHandler),this._unsubUpdates?.().catch(()=>{}),this._unsubUpdates=void 0,this._updateDebounce&&=(clearTimeout(this._updateDebounce),void 0),this._reloadTimer&&=(clearTimeout(this._reloadTimer),void 0)}_handleVisibilityChange(){document.hidden?this._stopPolling():(this._loadData(),this._startPolling())}_startPolling(){this._refreshInterval||=setInterval(()=>this._loadData(),this.pollMs)}_stopPolling(){this._refreshInterval&&=(clearInterval(this._refreshInterval),void 0)}async _subscribeUpdates(){let e=++this._subscribeGen;try{let t=await this.hass.connection.subscribeMessage(()=>this._scheduleLoad(),{type:`kubernetes/subscribe_updates`});if(!this.isConnected||e!==this._subscribeGen){t().catch(()=>{});return}this._unsubUpdates=t}catch{}}_scheduleLoad(){document.hidden||(this._updateDebounce||=setTimeout(()=>{this._updateDebounce=void 0,this._loadData()},1e3))}_scheduleReload(e){this._reloadTimer&&clearTimeout(this._reloadTimer),this._reloadTimer=setTimeout(()=>{this._reloadTimer=void 0,this._loadData()},e)}async _loadData(){if(this.isConnected&&!this._loadingInFlight){this._loadingInFlight=!0,this.hasData()||(this._loading=!0);try{await this.fetchData(),this._error=null}catch(e){this._error=I(e,this.loadErrorFallback)}finally{this._loading=!1,this._loadingInFlight=!1}}}_onOverlayKeydown(e){return t=>{t.key===`Escape`&&e!==C&&e.call(this)}}_autofocusOverlay(){return $e(e=>{let t=e;t&&queueMicrotask(()=>{t.isConnected&&!t.matches(`:focus-within`)&&t.focus({preventScroll:!0})})})}renderStaleHint(){return!this._error||!this.hasData()?C:x`<div class="stale-hint" role="status">
       Last refresh failed: ${this._error}. Showing earlier data.
-    </div>`}renderState(e){return this._loading?S`
+    </div>`}renderState(e){return this._loading?x`
         <div class="loading">
           <ha-spinner></ha-spinner>
         </div>
-      `:this._error&&!this.hasData()?S`
+      `:this._error&&!this.hasData()?x`
         <ha-card>
           <div class="error-card">
             <ha-icon icon="mdi:alert-circle"></ha-icon>
@@ -13,7 +13,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             <button class="retry-btn" @click=${this._loadData}>Retry</button>
           </div>
         </ha-card>
-      `:e?S`<div class="empty">${this.emptyMessage}</div>`:w}};V([j({attribute:!1})],H.prototype,`hass`,void 0),V([M()],H.prototype,`_data`,void 0),V([M()],H.prototype,`_loading`,void 0),V([M()],H.prototype,`_error`,void 0),V([j({attribute:!1})],H.prototype,`prefix`,void 0);var U=o`
+      `:e?x`<div class="empty">${this.emptyMessage}</div>`:C}};V([A({attribute:!1})],H.prototype,`hass`,void 0),V([j()],H.prototype,`_data`,void 0),V([j()],H.prototype,`_loading`,void 0),V([j()],H.prototype,`_error`,void 0),V([A({attribute:!1})],H.prototype,`prefix`,void 0);var U=o`
   :host {
     display: block;
   }
@@ -266,11 +266,11 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
     opacity: 0.6;
     cursor: not-allowed;
   }
-`,ot=o`
+`,q=o`
   .table-wrapper {
     overflow-x: auto;
   }
-`,st={pods:`mdi:cube-outline`,nodes:`mdi:server`,deployments:`mdi:rocket-launch`,statefulsets:`mdi:database`,daemonsets:`mdi:lan`,cronjobs:`mdi:clock-outline`,jobs:`mdi:briefcase-check`,ingresses:`mdi:earth`,services:`mdi:swap-horizontal`},ct={pods:`Pods`,nodes:`Nodes`,deployments:`Deployments`,statefulsets:`StatefulSets`,daemonsets:`DaemonSets`,cronjobs:`CronJobs`,jobs:`Jobs`,ingresses:`Ingresses`,services:`Services`},lt={pods:`/pods`,nodes:`/nodes`,deployments:`/workloads?category=deployments`,statefulsets:`/workloads?category=statefulsets`,daemonsets:`/workloads?category=daemonsets`,cronjobs:`/workloads?category=cronjobs`,jobs:`/workloads?category=jobs`,ingresses:`/network?type=Ingress`,services:`/network?type=Services`},ut=e=>R(`/workloads`,e.name,`category=jobs&`),dt=e=>R(`/network`,e.name,`type=Certificate&`),ft={Expired:`Expired`,RenewalOverdue:`Renewal overdue`},pt=class extends H{constructor(...e){super(...e),this._expandedNamespaces=/* @__PURE__ */ new Set,this.loadErrorFallback=`Failed to load cluster data`}async fetchData(){let e=await this.hass.callWS({type:`kubernetes/cluster/overview`});this._data=e}_toggleNamespaces(e){this._expandedNamespaces=I(this._expandedNamespaces,e)}_navigate(e){let t=lt[e];t&&this._go(t)}_go(e){rt(`${this.prefix}${e}`)}_goOnKey(e,t){(e.key===`Enter`||e.key===` `)&&(e.preventDefault(),this._go(t))}static{this.styles=[U,K,W,ot,o`
+`,ot={pods:`mdi:cube-outline`,nodes:`mdi:server`,deployments:`mdi:rocket-launch`,statefulsets:`mdi:database`,daemonsets:`mdi:lan`,cronjobs:`mdi:clock-outline`,jobs:`mdi:briefcase-check`,ingresses:`mdi:earth`,services:`mdi:swap-horizontal`},st={pods:`Pods`,nodes:`Nodes`,deployments:`Deployments`,statefulsets:`StatefulSets`,daemonsets:`DaemonSets`,cronjobs:`CronJobs`,jobs:`Jobs`,ingresses:`Ingresses`,services:`Services`},ct={pods:`/pods`,nodes:`/nodes`,deployments:`/workloads?category=deployments`,statefulsets:`/workloads?category=statefulsets`,daemonsets:`/workloads?category=daemonsets`,cronjobs:`/workloads?category=cronjobs`,jobs:`/workloads?category=jobs`,ingresses:`/network?type=Ingress`,services:`/network?type=Services`},lt=e=>R(`/workloads`,e.name,`category=jobs&`),ut=e=>R(`/network`,e.name,`type=Certificate&`),dt={Expired:`Expired`,RenewalOverdue:`Renewal overdue`},ft=class extends H{constructor(...e){super(...e),this._expandedNamespaces=/* @__PURE__ */ new Set,this.loadErrorFallback=`Failed to load cluster data`}async fetchData(){let e=await this.hass.callWS({type:`kubernetes/cluster/overview`});this._data=e}_toggleNamespaces(e){this._expandedNamespaces=F(this._expandedNamespaces,e)}_navigate(e){let t=ct[e];t&&this._go(t)}_go(e){L(`${this.prefix}${e}`)}_goOnKey(e,t){(e.key===`Enter`||e.key===` `)&&(e.preventDefault(),this._go(t))}static{this.styles=[U,K,W,q,o`
       .cluster-header {
         display: flex;
         align-items: center;
@@ -528,7 +528,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
       .alerts-info-icon:hover .alerts-tooltip {
         display: block;
       }
-    `]}render(){let e=this.renderState(!this._data?.clusters.length);return e===w?S`${this.renderStaleHint()}${this._data.clusters.map(e=>this._renderCluster(e))} `:e}_renderCluster(e){let t=e.alerts.nodes_with_pressure.length+e.alerts.degraded_workloads.length+e.alerts.failed_pods.length+e.alerts.restarting_pods.length+e.alerts.failed_jobs.length+e.alerts.certificate_problems.length;return S`
+    `]}render(){let e=this.renderState(!this._data?.clusters.length);return e===C?x`${this.renderStaleHint()}${this._data.clusters.map(e=>this._renderCluster(e))} `:e}_renderCluster(e){let t=e.alerts.nodes_with_pressure.length+e.alerts.degraded_workloads.length+e.alerts.failed_pods.length+e.alerts.restarting_pods.length+e.alerts.failed_jobs.length+e.alerts.certificate_problems.length;return x`
       <div class="cluster-section">
         <div class="cluster-header">
           <span class="cluster-name">${e.cluster_name}</span>
@@ -538,30 +538,30 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
         <div class="meta-row">
           <div class="meta-item">
             <ha-icon icon="mdi:update"></ha-icon>
-            <span>Updated ${et(e.last_update)}</span>
+            <span>Updated ${tt(e.last_update)}</span>
           </div>
-          ${e.server_version?S`<div class="meta-item">
+          ${e.server_version?x`<div class="meta-item">
                   <ha-icon icon="mdi:kubernetes"></ha-icon>
                   <span>${e.server_version}</span>
-                </div>`:w}
+                </div>`:C}
           <button class="refresh-btn" @click=${this._loadData} title="Refresh data">
             <ha-icon icon="mdi:refresh"></ha-icon>
           </button>
         </div>
 
         <div class="counts-grid">
-          ${Object.entries(e.counts).map(([e,t])=>S`
+          ${Object.entries(e.counts).map(([e,t])=>x`
               <ha-card
                 class="count-card"
                 role="button"
                 tabindex="0"
-                title="Show ${ct[e]||e}"
+                title="Show ${st[e]||e}"
                 @click=${()=>this._navigate(e)}
                 @keydown=${t=>{(t.key===`Enter`||t.key===` `)&&(t.preventDefault(),this._navigate(e))}}
               >
-                <ha-icon icon=${st[e]||`mdi:help`}></ha-icon>
+                <ha-icon icon=${ot[e]||`mdi:help`}></ha-icon>
                 <div class="count-value">${t}</div>
-                <div class="count-label">${ct[e]||e}</div>
+                <div class="count-label">${st[e]||e}</div>
               </ha-card>
             `)}
         </div>
@@ -582,7 +582,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
               </div>
             </span>
           </div>
-          ${t>0?this._renderAlerts(e.alerts):S`
+          ${t>0?this._renderAlerts(e.alerts):x`
                   <div class="no-alerts">
                     <ha-icon icon="mdi:check-circle"></ha-icon>
                     <div class="no-alerts-text">
@@ -597,7 +597,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
 
         ${this._renderNamespaceSection(e)}
       </div>
-    `}_renderHealthBadge(e){return e===!0?S`<span class="badge badge-healthy">Healthy</span>`:e===!1?S`<span class="badge badge-unhealthy">Unhealthy</span>`:S`<span class="badge badge-unknown">Unknown</span>`}_renderNamespaceSection(e){let t=Object.entries(e.namespaces);if(t.length===0)return w;let n=this._expandedNamespaces.has(e.entry_id);return S`
+    `}_renderHealthBadge(e){return e===!0?x`<span class="badge badge-healthy">Healthy</span>`:e===!1?x`<span class="badge badge-unhealthy">Unhealthy</span>`:x`<span class="badge badge-unknown">Unknown</span>`}_renderNamespaceSection(e){let t=Object.entries(e.namespaces);if(t.length===0)return C;let n=this._expandedNamespaces.has(e.entry_id);return x`
       <div
         class="section-header"
         role="button"
@@ -608,30 +608,30 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
         <ha-icon icon=${n?`mdi:chevron-down`:`mdi:chevron-right`}></ha-icon>
         <span>Namespaces (${t.length})</span>
       </div>
-      ${n?this._renderNamespaceTable(t):w}
-    `}_renderNamespaceTable(e){let t=[`pods`,`deployments`,`statefulsets`,`daemonsets`,`cronjobs`,`jobs`,`ingresses`,`services`];return S`
+      ${n?this._renderNamespaceTable(t):C}
+    `}_renderNamespaceTable(e){let t=[`pods`,`deployments`,`statefulsets`,`daemonsets`,`cronjobs`,`jobs`,`ingresses`,`services`];return x`
       <ha-card>
         <div class="table-wrapper">
           <table class="ns-table">
             <thead>
               <tr>
                 <th>Namespace</th>
-                ${t.map(e=>S`<th>${ct[e]||e}</th>`)}
+                ${t.map(e=>x`<th>${st[e]||e}</th>`)}
               </tr>
             </thead>
             <tbody>
-              ${e.sort(([e],[t])=>e.localeCompare(t)).map(([e,n])=>S`
+              ${e.sort(([e],[t])=>e.localeCompare(t)).map(([e,n])=>x`
                     <tr>
                       <td>${e}</td>
-                      ${t.map(e=>S`<td>${n[e]||0}</td>`)}
+                      ${t.map(e=>x`<td>${n[e]||0}</td>`)}
                     </tr>
                   `)}
             </tbody>
           </table>
         </div>
       </ha-card>
-    `}_renderAlerts(e){return S`
-      ${e.nodes_with_pressure.map(e=>S`
+    `}_renderAlerts(e){return x`
+      ${e.nodes_with_pressure.map(e=>x`
           <div
             class="alert-card alert-warning"
             role="button"
@@ -643,12 +643,12 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             <div>
               <div class="alert-title">Node: ${e.name}</div>
               <div class="alert-detail">
-                ${e.conditions.map(e=>$e[e]||e).join(`, `)}
+                ${e.conditions.map(e=>et[e]||e).join(`, `)}
               </div>
             </div>
           </div>
         `)}
-      ${e.degraded_workloads.map(e=>S`
+      ${e.degraded_workloads.map(e=>x`
           <div
             class="alert-card alert-warning"
             role="button"
@@ -666,7 +666,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             </div>
           </div>
         `)}
-      ${e.failed_pods.map(e=>S`
+      ${e.failed_pods.map(e=>x`
           <div
             class="alert-card alert-error"
             role="button"
@@ -681,7 +681,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             </div>
           </div>
         `)}
-      ${e.restarting_pods.map(e=>S`
+      ${e.restarting_pods.map(e=>x`
           <div
             class="alert-card alert-warning"
             role="button"
@@ -699,7 +699,25 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             </div>
           </div>
         `)}
-      ${e.failed_jobs.map(e=>S`
+      ${e.failed_jobs.map(e=>x`
+          <div
+            class="alert-card alert-error"
+            role="button"
+            tabindex="0"
+            @click=${()=>this._go(lt(e))}
+            @keydown=${t=>this._goOnKey(t,lt(e))}
+          >
+            <ha-icon icon="mdi:briefcase-remove-outline"></ha-icon>
+            <div>
+              <div class="alert-title">Job: ${e.namespace}/${e.name}</div>
+              <div class="alert-detail">
+                Failed${e.reason?` (${e.reason})`:``}${e.cronjob?`, CronJob ${e.cronjob}`:``},
+                ${tt(Date.parse(e.failed_at)/1e3)}
+              </div>
+            </div>
+          </div>
+        `)}
+      ${e.certificate_problems.map(e=>x`
           <div
             class="alert-card alert-error"
             role="button"
@@ -707,34 +725,16 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             @click=${()=>this._go(ut(e))}
             @keydown=${t=>this._goOnKey(t,ut(e))}
           >
-            <ha-icon icon="mdi:briefcase-remove-outline"></ha-icon>
-            <div>
-              <div class="alert-title">Job: ${e.namespace}/${e.name}</div>
-              <div class="alert-detail">
-                Failed${e.reason?` (${e.reason})`:``}${e.cronjob?`, CronJob ${e.cronjob}`:``},
-                ${et(Date.parse(e.failed_at)/1e3)}
-              </div>
-            </div>
-          </div>
-        `)}
-      ${e.certificate_problems.map(e=>S`
-          <div
-            class="alert-card alert-error"
-            role="button"
-            tabindex="0"
-            @click=${()=>this._go(dt(e))}
-            @keydown=${t=>this._goOnKey(t,dt(e))}
-          >
             <ha-icon icon="mdi:certificate-outline"></ha-icon>
             <div>
               <div class="alert-title">Certificate: ${e.namespace}/${e.name}</div>
               <div class="alert-detail">
-                ${ft[e.reason]??`Not ready (${e.reason})`}${e.not_after?`, not after ${new Date(e.not_after).toLocaleString()}`:``}
+                ${dt[e.reason]??`Not ready (${e.reason})`}${e.not_after?`, not after ${new Date(e.not_after).toLocaleString()}`:``}
               </div>
             </div>
           </div>
         `)}
-    `}};V([M()],pt.prototype,`_expandedNamespaces`,void 0),pt=V([A(`k8s-overview`)],pt);var mt=o`
+    `}};V([j()],ft.prototype,`_expandedNamespaces`,void 0),ft=V([k(`k8s-overview`)],ft);var pt=o`
   .action-btn {
     display: flex;
     align-items: center;
@@ -813,7 +813,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
   .action-error .dismiss-btn:hover {
     background: rgba(var(--rgb-error-color, 244, 67, 54), 0.15);
   }
-`,ht={mirror_pod:`static pod`,daemonset:`DaemonSet`,completed:`finished`,emptydir:`emptyDir data`,unmanaged:`no controller`,home_assistant:`Home Assistant itself`},gt={ignore_daemonsets:!0,delete_emptydir_data:!1,force:!1,timeout:120,wait:!1},_t=[`all`,`ready`,`not-ready`],q=class extends H{constructor(...e){super(...e),this._expandedNodes=/* @__PURE__ */ new Set,this._statusFilter=`all`,this._searchQuery=``,this.tab=`nodes`,this._actionInProgress=/* @__PURE__ */ new Set,this._actionError=null,this._drainTarget=null,this._drainOptions={...gt},this._draining=!1,this._drainResult=null,this.loadErrorFallback=`Failed to load nodes data`}readQuery(){this._statusFilter=B(z(`status`),_t,`all`),this._searchQuery=z(`search`)??``}willUpdate(e){(e.has(`_statusFilter`)||e.has(`_searchQuery`))&&this._syncQuery({search:this._searchQuery,status:this._statusFilter===`all`?``:this._statusFilter})}async fetchData(){let e=await this.hass.callWS({type:`kubernetes/nodes/list`});this._data=e}_toggleNode(e){this._expandedNodes=I(this._expandedNodes,e)}_showPods(e,t){e.stopPropagation(),rt(`${this.prefix}${R(`/pods`,t.name)}`)}_getConditions(e){let t=[];return e.memory_pressure&&t.push(`memory_pressure`),e.disk_pressure&&t.push(`disk_pressure`),e.pid_pressure&&t.push(`pid_pressure`),e.network_unavailable&&t.push(`network_unavailable`),t}_getFilteredNodes(e){let t=e;if(this._statusFilter!==`all`&&(t=t.filter(e=>this._statusFilter===`ready`?e.status===`Ready`:e.status!==`Ready`)),this._searchQuery){let e=this._searchQuery.toLowerCase();t=t.filter(t=>t.name.toLowerCase().includes(e)||t.internal_ip.toLowerCase().includes(e)||t.kubelet_version.toLowerCase().includes(e))}return t}async _setSchedulable(e,t,n){let r=`${e}_${t.name}`,i=new Set(this._actionInProgress);i.add(r),this._actionInProgress=i;try{await this.hass.callService(`kubernetes`,n?`uncordon_node`:`cordon_node`,{node_name:t.name,entry_id:e}),await this._loadData()}catch(e){let t=L(e,`Action failed`);this._actionError=`Action failed: ${t}`,console.error(`[k8s-nodes-table] Action failed:`,e)}finally{let e=new Set(this._actionInProgress);e.delete(r),this._actionInProgress=e}}_requestDrain(e,t){this._drainTarget={entry_id:e,node:t.name},this._drainOptions={...gt},this._drainResult=null}_closeDrain(){this._drainTarget=null,this._drainResult=null}async _confirmDrain(){if(!this._drainTarget||this._drainOptions.timeout===null)return;let{entry_id:e,node:t}=this._drainTarget;this._draining=!0;try{let n=(await this.hass.callService(`kubernetes`,`drain_node`,{node_name:t,entry_id:e,...this._drainOptions},void 0,!0,!0))?.response;this._drainResult=n?.[t]??{evicted:[],skipped:[],blocked:[]},await this._loadData()}catch(e){this._actionError=`Drain failed: ${L(e,`Action failed`)}`,this._drainTarget=null}finally{this._draining=!1}}static{this.styles=[mt,U,G,K,at,W,o`
+`,mt={mirror_pod:`static pod`,daemonset:`DaemonSet`,completed:`finished`,emptydir:`emptyDir data`,unmanaged:`no controller`,home_assistant:`Home Assistant itself`},ht={ignore_daemonsets:!0,delete_emptydir_data:!1,force:!1,timeout:120,wait:!1},gt=[`all`,`ready`,`not-ready`],J=class extends H{constructor(...e){super(...e),this._expandedNodes=/* @__PURE__ */ new Set,this._statusFilter=`all`,this._searchQuery=``,this.tab=`nodes`,this._actionInProgress=/* @__PURE__ */ new Set,this._actionError=null,this._drainTarget=null,this._drainOptions={...ht},this._draining=!1,this._drainResult=null,this.loadErrorFallback=`Failed to load nodes data`}readQuery(){this._statusFilter=B(z(`status`),gt,`all`),this._searchQuery=z(`search`)??``}willUpdate(e){(e.has(`_statusFilter`)||e.has(`_searchQuery`))&&this._syncQuery({search:this._searchQuery,status:this._statusFilter===`all`?``:this._statusFilter})}async fetchData(){let e=await this.hass.callWS({type:`kubernetes/nodes/list`});this._data=e}_toggleNode(e){this._expandedNodes=F(this._expandedNodes,e)}_showPods(e,t){e.stopPropagation(),L(`${this.prefix}${R(`/pods`,t.name)}`)}_getConditions(e){let t=[];return e.memory_pressure&&t.push(`memory_pressure`),e.disk_pressure&&t.push(`disk_pressure`),e.pid_pressure&&t.push(`pid_pressure`),e.network_unavailable&&t.push(`network_unavailable`),t}_getFilteredNodes(e){let t=e;if(this._statusFilter!==`all`&&(t=t.filter(e=>this._statusFilter===`ready`?e.status===`Ready`:e.status!==`Ready`)),this._searchQuery){let e=this._searchQuery.toLowerCase();t=t.filter(t=>t.name.toLowerCase().includes(e)||t.internal_ip.toLowerCase().includes(e)||t.kubelet_version.toLowerCase().includes(e))}return t}async _setSchedulable(e,t,n){let r=`${e}_${t.name}`,i=new Set(this._actionInProgress);i.add(r),this._actionInProgress=i;try{await this.hass.callService(`kubernetes`,n?`uncordon_node`:`cordon_node`,{node_name:t.name,entry_id:e}),await this._loadData()}catch(e){let t=I(e,`Action failed`);this._actionError=`Action failed: ${t}`,console.error(`[k8s-nodes-table] Action failed:`,e)}finally{let e=new Set(this._actionInProgress);e.delete(r),this._actionInProgress=e}}_requestDrain(e,t){this._drainTarget={entry_id:e,node:t.name},this._drainOptions={...ht},this._drainResult=null}_closeDrain(){this._drainTarget=null,this._drainResult=null}async _confirmDrain(){if(!this._drainTarget||this._drainOptions.timeout===null)return;let{entry_id:e,node:t}=this._drainTarget;this._draining=!0;try{let n=(await this.hass.callService(`kubernetes`,`drain_node`,{node_name:t,entry_id:e,...this._drainOptions},void 0,!0,!0))?.response;this._drainResult=n?.[t]??{evicted:[],skipped:[],blocked:[]},await this._loadData()}catch(e){this._actionError=`Drain failed: ${I(e,`Action failed`)}`,this._drainTarget=null}finally{this._draining=!1}}static{this.styles=[pt,U,G,K,at,W,o`
       .node-actions {
         display: flex;
         gap: 4px;
@@ -1006,9 +1006,9 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           display: none;
         }
       }
-    `]}render(){let e=this.renderState(!this._data?.clusters.length);return e===w?S`
+    `]}render(){let e=this.renderState(!this._data?.clusters.length);return e===C?x`
       ${this.renderStaleHint()}
-      ${this._actionError?S`
+      ${this._actionError?x`
               <div class="action-error">
                 <span>${this._actionError}</span>
                 <button
@@ -1019,21 +1019,21 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
-            `:w}
+            `:C}
       ${this._renderFilters()}
       ${this._data.clusters.map(e=>this._renderCluster(e))}
-      ${this._drainTarget?this._renderDrainDialog():w}
-    `:e}_renderDrainDialog(){let e=this._drainTarget.node,t=this._drainResult,n=this._drainOptions;return S`
+      ${this._drainTarget?this._renderDrainDialog():C}
+    `:e}_renderDrainDialog(){let e=this._drainTarget.node,t=this._drainResult,n=this._drainOptions;return x`
       <div
         class="confirm-overlay"
         tabindex="-1"
         ${this._autofocusOverlay()}
-        @click=${this._draining?w:this._closeDrain}
-        @keydown=${this._onOverlayKeydown(this._draining?w:this._closeDrain)}
+        @click=${this._draining?C:this._closeDrain}
+        @keydown=${this._onOverlayKeydown(this._draining?C:this._closeDrain)}
       >
         <div class="confirm-dialog" @click=${e=>e.stopPropagation()}>
           <h3>Drain Node</h3>
-          ${t?this._renderDrainResult(e,t):S`
+          ${t?this._renderDrainResult(e,t):x`
                   <p>
                     Cordon <span class="confirm-ref">${e}</span> and evict its pods.
                     PodDisruptionBudgets are honoured; blocked pods are retried until
@@ -1090,7 +1090,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                   </label>
                 `}
           <div class="confirm-actions">
-            ${t?S`<button @click=${this._closeDrain}>Close</button>`:S`
+            ${t?x`<button @click=${this._closeDrain}>Close</button>`:x`
                     <button @click=${this._closeDrain} ?disabled=${this._draining}>
                       Cancel
                     </button>
@@ -1105,36 +1105,36 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           </div>
         </div>
       </div>
-    `}_renderDrainResult(e,t){return S`
+    `}_renderDrainResult(e,t){return x`
       <p>
         <span class="confirm-ref">${e}</span> is cordoned. ${t.evicted.length}
         pod${t.evicted.length===1?``:`s`} evicted.
       </p>
-      ${t.blocked.length?S`<div class="drain-section blocked">
+      ${t.blocked.length?x`<div class="drain-section blocked">
               Still blocked by a PodDisruptionBudget:
               <ul>
-                ${t.blocked.map(e=>S`<li>${e}</li>`)}
+                ${t.blocked.map(e=>x`<li>${e}</li>`)}
               </ul>
-            </div>`:w}
-      ${t.terminating?.length?S`<div class="drain-section blocked terminating">
+            </div>`:C}
+      ${t.terminating?.length?x`<div class="drain-section blocked terminating">
               Still terminating after the timeout:
               <ul>
-                ${t.terminating.map(e=>S`<li>${e}</li>`)}
+                ${t.terminating.map(e=>x`<li>${e}</li>`)}
               </ul>
-            </div>`:w}
-      ${t.evicted.length?S`<div class="drain-section">
+            </div>`:C}
+      ${t.evicted.length?x`<div class="drain-section">
               Evicted:
               <ul>
-                ${t.evicted.map(e=>S`<li>${e}</li>`)}
+                ${t.evicted.map(e=>x`<li>${e}</li>`)}
               </ul>
-            </div>`:w}
-      ${t.skipped.length?S`<div class="drain-section">
+            </div>`:C}
+      ${t.skipped.length?x`<div class="drain-section">
               Skipped:
               <ul>
-                ${t.skipped.map(e=>S`<li>${e.pod} (${ht[e.reason]??e.reason})</li>`)}
+                ${t.skipped.map(e=>x`<li>${e.pod} (${mt[e.reason]??e.reason})</li>`)}
               </ul>
-            </div>`:w}
-    `}_renderFilters(){return S`
+            </div>`:C}
+    `}_renderFilters(){return x`
       <div class="filters">
         <input
           class="search-input"
@@ -1143,7 +1143,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           .value=${this._searchQuery}
           @input=${e=>{this._searchQuery=e.target.value}}
         />
-        ${_t.map(e=>S`
+        ${gt.map(e=>x`
             <button
               class="filter-chip"
               ?active=${this._statusFilter===e}
@@ -1153,18 +1153,18 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             </button>
           `)}
       </div>
-    `}_renderCluster(e){let t=this._getFilteredNodes(e.nodes),n=e.nodes.filter(e=>e.status===`Ready`).length;return S`
+    `}_renderCluster(e){let t=this._getFilteredNodes(e.nodes),n=e.nodes.filter(e=>e.status===`Ready`).length;return x`
       <div class="cluster-section">
-        ${this._data.clusters.length>1?S`<div class="cluster-name">${e.cluster_name}</div>`:w}
+        ${this._data.clusters.length>1?x`<div class="cluster-name">${e.cluster_name}</div>`:C}
 
         <div class="node-count">
           ${n}/${e.nodes.length} nodes ready
-          ${t.length===e.nodes.length?w:S` &middot; showing ${t.length}`}
+          ${t.length===e.nodes.length?C:x` &middot; showing ${t.length}`}
         </div>
 
-        ${t.length===0?S`<div class="empty">No nodes match your filters.</div>`:t.map(t=>this._renderNode(e.entry_id,t))}
+        ${t.length===0?x`<div class="empty">No nodes match your filters.</div>`:t.map(t=>this._renderNode(e.entry_id,t))}
       </div>
-    `}_renderNode(e,t){let n=`${e}_${t.name}`,r=this._expandedNodes.has(n),i=this._getConditions(t),a=t.cpu_usage_millicores!=null&&t.memory_usage_mib!=null,o=t.cpu_cores*1e3,s=a?Math.round(t.cpu_usage_millicores/o*100):0,c=a?t.memory_usage_mib/1024:0,l=a?Math.round(c/t.memory_capacity_gib*100):0;return S`
+    `}_renderNode(e,t){let n=`${e}_${t.name}`,r=this._expandedNodes.has(n),i=this._getConditions(t),a=t.cpu_usage_millicores!=null&&t.memory_usage_mib!=null,o=t.cpu_cores*1e3,s=a?Math.round(t.cpu_usage_millicores/o*100):0,c=a?t.memory_usage_mib/1024:0,l=a?Math.round(c/t.memory_capacity_gib*100):0;return x`
       <ha-card class="node-card">
         <div
           class="node-row"
@@ -1186,11 +1186,11 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
               @keydown=${e=>{(e.key===`Enter`||e.key===` `)&&(e.preventDefault(),this._showPods(e,t))}}
               >${t.name}</span
             >
-            ${t.schedulable?w:S`<span class="badge badge-unschedulable">Unschedulable</span>`}
-            ${i.length>0?S`<span class="badge badge-condition"
+            ${t.schedulable?C:x`<span class="badge badge-unschedulable">Unschedulable</span>`}
+            ${i.length>0?x`<span class="badge badge-condition"
                     >${i.length}
                     condition${i.length>1?`s`:``}</span
-                  >`:w}
+                  >`:C}
           </div>
           <span
             class="badge ${t.status===`Ready`?`badge-ready`:`badge-not-ready`}"
@@ -1199,7 +1199,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           </span>
           <span class="node-ip">${t.internal_ip}</span>
           <div class="node-resources">
-            ${a?S`
+            ${a?x`
                     <div class="resource-bar-container" title="CPU usage">
                       <span class="resource-label">CPU</span>
                       <div class="resource-bar">
@@ -1220,13 +1220,13 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                       </div>
                       <span>${l}%</span>
                     </div>
-                  `:S`<span
+                  `:x`<span
                     >${t.cpu_cores} CPU &middot; ${t.memory_capacity_gib}
                     GiB</span
                   >`}
           </div>
-          <span class="node-age">${F(t.creation_timestamp)}</span>
-          ${P(this.hass)?S`<div class="node-actions">
+          <span class="node-age">${P(t.creation_timestamp)}</span>
+          ${N(this.hass)?x`<div class="node-actions">
                   <button
                     class="action-btn ${t.schedulable?`cordon`:`uncordon`}"
                     title=${t.schedulable?`Cordon (stop scheduling new pods)`:`Uncordon`}
@@ -1244,11 +1244,11 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                   >
                     <ha-icon icon="mdi:tray-arrow-up"></ha-icon>
                   </button>
-                </div>`:S`<div class="node-actions"></div>`}
+                </div>`:x`<div class="node-actions"></div>`}
         </div>
-        ${r?this._renderNodeDetails(t,i):w}
+        ${r?this._renderNodeDetails(t,i):C}
       </ha-card>
-    `}_renderNodeDetails(e,t){let n=e.cpu_usage_millicores!=null&&e.memory_usage_mib!=null,r=n?Math.round(e.memory_usage_mib/1024*100)/100:null;return S`
+    `}_renderNodeDetails(e,t){let n=e.cpu_usage_millicores!=null&&e.memory_usage_mib!=null,r=n?Math.round(e.memory_usage_mib/1024*100)/100:null;return x`
       <div class="node-details">
         <div class="details-grid">
           <div class="detail-item">
@@ -1263,14 +1263,14 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             <span class="detail-label">CPU Cores</span>
             <span class="detail-value">${e.cpu_cores}</span>
           </div>
-          ${n?S`
+          ${n?x`
                   <div class="detail-item">
                     <span class="detail-label">CPU Usage</span>
                     <span class="detail-value"
                       >${e.cpu_usage_millicores}m / ${e.cpu_cores*1e3}m</span
                     >
                   </div>
-                `:w}
+                `:C}
           <div class="detail-item">
             <span class="detail-label">Memory Capacity</span>
             <span class="detail-value">${e.memory_capacity_gib} GiB</span>
@@ -1279,14 +1279,14 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             <span class="detail-label">Memory Allocatable</span>
             <span class="detail-value">${e.memory_allocatable_gib} GiB</span>
           </div>
-          ${n?S`
+          ${n?x`
                   <div class="detail-item">
                     <span class="detail-label">Memory Usage</span>
                     <span class="detail-value"
                       >${r} / ${e.memory_capacity_gib} GiB</span
                     >
                   </div>
-                `:w}
+                `:C}
           <div class="detail-item">
             <span class="detail-label">OS Image</span>
             <span class="detail-value">${e.os_image}</span>
@@ -1312,21 +1312,21 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             <span class="detail-value">${e.creation_timestamp}</span>
           </div>
         </div>
-        ${t.length>0?S`
+        ${t.length>0?x`
                 <div class="conditions-row">
-                  ${t.map(e=>S`
+                  ${t.map(e=>x`
                       <span class="badge badge-condition">
-                        ${$e[e]||e}
+                        ${et[e]||e}
                       </span>
                     `)}
                 </div>
-              `:w}
+              `:C}
       </div>
-    `}};V([M()],q.prototype,`_expandedNodes`,void 0),V([M()],q.prototype,`_statusFilter`,void 0),V([M()],q.prototype,`_searchQuery`,void 0),V([M()],q.prototype,`_actionInProgress`,void 0),V([M()],q.prototype,`_actionError`,void 0),V([M()],q.prototype,`_drainTarget`,void 0),V([M()],q.prototype,`_drainOptions`,void 0),V([M()],q.prototype,`_draining`,void 0),V([M()],q.prototype,`_drainResult`,void 0),q=V([A(`k8s-nodes-table`)],q);var vt=`https://github.com/tibuntu/homeassistant-kubernetes/blob/main/docs/RBAC.md`;function yt(e){return e.map(e=>S`<div>${e.type}: ${e.status}${e.reason?S` (${e.reason})`:``}</div>`)}function bt(e,t){return e.events_error===`forbidden`?S`<div class="inline-error events-forbidden">
+    `}};V([j()],J.prototype,`_expandedNodes`,void 0),V([j()],J.prototype,`_statusFilter`,void 0),V([j()],J.prototype,`_searchQuery`,void 0),V([j()],J.prototype,`_actionInProgress`,void 0),V([j()],J.prototype,`_actionError`,void 0),V([j()],J.prototype,`_drainTarget`,void 0),V([j()],J.prototype,`_drainOptions`,void 0),V([j()],J.prototype,`_draining`,void 0),V([j()],J.prototype,`_drainResult`,void 0),J=V([k(`k8s-nodes-table`)],J);var _t=`https://github.com/tibuntu/homeassistant-kubernetes/blob/main/docs/RBAC.md`;function vt(e){return e.map(e=>x`<div>${e.type}: ${e.status}${e.reason?x` (${e.reason})`:``}</div>`)}function yt(e,t){return e.events_error===`forbidden`?x`<div class="inline-error events-forbidden">
       The integration's ServiceAccount needs <code>get</code> and <code>list</code> on
       <code>events</code> — see the
-      <a href=${vt} target="_blank" rel="noreferrer">RBAC docs</a>.
-    </div>`:e.events_error?S`<div class="inline-error">Failed to load events.</div>`:e.events.length?S`
+      <a href=${_t} target="_blank" rel="noreferrer">RBAC docs</a>.
+    </div>`:e.events_error?x`<div class="inline-error">Failed to load events.</div>`:e.events.length?x`
     <table class="detail-table events-table">
       <thead>
         <tr>
@@ -1338,20 +1338,20 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
         </tr>
       </thead>
       <tbody>
-        ${e.events.map(e=>S`
+        ${e.events.map(e=>x`
             <tr>
               <td class=${e.type===`Warning`?`event-warning`:``}>
                 ${e.type??`-`}
               </td>
               <td>${e.reason??`-`}</td>
-              <td>${e.timestamp?F(e.timestamp):`-`}</td>
+              <td>${e.timestamp?P(e.timestamp):`-`}</td>
               <td>${e.count}</td>
               <td class="detail-message">${e.message??``}</td>
             </tr>
           `)}
       </tbody>
     </table>
-  `:S`<div class="detail-note">No events recorded for this ${t}.</div>`}var xt=o`
+  `:x`<div class="detail-note">No events recorded for this ${t}.</div>`}var bt=o`
   .confirm-dialog.detail-dialog {
     max-width: 860px;
     max-height: 85vh;
@@ -1426,11 +1426,11 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
   .inline-error a {
     color: inherit;
   }
-`,St=e=>!!e.problem||e.phase===`Failed`||e.phase===`Unknown`,J=e=>e.problem&&e.problem_reason?e.problem_reason:e.phase,Ct=e=>e.state?e.reason?`${e.state}: ${e.reason}`:e.state:`-`,wt=[100,500,2e3],Tt={Running:`badge-running`,Succeeded:`badge-succeeded`,Pending:`badge-pending`,Failed:`badge-failed`,Unknown:`badge-unknown`},Et=[{key:`ready`,label:`Ready`},{key:`restarts`,label:`Restarts`},{key:`cpu`,label:`CPU`},{key:`memory`,label:`Memory`},{key:`node`,label:`Node`},{key:`ip`,label:`IP`},{key:`owner`,label:`Owner`},{key:`age`,label:`Age`}],Dt=new Set(Et.map(e=>e.key)),Ot=`k8s-pods-columns`,Y=`__problems`,kt=`k8s-pods-columns-usage`,At=`k8s-pods-log-wrap`,jt=5e3;function Mt(){try{return localStorage.getItem(At)!==`0`}catch{return!0}}function Nt(e){try{localStorage.setItem(At,e?`1`:`0`)}catch{}}var Pt=[`namespace`,`name`,`phase`,`restarts`,`cpu`,`memory`,`node_name`,`age`];function Ft(e){return e===`problems`?Y:e&&Object.hasOwn(Tt,e)?e:`all`}function It(){try{let e=localStorage.getItem(Ot);if(e){let t=JSON.parse(e).filter(e=>Dt.has(e));if(t.length){let e=new Set(t);return localStorage.getItem(kt)||(e.add(`cpu`),e.add(`memory`),Lt(e)),e}}}catch{}return new Set(Dt)}function Lt(e){try{localStorage.setItem(Ot,JSON.stringify([...e])),localStorage.setItem(kt,`1`)}catch{}}var X=class extends H{constructor(...e){super(...e),this._searchQuery=``,this._phaseFilter=`all`,this._namespaceFilter=`all`,this._sortField=`name`,this._sortAsc=!0,this._filteredByCluster=/* @__PURE__ */ new Map,this.tab=`pods`,this._deleteConfirm=null,this._deleting=!1,this._visibleColumns=It(),this._columnMenuOpen=!1,this._actionError=null,this._logsTarget=null,this._logsContainer=``,this._logsTail=500,this._logsPrevious=!1,this._logsResult=null,this._logsLoading=!1,this._logsError=null,this._logsCopied=!1,this._logsWrap=Mt(),this._logsAuto=!1,this._logsQuery=``,this._logsStick=!0,this._logsRequest=0,this._detailTarget=null,this._detail=null,this._detailLoading=!1,this._detailError=null,this._detailRequest=0,this.loadErrorFallback=`Failed to load pods data`,this._boundCloseMenu=()=>{this._columnMenuOpen=!1}}readQuery(){this._searchQuery=z(`search`)??``,this._phaseFilter=Ft(z(`phase`)),this._namespaceFilter=z(`namespace`)||`all`,this._sortField=B(z(`sort`),Pt,`name`),this._sortAsc=z(`dir`)!==`desc`}connectedCallback(){super.connectedCallback(),document.addEventListener(`click`,this._boundCloseMenu)}disconnectedCallback(){super.disconnectedCallback(),document.removeEventListener(`click`,this._boundCloseMenu),this._setLogsAuto(!1)}async fetchData(){let e=await this.hass.callWS({type:`kubernetes/pods/list`});this._data=e}_getNamespaces(e){return[...new Set(e.map(e=>e.namespace))].sort()}_getFilteredPods(e){let t=e;if(this._phaseFilter===Y?t=t.filter(St):this._phaseFilter!==`all`&&(t=t.filter(e=>e.phase===this._phaseFilter)),this._namespaceFilter!==`all`&&(t=t.filter(e=>e.namespace===this._namespaceFilter)),this._searchQuery){let e=this._searchQuery.toLowerCase();t=t.filter(t=>t.name.toLowerCase().includes(e)||t.namespace.toLowerCase().includes(e)||t.node_name.toLowerCase().includes(e)||t.owner_name.toLowerCase().includes(e))}return t=[...t].sort((e,t)=>{let n,r,i=this._sortField;if(i===`restarts`)n=e.restart_count,r=t.restart_count;else if(i===`cpu`||i===`memory`){let a=i===`cpu`?`cpu_usage`:`memory_usage`;n=e[a]??-1,r=t[a]??-1}else i===`age`?(n=e.creation_timestamp||``,r=t.creation_timestamp||``):i===`phase`?(n=J(e),r=J(t)):(n=e[i]||``,r=t[i]||``);let a=n<r?-1:+(n>r);return this._sortAsc?a:-a})}_handleSort(e){this._sortField===e?this._sortAsc=!this._sortAsc:(this._sortField=e,this._sortAsc=!0)}_requestDelete(e,t){this._deleteConfirm={entry_id:e,pod_name:t.name,namespace:t.namespace}}_cancelDelete(){this._deleteConfirm=null}async _confirmDelete(){if(this._deleteConfirm){this._deleting=!0;try{await this.hass.callWS({type:`kubernetes/pods/delete`,entry_id:this._deleteConfirm.entry_id,pod_name:this._deleteConfirm.pod_name,namespace:this._deleteConfirm.namespace}),this._deleteConfirm=null,await this._loadData()}catch(e){this._actionError=L(e,`Failed to delete pod`),this._deleteConfirm=null}finally{this._deleting=!1}}}async _openDetail(e,t,n){this._detailTarget={entry_id:e,pod_name:t.name,namespace:t.namespace,pod:t,logsEnabled:n},this._detail=null,this._detailError=null,this._detailLoading=!0;let r=++this._detailRequest;try{let n=await this.hass.callWS({type:`kubernetes/pods/describe`,entry_id:e,pod_name:t.name,namespace:t.namespace});r===this._detailRequest&&(this._detail=n)}catch(e){r===this._detailRequest&&(this._detailError=L(e,`Failed to load pod details`))}finally{r===this._detailRequest&&(this._detailLoading=!1)}}_closeDetail(){this._detailTarget=null,this._detailRequest++}_openLogsFromDetail(e){let t=this._detail?.pod.containers.find(e=>!e.init&&e.restart_count>0),n=e.pod.restart_count>0;this._closeDetail(),this._openLogs(e.entry_id,e.pod,{previous:n,container:n?t?.name:void 0})}_openLogs(e,t,n={}){let r=t.containers??[];this._logsTarget={entry_id:e,pod_name:t.name,namespace:t.namespace,containers:r},this._logsContainer=n.container??r[0]??``,this._logsPrevious=n.previous??!1,this._logsResult=null,this._logsQuery=``,this._logsStick=!0,this._fetchLogs(!0)}_closeLogs(){this._logsTarget=null,this._logsRequest++,this._setLogsAuto(!1)}_stopLogsTimer(){clearInterval(this._logsTimer),this._logsTimer=void 0}_setLogsAuto(e){this._logsAuto=e,this._stopLogsTimer(),e&&(this._logsTimer=setInterval(()=>{!document.hidden&&!this._logsLoading&&this._fetchLogs(!1)},jt))}async _fetchLogs(e=!0){let t=this._logsTarget;if(!t)return;let n=++this._logsRequest;this._logsLoading=!0,this._logsError=null,e&&(this._logsCopied=!1);try{let e=await this.hass.callWS({type:`kubernetes/pods/logs`,entry_id:t.entry_id,pod_name:t.pod_name,namespace:t.namespace,...this._logsContainer?{container:this._logsContainer}:{},tail_lines:this._logsTail,previous:this._logsPrevious});if(n!==this._logsRequest)return;this._logsResult=e}catch(e){if(n!==this._logsRequest)return;this._logsResult=null,this._setLogsAuto(!1),this._logsError={message:L(e,`Failed to fetch logs`),forbidden:typeof e==`object`&&!!e&&`code`in e&&e.code===`forbidden`}}finally{n===this._logsRequest&&(this._logsLoading=!1)}}_setLogsOption(e){e(),this._fetchLogs()}async _copyLogs(){if(this._logsResult)try{await navigator.clipboard.writeText(this._logsResult.logs),this._logsCopied=!0}catch{}}_downloadLogs(){let e=this._logsTarget;if(!e||!this._logsResult)return;let t=this._logsContainer?`${e.pod_name}-${this._logsContainer}`:e.pod_name,n=URL.createObjectURL(new Blob([this._logsResult.logs],{type:`text/plain`})),r=document.createElement(`a`);r.href=n,r.download=`${t}.log`,r.click(),setTimeout(()=>URL.revokeObjectURL(n))}willUpdate(e){if(super.willUpdate(e),this._data&&this._namespaceFilter!==`all`){let e=this._data.clusters.flatMap(e=>this._getNamespaces(e.pods));e.length&&!e.includes(this._namespaceFilter)&&(this._namespaceFilter=`all`)}let t=[`_searchQuery`,`_phaseFilter`,`_namespaceFilter`,`_sortField`,`_sortAsc`];if((e.has(`_data`)||t.some(t=>e.has(t)))&&(this._filteredByCluster=new Map((this._data?.clusters??[]).map(e=>[e.entry_id,this._getFilteredPods(e.pods)]))),t.some(t=>e.has(t))&&this._syncQuery({search:this._searchQuery,namespace:this._namespaceFilter===`all`?``:this._namespaceFilter,phase:this._phaseFilter===`all`?``:this._phaseFilter===Y?`problems`:this._phaseFilter,sort:this._sortField===`name`?``:this._sortField,dir:this._sortAsc?``:`desc`}),e.has(`_logsResult`)){let e=this.renderRoot?.querySelector(`.logs-output`);this._logsStick=!e||e.scrollHeight-e.scrollTop-e.clientHeight<8}}updated(e){if(super.updated(e),e.has(`_logsResult`)&&this._logsResult&&this._logsStick){let e=this.renderRoot.querySelector(`.logs-output`);e&&(e.scrollTop=e.scrollHeight)}}_sortHeader(e,t){let n=this._sortIcon(e);return S`<th aria-sort=${this._sortField===e?this._sortAsc?`ascending`:`descending`:`none`}>
+`,xt=e=>!!e.problem||e.phase===`Failed`||e.phase===`Unknown`,St=e=>e.problem&&e.problem_reason?e.problem_reason:e.phase,Ct=e=>e.state?e.reason?`${e.state}: ${e.reason}`:e.state:`-`,wt=[100,500,2e3],Tt={Running:`badge-running`,Succeeded:`badge-succeeded`,Pending:`badge-pending`,Failed:`badge-failed`,Unknown:`badge-unknown`},Et=[{key:`ready`,label:`Ready`},{key:`restarts`,label:`Restarts`},{key:`cpu`,label:`CPU`},{key:`memory`,label:`Memory`},{key:`node`,label:`Node`},{key:`ip`,label:`IP`},{key:`owner`,label:`Owner`},{key:`age`,label:`Age`}],Dt=new Set(Et.map(e=>e.key)),Ot=`k8s-pods-columns`,Y=`__problems`,kt=`k8s-pods-columns-usage`,At=`k8s-pods-log-wrap`,jt=5e3;function Mt(){try{return localStorage.getItem(At)!==`0`}catch{return!0}}function Nt(e){try{localStorage.setItem(At,e?`1`:`0`)}catch{}}var Pt=[`namespace`,`name`,`phase`,`restarts`,`cpu`,`memory`,`node_name`,`age`];function Ft(e){return e===`problems`?Y:e&&Object.hasOwn(Tt,e)?e:`all`}function It(){try{let e=localStorage.getItem(Ot);if(e){let t=JSON.parse(e).filter(e=>Dt.has(e));if(t.length){let e=new Set(t);return localStorage.getItem(kt)||(e.add(`cpu`),e.add(`memory`),Lt(e)),e}}}catch{}return new Set(Dt)}function Lt(e){try{localStorage.setItem(Ot,JSON.stringify([...e])),localStorage.setItem(kt,`1`)}catch{}}var X=class extends H{constructor(...e){super(...e),this._searchQuery=``,this._phaseFilter=`all`,this._namespaceFilter=`all`,this._sortField=`name`,this._sortAsc=!0,this._filteredByCluster=/* @__PURE__ */ new Map,this.tab=`pods`,this._deleteConfirm=null,this._deleting=!1,this._visibleColumns=It(),this._columnMenuOpen=!1,this._actionError=null,this._logsTarget=null,this._logsContainer=``,this._logsTail=500,this._logsPrevious=!1,this._logsResult=null,this._logsLoading=!1,this._logsError=null,this._logsCopied=!1,this._logsWrap=Mt(),this._logsAuto=!1,this._logsQuery=``,this._logsStick=!0,this._logsRequest=0,this._detailTarget=null,this._detail=null,this._detailLoading=!1,this._detailError=null,this._detailRequest=0,this.loadErrorFallback=`Failed to load pods data`,this._boundCloseMenu=()=>{this._columnMenuOpen=!1}}readQuery(){this._searchQuery=z(`search`)??``,this._phaseFilter=Ft(z(`phase`)),this._namespaceFilter=z(`namespace`)||`all`,this._sortField=B(z(`sort`),Pt,`name`),this._sortAsc=z(`dir`)!==`desc`}connectedCallback(){super.connectedCallback(),document.addEventListener(`click`,this._boundCloseMenu)}disconnectedCallback(){super.disconnectedCallback(),document.removeEventListener(`click`,this._boundCloseMenu),this._setLogsAuto(!1)}async fetchData(){let e=await this.hass.callWS({type:`kubernetes/pods/list`});this._data=e}_getNamespaces(e){return[...new Set(e.map(e=>e.namespace))].sort()}_getFilteredPods(e){let t=e;if(this._phaseFilter===Y?t=t.filter(xt):this._phaseFilter!==`all`&&(t=t.filter(e=>e.phase===this._phaseFilter)),this._namespaceFilter!==`all`&&(t=t.filter(e=>e.namespace===this._namespaceFilter)),this._searchQuery){let e=this._searchQuery.toLowerCase();t=t.filter(t=>t.name.toLowerCase().includes(e)||t.namespace.toLowerCase().includes(e)||t.node_name.toLowerCase().includes(e)||t.owner_name.toLowerCase().includes(e))}return t=[...t].sort((e,t)=>{let n,r,i=this._sortField;if(i===`restarts`)n=e.restart_count,r=t.restart_count;else if(i===`cpu`||i===`memory`){let a=i===`cpu`?`cpu_usage`:`memory_usage`;n=e[a]??-1,r=t[a]??-1}else i===`age`?(n=e.creation_timestamp||``,r=t.creation_timestamp||``):i===`phase`?(n=St(e),r=St(t)):(n=e[i]||``,r=t[i]||``);let a=n<r?-1:+(n>r);return this._sortAsc?a:-a})}_handleSort(e){this._sortField===e?this._sortAsc=!this._sortAsc:(this._sortField=e,this._sortAsc=!0)}_requestDelete(e,t){this._deleteConfirm={entry_id:e,pod_name:t.name,namespace:t.namespace}}_cancelDelete(){this._deleteConfirm=null}async _confirmDelete(){if(this._deleteConfirm){this._deleting=!0;try{await this.hass.callWS({type:`kubernetes/pods/delete`,entry_id:this._deleteConfirm.entry_id,pod_name:this._deleteConfirm.pod_name,namespace:this._deleteConfirm.namespace}),this._deleteConfirm=null,await this._loadData()}catch(e){this._actionError=I(e,`Failed to delete pod`),this._deleteConfirm=null}finally{this._deleting=!1}}}async _openDetail(e,t,n){this._detailTarget={entry_id:e,pod_name:t.name,namespace:t.namespace,pod:t,logsEnabled:n},this._detail=null,this._detailError=null,this._detailLoading=!0;let r=++this._detailRequest;try{let n=await this.hass.callWS({type:`kubernetes/pods/describe`,entry_id:e,pod_name:t.name,namespace:t.namespace});r===this._detailRequest&&(this._detail=n)}catch(e){r===this._detailRequest&&(this._detailError=I(e,`Failed to load pod details`))}finally{r===this._detailRequest&&(this._detailLoading=!1)}}_closeDetail(){this._detailTarget=null,this._detailRequest++}_openLogsFromDetail(e){let t=this._detail?.pod.containers.find(e=>!e.init&&e.restart_count>0),n=e.pod.restart_count>0;this._closeDetail(),this._openLogs(e.entry_id,e.pod,{previous:n,container:n?t?.name:void 0})}_openLogs(e,t,n={}){let r=t.containers??[];this._logsTarget={entry_id:e,pod_name:t.name,namespace:t.namespace,containers:r},this._logsContainer=n.container??r[0]??``,this._logsPrevious=n.previous??!1,this._logsResult=null,this._logsQuery=``,this._logsStick=!0,this._fetchLogs(!0)}_closeLogs(){this._logsTarget=null,this._logsRequest++,this._setLogsAuto(!1)}_stopLogsTimer(){clearInterval(this._logsTimer),this._logsTimer=void 0}_setLogsAuto(e){this._logsAuto=e,this._stopLogsTimer(),e&&(this._logsTimer=setInterval(()=>{!document.hidden&&!this._logsLoading&&this._fetchLogs(!1)},jt))}async _fetchLogs(e=!0){let t=this._logsTarget;if(!t)return;let n=++this._logsRequest;this._logsLoading=!0,this._logsError=null,e&&(this._logsCopied=!1);try{let e=await this.hass.callWS({type:`kubernetes/pods/logs`,entry_id:t.entry_id,pod_name:t.pod_name,namespace:t.namespace,...this._logsContainer?{container:this._logsContainer}:{},tail_lines:this._logsTail,previous:this._logsPrevious});if(n!==this._logsRequest)return;this._logsResult=e}catch(e){if(n!==this._logsRequest)return;this._logsResult=null,this._setLogsAuto(!1),this._logsError={message:I(e,`Failed to fetch logs`),forbidden:typeof e==`object`&&!!e&&`code`in e&&e.code===`forbidden`}}finally{n===this._logsRequest&&(this._logsLoading=!1)}}_setLogsOption(e){e(),this._fetchLogs()}async _copyLogs(){if(this._logsResult)try{await navigator.clipboard.writeText(this._logsResult.logs),this._logsCopied=!0}catch{}}_downloadLogs(){let e=this._logsTarget;if(!e||!this._logsResult)return;let t=this._logsContainer?`${e.pod_name}-${this._logsContainer}`:e.pod_name,n=URL.createObjectURL(new Blob([this._logsResult.logs],{type:`text/plain`})),r=document.createElement(`a`);r.href=n,r.download=`${t}.log`,r.click(),setTimeout(()=>URL.revokeObjectURL(n))}willUpdate(e){if(super.willUpdate(e),this._data&&this._namespaceFilter!==`all`){let e=this._data.clusters.flatMap(e=>this._getNamespaces(e.pods));e.length&&!e.includes(this._namespaceFilter)&&(this._namespaceFilter=`all`)}let t=[`_searchQuery`,`_phaseFilter`,`_namespaceFilter`,`_sortField`,`_sortAsc`];if((e.has(`_data`)||t.some(t=>e.has(t)))&&(this._filteredByCluster=new Map((this._data?.clusters??[]).map(e=>[e.entry_id,this._getFilteredPods(e.pods)]))),t.some(t=>e.has(t))&&this._syncQuery({search:this._searchQuery,namespace:this._namespaceFilter===`all`?``:this._namespaceFilter,phase:this._phaseFilter===`all`?``:this._phaseFilter===Y?`problems`:this._phaseFilter,sort:this._sortField===`name`?``:this._sortField,dir:this._sortAsc?``:`desc`}),e.has(`_logsResult`)){let e=this.renderRoot?.querySelector(`.logs-output`);this._logsStick=!e||e.scrollHeight-e.scrollTop-e.clientHeight<8}}updated(e){if(super.updated(e),e.has(`_logsResult`)&&this._logsResult&&this._logsStick){let e=this.renderRoot.querySelector(`.logs-output`);e&&(e.scrollTop=e.scrollHeight)}}_sortHeader(e,t){let n=this._sortIcon(e);return x`<th aria-sort=${this._sortField===e?this._sortAsc?`ascending`:`descending`:`none`}>
       <button class="sort-btn" @click=${()=>this._handleSort(e)}>
-        ${t} ${n?S`<ha-icon icon=${n}></ha-icon>`:w}
+        ${t} ${n?x`<ha-icon icon=${n}></ha-icon>`:C}
       </button>
-    </th>`}_sortIcon(e){return this._sortField===e?this._sortAsc?`mdi:arrow-up`:`mdi:arrow-down`:``}static{this.styles=[mt,U,G,K,at,ot,W,xt,o`
+    </th>`}_sortIcon(e){return this._sortField===e?this._sortAsc?`mdi:arrow-up`:`mdi:arrow-down`:``}static{this.styles=[pt,U,G,K,at,q,W,bt,o`
       .pod-count {
         font-size: 13px;
         color: var(--secondary-text-color);
@@ -1639,9 +1639,9 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
       .column-option input[type="checkbox"] {
         accent-color: var(--primary-color);
       }
-    `]}render(){let e=this.renderState(!this._data?.clusters.length);return e===w?S`
+    `]}render(){let e=this.renderState(!this._data?.clusters.length);return e===C?x`
       ${this.renderStaleHint()}
-      ${this._actionError?S`
+      ${this._actionError?x`
               <div class="action-error">
                 <span>${this._actionError}</span>
                 <button
@@ -1652,13 +1652,13 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
-            `:w}
+            `:C}
       ${this._renderFilters()}
       ${this._data.clusters.map(e=>this._renderCluster(e))}
-      ${this._deleteConfirm?this._renderDeleteDialog():w}
-      ${this._detailTarget?this._renderDetailDialog():w}
-      ${this._logsTarget?this._renderLogsDialog():w}
-    `:e}_renderFilters(){let e=this._data.clusters.flatMap(e=>e.pods),t=this._getNamespaces(e),n=[...new Set(e.map(e=>e.phase))].sort();return S`
+      ${this._deleteConfirm?this._renderDeleteDialog():C}
+      ${this._detailTarget?this._renderDetailDialog():C}
+      ${this._logsTarget?this._renderLogsDialog():C}
+    `:e}_renderFilters(){let e=this._data.clusters.flatMap(e=>e.pods),t=this._getNamespaces(e),n=[...new Set(e.map(e=>e.phase))].sort();return x`
       <div class="filters">
         <input
           class="search-input"
@@ -1674,7 +1674,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           @change=${e=>{this._namespaceFilter=e.target.value}}
         >
           <option value="all">All namespaces</option>
-          ${t.map(e=>S`<option value=${e} ?selected=${e===this._namespaceFilter}>${e}</option>`)}
+          ${t.map(e=>x`<option value=${e} ?selected=${e===this._namespaceFilter}>${e}</option>`)}
         </select>
 
         <button
@@ -1684,7 +1684,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
         >
           All
         </button>
-        ${n.map(e=>S`
+        ${n.map(e=>x`
             <button
               class="filter-chip"
               ?active=${this._phaseFilter===e}
@@ -1698,17 +1698,17 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           ?active=${this._phaseFilter===Y}
           @click=${()=>{this._phaseFilter=Y}}
         >
-          Problems (${e.filter(St).length})
+          Problems (${e.filter(xt).length})
         </button>
         ${this._renderColumnMenu()}
       </div>
-    `}_renderCluster(e){let t=this._filteredByCluster.get(e.entry_id)??[];return S`
+    `}_renderCluster(e){let t=this._filteredByCluster.get(e.entry_id)??[];return x`
       <div class="cluster-section">
-        ${this._data.clusters.length>1?S`<div class="cluster-name">${e.cluster_name}</div>`:w}
+        ${this._data.clusters.length>1?x`<div class="cluster-name">${e.cluster_name}</div>`:C}
 
         <div class="pod-count">${t.length}/${e.pods.length} pods</div>
 
-        ${t.length===0?S`<div class="empty">No pods match your filters.</div>`:S`
+        ${t.length===0?x`<div class="empty">No pods match your filters.</div>`:x`
                 <ha-card>
                   <div class="table-wrapper">
                     <table class="pods-table">
@@ -1717,14 +1717,14 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                           ${this._sortHeader(`namespace`,`Namespace`)}
                           ${this._sortHeader(`name`,`Name`)}
                           ${this._sortHeader(`phase`,`Status`)}
-                          ${this._colVisible(`ready`)?S`<th>Ready</th>`:w}
-                          ${this._colVisible(`restarts`)?this._sortHeader(`restarts`,`Restarts`):w}
-                          ${this._colVisible(`cpu`)?this._sortHeader(`cpu`,`CPU`):w}
-                          ${this._colVisible(`memory`)?this._sortHeader(`memory`,`Memory`):w}
-                          ${this._colVisible(`node`)?this._sortHeader(`node_name`,`Node`):w}
-                          ${this._colVisible(`ip`)?S`<th>IP</th>`:w}
-                          ${this._colVisible(`owner`)?S`<th>Owner</th>`:w}
-                          ${this._colVisible(`age`)?this._sortHeader(`age`,`Age`):w}
+                          ${this._colVisible(`ready`)?x`<th>Ready</th>`:C}
+                          ${this._colVisible(`restarts`)?this._sortHeader(`restarts`,`Restarts`):C}
+                          ${this._colVisible(`cpu`)?this._sortHeader(`cpu`,`CPU`):C}
+                          ${this._colVisible(`memory`)?this._sortHeader(`memory`,`Memory`):C}
+                          ${this._colVisible(`node`)?this._sortHeader(`node_name`,`Node`):C}
+                          ${this._colVisible(`ip`)?x`<th>IP</th>`:C}
+                          ${this._colVisible(`owner`)?x`<th>Owner</th>`:C}
+                          ${this._colVisible(`age`)?this._sortHeader(`age`,`Age`):C}
                           <th class="col-actions"></th>
                         </tr>
                       </thead>
@@ -1736,7 +1736,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                 </ha-card>
               `}
       </div>
-    `}_colVisible(e){return this._visibleColumns.has(e)}_toggleColumn(e){this._visibleColumns=I(this._visibleColumns,e),Lt(this._visibleColumns)}_renderColumnMenu(){return S`
+    `}_colVisible(e){return this._visibleColumns.has(e)}_toggleColumn(e){this._visibleColumns=F(this._visibleColumns,e),Lt(this._visibleColumns)}_renderColumnMenu(){return x`
       <div class="column-menu-wrapper">
         <button
           class="column-toggle-btn"
@@ -1745,9 +1745,9 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
         >
           <ha-icon icon="mdi:table-column"></ha-icon>
         </button>
-        ${this._columnMenuOpen?S`
+        ${this._columnMenuOpen?x`
                 <div class="column-menu" @click=${e=>e.stopPropagation()}>
-                  ${Et.map(e=>S`
+                  ${Et.map(e=>x`
                       <label class="column-option">
                         <input
                           type="checkbox"
@@ -1758,9 +1758,9 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                       </label>
                     `)}
                 </div>
-              `:w}
+              `:C}
       </div>
-    `}_usage(e,t,n){return e.metrics_available&&t!==void 0?n(t):`-`}_renderPodRow(e,t){let n=e.entry_id,r=t.problem&&t.problem_reason?`badge-failed`:Tt[t.phase]||`badge-unknown`;return S`
+    `}_usage(e,t,n){return e.metrics_available&&t!==void 0?n(t):`-`}_renderPodRow(e,t){let n=e.entry_id,r=t.problem&&t.problem_reason?`badge-failed`:Tt[t.phase]||`badge-unknown`;return x`
       <tr>
         <td>${t.namespace}</td>
         <td class="pod-name">
@@ -1774,24 +1774,24 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             >${t.name}</span
           >
         </td>
-        <td><span class="badge ${r}">${J(t)}</span></td>
-        ${this._colVisible(`ready`)?S`<td>${t.ready_containers}/${t.total_containers}</td>`:w}
-        ${this._colVisible(`restarts`)?S`<td class=${t.restart_count>5?`restart-warn`:``}>${t.restart_count}</td>`:w}
-        ${this._colVisible(`cpu`)?S`<td>${this._usage(e,t.cpu_usage,tt)}</td>`:w}
-        ${this._colVisible(`memory`)?S`<td>${this._usage(e,t.memory_usage,nt)}</td>`:w}
-        ${this._colVisible(`node`)?S`<td>${t.node_name}</td>`:w}
-        ${this._colVisible(`ip`)?S`<td class="mono">${t.pod_ip}</td>`:w}
-        ${this._colVisible(`owner`)?S`<td>${t.owner_kind===`N/A`?S`<span class="owner-info">-</span>`:S`<span class="owner-info">${t.owner_kind}/${t.owner_name}</span>`}</td>`:w}
-        ${this._colVisible(`age`)?S`<td>${F(t.creation_timestamp)}</td>`:w}
+        <td><span class="badge ${r}">${St(t)}</span></td>
+        ${this._colVisible(`ready`)?x`<td>${t.ready_containers}/${t.total_containers}</td>`:C}
+        ${this._colVisible(`restarts`)?x`<td class=${t.restart_count>5?`restart-warn`:``}>${t.restart_count}</td>`:C}
+        ${this._colVisible(`cpu`)?x`<td>${this._usage(e,t.cpu_usage,nt)}</td>`:C}
+        ${this._colVisible(`memory`)?x`<td>${this._usage(e,t.memory_usage,rt)}</td>`:C}
+        ${this._colVisible(`node`)?x`<td>${t.node_name}</td>`:C}
+        ${this._colVisible(`ip`)?x`<td class="mono">${t.pod_ip}</td>`:C}
+        ${this._colVisible(`owner`)?x`<td>${t.owner_kind===`N/A`?x`<span class="owner-info">-</span>`:x`<span class="owner-info">${t.owner_kind}/${t.owner_name}</span>`}</td>`:C}
+        ${this._colVisible(`age`)?x`<td>${P(t.creation_timestamp)}</td>`:C}
         <td>
-          ${P(this.hass)?S`<div class="row-actions">
-                  ${e.pod_logs_enabled?S`<button
+          ${N(this.hass)?x`<div class="row-actions">
+                  ${e.pod_logs_enabled?x`<button
                           class="action-btn logs"
                           title="Show logs"
                           @click=${()=>this._openLogs(n,t)}
                         >
                           <ha-icon icon="mdi:text-box-outline"></ha-icon>
-                        </button>`:w}
+                        </button>`:C}
                   <button
                     class="action-btn delete"
                     title="Delete pod"
@@ -1799,16 +1799,16 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                   >
                     <ha-icon icon="mdi:delete-outline"></ha-icon>
                   </button>
-                </div>`:w}
+                </div>`:C}
         </td>
       </tr>
-    `}_renderDeleteDialog(){let e=this._deleteConfirm;return S`
+    `}_renderDeleteDialog(){let e=this._deleteConfirm;return x`
       <div
         class="confirm-overlay"
         tabindex="-1"
         ${this._autofocusOverlay()}
-        @click=${this._deleting?w:this._cancelDelete}
-        @keydown=${this._onOverlayKeydown(this._deleting?w:this._cancelDelete)}
+        @click=${this._deleting?C:this._cancelDelete}
+        @keydown=${this._onOverlayKeydown(this._deleting?C:this._cancelDelete)}
       >
         <div class="confirm-dialog" @click=${e=>e.stopPropagation()}>
           <h3>Delete Pod</h3>
@@ -1831,28 +1831,28 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           </div>
         </div>
       </div>
-    `}_renderContainerRow(e){let t=e.state.message||e.last_state.message,n=e.last_state;return S`
+    `}_renderContainerRow(e){let t=e.state.message||e.last_state.message,n=e.last_state;return x`
       <tr>
         <td>
-          ${e.name}${e.init?S` <span class="owner-info">(init)</span>`:w}
+          ${e.name}${e.init?x` <span class="owner-info">(init)</span>`:C}
         </td>
         <td class="mono">${e.image}</td>
         <td>${e.ready?`yes`:`no`}</td>
         <td>${e.restart_count}</td>
         <td>
           ${Ct(e.state)}
-          ${e.state.state===`terminated`&&e.state.exit_code!=null?S` (exit ${e.state.exit_code})`:w}
-          ${t?S`<div class="detail-message">${t}</div>`:w}
+          ${e.state.state===`terminated`&&e.state.exit_code!=null?x` (exit ${e.state.exit_code})`:C}
+          ${t?x`<div class="detail-message">${t}</div>`:C}
         </td>
         <td>
           ${Ct(n)}
-          ${n.exit_code==null?w:S` (exit ${n.exit_code})`}
-          ${n.finished_at?S`<div class="detail-message">
-                  ${F(n.finished_at)} ago
-                </div>`:w}
+          ${n.exit_code==null?C:x` (exit ${n.exit_code})`}
+          ${n.finished_at?x`<div class="detail-message">
+                  ${P(n.finished_at)} ago
+                </div>`:C}
         </td>
       </tr>
-    `}_renderDetailDialog(){let e=this._detailTarget,t=this._detail,n=t?.pod,r=this._closeDetail;return S`
+    `}_renderDetailDialog(){let e=this._detailTarget,t=this._detail,n=t?.pod,r=this._closeDetail;return x`
       <div
         class="confirm-overlay"
         tabindex="-1"
@@ -1868,18 +1868,18 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             Pod
             <span class="confirm-ref">${e.namespace}/${e.pod_name}</span>
           </h3>
-          ${this._detailError?S`<div class="inline-error">${this._detailError}</div>`:w}
-          ${this._detailLoading?S`<ha-spinner></ha-spinner>`:w}
-          ${t&&n?S`
+          ${this._detailError?x`<div class="inline-error">${this._detailError}</div>`:C}
+          ${this._detailLoading?x`<ha-spinner></ha-spinner>`:C}
+          ${t&&n?x`
                   <div class="detail-section">
                     <h4>Summary</h4>
                     <dl class="detail-summary">
                       <dt>Status</dt>
                       <dd>
-                        ${J(e.pod)}${n.reason?S` (${n.reason})`:w}
+                        ${St(e.pod)}${n.reason?x` (${n.reason})`:C}
                       </dd>
-                      ${n.message?S`<dt>Message</dt>
-                              <dd>${n.message}</dd>`:w}
+                      ${n.message?x`<dt>Message</dt>
+                              <dd>${n.message}</dd>`:C}
                       <dt>Node</dt>
                       <dd>${n.node_name??`-`}</dd>
                       <dt>IP</dt>
@@ -1891,9 +1891,9 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                       <dt>QoS</dt>
                       <dd>${n.qos_class??`-`}</dd>
                       <dt>Age</dt>
-                      <dd>${F(n.creation_timestamp)}</dd>
-                      ${n.conditions.length?S`<dt>Conditions</dt>
-                              <dd>${yt(n.conditions)}</dd>`:w}
+                      <dd>${P(n.creation_timestamp)}</dd>
+                      ${n.conditions.length?x`<dt>Conditions</dt>
+                              <dd>${vt(n.conditions)}</dd>`:C}
                     </dl>
                   </div>
                   <div class="detail-section">
@@ -1916,23 +1916,23 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                   </div>
                   <div class="detail-section">
                     <h4>Events</h4>
-                    ${bt(t,`pod`)}
+                    ${yt(t,`pod`)}
                   </div>
-                `:w}
+                `:C}
           <div class="confirm-actions">
-            ${P(this.hass)&&e.logsEnabled?S`<button
+            ${N(this.hass)&&e.logsEnabled?x`<button
                     class="detail-logs"
                     @click=${()=>this._openLogsFromDetail(e)}
                   >
                     Logs
-                  </button>`:w}
+                  </button>`:C}
             <button @click=${r}>Close</button>
           </div>
         </div>
       </div>
     `}_renderLogsDialog(){let e=this._logsTarget,t=this._logsResult,n=this._logsWrap?`logs-output wrap`:`logs-output`,r=this._logsQuery.toLowerCase(),i=r&&t?.logs?t.logs.replace(/\n$/,``).split(`
 `):[],a=i.filter(e=>e.toLowerCase().includes(r)),o=r?a.join(`
-`)||`(no matching lines)`:t?.logs||`(no output)`;return S`
+`)||`(no matching lines)`:t?.logs||`(no output)`;return x`
       <div
         class="confirm-overlay"
         tabindex="-1"
@@ -1956,25 +1956,25 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
               .value=${this._logsQuery}
               @input=${e=>{this._logsQuery=e.target.value}}
             />
-            ${r?S`<span class="logs-match-count"
+            ${r?x`<span class="logs-match-count"
                     >${a.length} of ${i.length} lines</span
-                  >`:w}
-            ${e.containers.length>1?S`
+                  >`:C}
+            ${e.containers.length>1?x`
                     <select
                       class="filter-select"
                       title="Container"
                       .value=${this._logsContainer}
                       @change=${e=>this._setLogsOption(()=>{this._logsContainer=e.target.value})}
                     >
-                      ${e.containers.map(e=>S`<option
+                      ${e.containers.map(e=>x`<option
                             value=${e}
                             ?selected=${e===this._logsContainer}
                           >
                             ${e}
                           </option>`)}
                     </select>
-                  `:w}
-            ${wt.map(e=>S`
+                  `:C}
+            ${wt.map(e=>x`
                 <button
                   class="filter-chip"
                   ?active=${this._logsTail===e}
@@ -2011,20 +2011,20 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
               Auto-refresh
             </label>
           </div>
-          ${this._logsError?S`
+          ${this._logsError?x`
                   <div class="inline-error">
                     ${this._logsError.message}
-                    ${this._logsError.forbidden?S`<br />The integration's ServiceAccount needs
+                    ${this._logsError.forbidden?x`<br />The integration's ServiceAccount needs
                             <code>get</code> on <code>pods/log</code> — see the
-                            <a href=${vt} target="_blank" rel="noreferrer"
+                            <a href=${_t} target="_blank" rel="noreferrer"
                               >RBAC docs</a
-                            >.`:w}
+                            >.`:C}
                   </div>
-                `:w}
-          ${t?.truncated?S`<div class="logs-note">
+                `:C}
+          ${t?.truncated?x`<div class="logs-note">
                   Output truncated — showing the newest part only.
-                </div>`:w}
-          ${this._logsLoading&&!t?S`<ha-spinner></ha-spinner>`:t?S`<pre class=${n}>${o}</pre>`:w}
+                </div>`:C}
+          ${this._logsLoading&&!t?x`<ha-spinner></ha-spinner>`:t?x`<pre class=${n}>${o}</pre>`:C}
           <div class="confirm-actions">
             <button @click=${()=>this._fetchLogs()} ?disabled=${this._logsLoading}>
               ${this._logsLoading?`Loading...`:`Refresh`}
@@ -2039,7 +2039,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           </div>
         </div>
       </div>
-    `}};V([M()],X.prototype,`_searchQuery`,void 0),V([M()],X.prototype,`_phaseFilter`,void 0),V([M()],X.prototype,`_namespaceFilter`,void 0),V([M()],X.prototype,`_sortField`,void 0),V([M()],X.prototype,`_sortAsc`,void 0),V([M()],X.prototype,`_deleteConfirm`,void 0),V([M()],X.prototype,`_deleting`,void 0),V([M()],X.prototype,`_visibleColumns`,void 0),V([M()],X.prototype,`_columnMenuOpen`,void 0),V([M()],X.prototype,`_actionError`,void 0),V([M()],X.prototype,`_logsTarget`,void 0),V([M()],X.prototype,`_logsContainer`,void 0),V([M()],X.prototype,`_logsTail`,void 0),V([M()],X.prototype,`_logsPrevious`,void 0),V([M()],X.prototype,`_logsResult`,void 0),V([M()],X.prototype,`_logsLoading`,void 0),V([M()],X.prototype,`_logsError`,void 0),V([M()],X.prototype,`_logsCopied`,void 0),V([M()],X.prototype,`_logsWrap`,void 0),V([M()],X.prototype,`_logsAuto`,void 0),V([M()],X.prototype,`_logsQuery`,void 0),V([M()],X.prototype,`_detailTarget`,void 0),V([M()],X.prototype,`_detail`,void 0),V([M()],X.prototype,`_detailLoading`,void 0),V([M()],X.prototype,`_detailError`,void 0),X=V([A(`k8s-pods-table`)],X);var Rt=864e5;function zt(e){let t=Date.now();return e.not_after&&Date.parse(e.not_after)<t?`Expired`:e.ready?e.renewal_time&&Date.parse(e.renewal_time)<t-Rt?`Renewal Overdue`:`Ready`:`Not Ready`}function Bt(e){let t=Date.parse(e)-Date.now(),n=Math.abs(t)/1e3,r=n<3600?`${Math.floor(n/60)}m`:n<86400?`${Math.floor(n/3600)}h`:`${Math.floor(n/86400)}d`;return t>=0?`in ${r}`:`${r} ago`}var Vt=[`Ingress`,`HTTPRoute`,`Certificate`,`LoadBalancer`,`NodePort`,`ClusterIP`,`ExternalName`],Z=class extends H{constructor(...e){super(...e),this._services=null,this._httproutes=null,this._certificates=null,this._ingressError=null,this._servicesError=null,this._httprouteError=null,this._certificateError=null,this._searchQuery=``,this._typeFilter=`all`,this.tab=`network`,this.loadErrorFallback=`Failed to load network data`}readQuery(){this._searchQuery=z(`search`)??``,this._typeFilter=B(z(`type`),[`all`,`Services`,...Vt],`all`)}willUpdate(e){(e.has(`_typeFilter`)||e.has(`_searchQuery`))&&this._syncQuery({search:this._searchQuery,type:this._typeFilter===`all`?``:this._typeFilter})}hasData(){return this._data!==null||this._services!==null||this._httproutes!==null||this._certificates!==null}async fetchData(){let[e,t,n,r]=await Promise.allSettled([this.hass.callWS({type:`kubernetes/ingresses/list`}),this.hass.callWS({type:`kubernetes/services/list`}),this.hass.callWS({type:`kubernetes/httproutes/list`}),this.hass.callWS({type:`kubernetes/certificates/list`})]);if(e.status===`fulfilled`?(this._data=e.value,this._ingressError=null):this._ingressError=L(e.reason,`Failed to load ingress data`),t.status===`fulfilled`?(this._services=t.value,this._servicesError=null):this._servicesError=L(t.reason,`Failed to load service data`),n.status===`fulfilled`?(this._httproutes=n.value,this._httprouteError=null):this._httprouteError=L(n.reason,`Failed to load HTTPRoute data`),r.status===`fulfilled`?(this._certificates=r.value,this._certificateError=null):this._certificateError=L(r.reason,`Failed to load certificate data`),e.status===`rejected`&&this._servicesError&&this._httprouteError&&this._certificateError)throw e.reason}_getFilteredIngresses(e){if(!this._searchQuery)return e;let t=this._searchQuery.toLowerCase();return e.filter(e=>e.name.toLowerCase().includes(t)||e.namespace.toLowerCase().includes(t)||e.rules.some(e=>(e.host||``).toLowerCase().includes(t)))}_getFilteredServices(e){let t=e;if(this._typeFilter!==`all`&&this._typeFilter!==`Services`&&this._typeFilter!==`Ingress`&&this._typeFilter!==`HTTPRoute`&&this._typeFilter!==`Certificate`&&(t=t.filter(e=>e.type===this._typeFilter)),this._searchQuery){let e=this._searchQuery.toLowerCase();t=t.filter(t=>t.name.toLowerCase().includes(e)||t.namespace.toLowerCase().includes(e)||t.external_ips.some(t=>t.toLowerCase().includes(e)))}return t}_getFilteredHTTPRoutes(e){if(!this._searchQuery)return e;let t=this._searchQuery.toLowerCase();return e.filter(e=>e.name.toLowerCase().includes(t)||e.namespace.toLowerCase().includes(t)||e.hostnames.some(e=>e.toLowerCase().includes(t)))}_getFilteredCertificates(e){if(!this._searchQuery)return e;let t=this._searchQuery.toLowerCase();return e.filter(e=>e.name.toLowerCase().includes(t)||e.namespace.toLowerCase().includes(t)||e.dns_names.some(e=>e.toLowerCase().includes(t)))}_gatewaysOf(e){return[...new Set(e.parent_refs.map(e=>e.name))].filter(Boolean).join(`, `)||`—`}_backendsOf(e){let t=e.rules.flatMap(e=>e.backend_refs.map(e=>e.name));return[...new Set(t)].filter(Boolean).join(`, `)||`—`}_services_of(e){return[...new Set(e.rules.map(e=>e.service_name))].filter(Boolean).join(`, `)}_hasTls(e){return e.tls_hosts.length>0||e.urls.some(e=>e.startsWith(`https://`))}_formatPort(e){let t=e.target_port!=null&&String(e.target_port)!==String(e.port)?`→${e.target_port}`:``,n=e.node_port?` (node ${e.node_port})`:``;return`${e.port}${t}/${e.protocol}${n}`}static{this.styles=[U,G,K,ot,W,o`
+    `}};V([j()],X.prototype,`_searchQuery`,void 0),V([j()],X.prototype,`_phaseFilter`,void 0),V([j()],X.prototype,`_namespaceFilter`,void 0),V([j()],X.prototype,`_sortField`,void 0),V([j()],X.prototype,`_sortAsc`,void 0),V([j()],X.prototype,`_deleteConfirm`,void 0),V([j()],X.prototype,`_deleting`,void 0),V([j()],X.prototype,`_visibleColumns`,void 0),V([j()],X.prototype,`_columnMenuOpen`,void 0),V([j()],X.prototype,`_actionError`,void 0),V([j()],X.prototype,`_logsTarget`,void 0),V([j()],X.prototype,`_logsContainer`,void 0),V([j()],X.prototype,`_logsTail`,void 0),V([j()],X.prototype,`_logsPrevious`,void 0),V([j()],X.prototype,`_logsResult`,void 0),V([j()],X.prototype,`_logsLoading`,void 0),V([j()],X.prototype,`_logsError`,void 0),V([j()],X.prototype,`_logsCopied`,void 0),V([j()],X.prototype,`_logsWrap`,void 0),V([j()],X.prototype,`_logsAuto`,void 0),V([j()],X.prototype,`_logsQuery`,void 0),V([j()],X.prototype,`_detailTarget`,void 0),V([j()],X.prototype,`_detail`,void 0),V([j()],X.prototype,`_detailLoading`,void 0),V([j()],X.prototype,`_detailError`,void 0),X=V([k(`k8s-pods-table`)],X);var Rt=864e5;function zt(e){let t=Date.now();return e.not_after&&Date.parse(e.not_after)<t?`Expired`:e.ready?e.renewal_time&&Date.parse(e.renewal_time)<t-Rt?`Renewal Overdue`:`Ready`:`Not Ready`}function Bt(e){let t=Date.parse(e)-Date.now(),n=Math.abs(t)/1e3,r=n<3600?`${Math.floor(n/60)}m`:n<86400?`${Math.floor(n/3600)}h`:`${Math.floor(n/86400)}d`;return t>=0?`in ${r}`:`${r} ago`}var Vt=[`Ingress`,`HTTPRoute`,`Certificate`,`LoadBalancer`,`NodePort`,`ClusterIP`,`ExternalName`],Z=class extends H{constructor(...e){super(...e),this._services=null,this._httproutes=null,this._certificates=null,this._ingressError=null,this._servicesError=null,this._httprouteError=null,this._certificateError=null,this._searchQuery=``,this._typeFilter=`all`,this.tab=`network`,this.loadErrorFallback=`Failed to load network data`}readQuery(){this._searchQuery=z(`search`)??``,this._typeFilter=B(z(`type`),[`all`,`Services`,...Vt],`all`)}willUpdate(e){(e.has(`_typeFilter`)||e.has(`_searchQuery`))&&this._syncQuery({search:this._searchQuery,type:this._typeFilter===`all`?``:this._typeFilter})}hasData(){return this._data!==null||this._services!==null||this._httproutes!==null||this._certificates!==null}async fetchData(){let[e,t,n,r]=await Promise.allSettled([this.hass.callWS({type:`kubernetes/ingresses/list`}),this.hass.callWS({type:`kubernetes/services/list`}),this.hass.callWS({type:`kubernetes/httproutes/list`}),this.hass.callWS({type:`kubernetes/certificates/list`})]);if(e.status===`fulfilled`?(this._data=e.value,this._ingressError=null):this._ingressError=I(e.reason,`Failed to load ingress data`),t.status===`fulfilled`?(this._services=t.value,this._servicesError=null):this._servicesError=I(t.reason,`Failed to load service data`),n.status===`fulfilled`?(this._httproutes=n.value,this._httprouteError=null):this._httprouteError=I(n.reason,`Failed to load HTTPRoute data`),r.status===`fulfilled`?(this._certificates=r.value,this._certificateError=null):this._certificateError=I(r.reason,`Failed to load certificate data`),e.status===`rejected`&&this._servicesError&&this._httprouteError&&this._certificateError)throw e.reason}_getFilteredIngresses(e){if(!this._searchQuery)return e;let t=this._searchQuery.toLowerCase();return e.filter(e=>e.name.toLowerCase().includes(t)||e.namespace.toLowerCase().includes(t)||e.rules.some(e=>(e.host||``).toLowerCase().includes(t)))}_getFilteredServices(e){let t=e;if(this._typeFilter!==`all`&&this._typeFilter!==`Services`&&this._typeFilter!==`Ingress`&&this._typeFilter!==`HTTPRoute`&&this._typeFilter!==`Certificate`&&(t=t.filter(e=>e.type===this._typeFilter)),this._searchQuery){let e=this._searchQuery.toLowerCase();t=t.filter(t=>t.name.toLowerCase().includes(e)||t.namespace.toLowerCase().includes(e)||t.external_ips.some(t=>t.toLowerCase().includes(e)))}return t}_getFilteredHTTPRoutes(e){if(!this._searchQuery)return e;let t=this._searchQuery.toLowerCase();return e.filter(e=>e.name.toLowerCase().includes(t)||e.namespace.toLowerCase().includes(t)||e.hostnames.some(e=>e.toLowerCase().includes(t)))}_getFilteredCertificates(e){if(!this._searchQuery)return e;let t=this._searchQuery.toLowerCase();return e.filter(e=>e.name.toLowerCase().includes(t)||e.namespace.toLowerCase().includes(t)||e.dns_names.some(e=>e.toLowerCase().includes(t)))}_gatewaysOf(e){return[...new Set(e.parent_refs.map(e=>e.name))].filter(Boolean).join(`, `)||`—`}_backendsOf(e){let t=e.rules.flatMap(e=>e.backend_refs.map(e=>e.name));return[...new Set(t)].filter(Boolean).join(`, `)||`—`}_services_of(e){return[...new Set(e.rules.map(e=>e.service_name))].filter(Boolean).join(`, `)}_hasTls(e){return e.tls_hosts.length>0||e.urls.some(e=>e.startsWith(`https://`))}_formatPort(e){let t=e.target_port!=null&&String(e.target_port)!==String(e.port)?`→${e.target_port}`:``,n=e.node_port?` (node ${e.node_port})`:``;return`${e.port}${t}/${e.protocol}${n}`}static{this.styles=[U,G,K,q,W,o`
       /* stateStyles' .empty is 64px padding; network uses .empty for five
        in-section messages, where that much padding doubles up. */
       .empty {
@@ -2130,9 +2130,9 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
         background: rgba(var(--rgb-secondary-text-color, 114, 114, 114), 0.15);
         color: var(--secondary-text-color);
       }
-    `]}render(){let e=this.renderState(!1);if(e!==w)return e;let t=this._data?.clusters??[],n=this._services?.clusters??[],r=this._httproutes?.clusters??[],i=t.some(e=>e.ingresses.length>0),a=n.some(e=>e.services.length>0),o=r.some(e=>e.httproutes.length>0),s=this._certificates?.clusters??[],c=s.some(e=>e.certificates.length>0);return!this._ingressError&&!this._servicesError&&!this._httprouteError&&!this._certificateError&&!i&&!a&&!o&&!c?S`<div class="empty">
+    `]}render(){let e=this.renderState(!1);if(e!==C)return e;let t=this._data?.clusters??[],n=this._services?.clusters??[],r=this._httproutes?.clusters??[],i=t.some(e=>e.ingresses.length>0),a=n.some(e=>e.services.length>0),o=r.some(e=>e.httproutes.length>0),s=this._certificates?.clusters??[],c=s.some(e=>e.certificates.length>0);return!this._ingressError&&!this._servicesError&&!this._httprouteError&&!this._certificateError&&!i&&!a&&!o&&!c?x`<div class="empty">
         No ingresses, HTTPRoutes, certificates, or services found.
-      </div>`:S`
+      </div>`:x`
       ${this.renderStaleHint()}
       <div class="filters">
         <input
@@ -2149,37 +2149,37 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
         >
           <option value="all">All types</option>
           <option value="Services">Services</option>
-          ${Vt.map(e=>S`<option value=${e} ?selected=${e===this._typeFilter}>${e}</option>`)}
+          ${Vt.map(e=>x`<option value=${e} ?selected=${e===this._typeFilter}>${e}</option>`)}
         </select>
       </div>
 
-      ${this._typeFilter===`all`||this._typeFilter===`Ingress`?S`
+      ${this._typeFilter===`all`||this._typeFilter===`Ingress`?x`
               <h2 class="section-title">Ingresses</h2>
-              ${this._ingressError?this._renderInlineError(this._ingressError):i?t.map(e=>this._renderCluster(e)):S`<div class="empty">No ingresses found.</div>`}
-            `:w}
-      ${this._typeFilter===`HTTPRoute`||this._typeFilter===`all`&&(o||this._httprouteError)?S`
+              ${this._ingressError?this._renderInlineError(this._ingressError):i?t.map(e=>this._renderCluster(e)):x`<div class="empty">No ingresses found.</div>`}
+            `:C}
+      ${this._typeFilter===`HTTPRoute`||this._typeFilter===`all`&&(o||this._httprouteError)?x`
               <h2 class="section-title">HTTPRoutes</h2>
-              ${this._httprouteError?this._renderInlineError(this._httprouteError):o?r.map(e=>this._renderHTTPRouteCluster(e)):S`<div class="empty">No HTTPRoutes found.</div>`}
-            `:w}
-      ${this._typeFilter===`Certificate`||this._typeFilter===`all`&&(c||this._certificateError)?S`
+              ${this._httprouteError?this._renderInlineError(this._httprouteError):o?r.map(e=>this._renderHTTPRouteCluster(e)):x`<div class="empty">No HTTPRoutes found.</div>`}
+            `:C}
+      ${this._typeFilter===`Certificate`||this._typeFilter===`all`&&(c||this._certificateError)?x`
               <h2 class="section-title">Certificates</h2>
-              ${this._certificateError?this._renderInlineError(this._certificateError):c?s.map(e=>this._renderCertificateCluster(e)):S`<div class="empty">No certificates found.</div>`}
-            `:w}
-      ${this._typeFilter!==`Ingress`&&this._typeFilter!==`HTTPRoute`&&this._typeFilter!==`Certificate`?S`
+              ${this._certificateError?this._renderInlineError(this._certificateError):c?s.map(e=>this._renderCertificateCluster(e)):x`<div class="empty">No certificates found.</div>`}
+            `:C}
+      ${this._typeFilter!==`Ingress`&&this._typeFilter!==`HTTPRoute`&&this._typeFilter!==`Certificate`?x`
               <h2 class="section-title">Services</h2>
-              ${this._servicesError?this._renderInlineError(this._servicesError):a?n.map(e=>this._renderServiceCluster(e)):S`<div class="empty">No services found.</div>`}
-            `:w}
-    `}_renderInlineError(e){return S`
+              ${this._servicesError?this._renderInlineError(this._servicesError):a?n.map(e=>this._renderServiceCluster(e)):x`<div class="empty">No services found.</div>`}
+            `:C}
+    `}_renderInlineError(e){return x`
       <div class="inline-error">
         <ha-icon icon="mdi:alert-circle"></ha-icon>
         <span>${e}</span>
       </div>
-    `}_renderCluster(e){if(!e.ingresses.length)return w;let t=this._getFilteredIngresses(e.ingresses);return S`
+    `}_renderCluster(e){if(!e.ingresses.length)return C;let t=this._getFilteredIngresses(e.ingresses);return x`
       <div class="cluster-section">
-        ${this._data.clusters.length>1?S`<div class="cluster-name">${e.cluster_name}</div>`:w}
-        ${t.length===0?S`<div class="empty">No ingresses match your search.</div>`:this._renderTable(t)}
+        ${this._data.clusters.length>1?x`<div class="cluster-name">${e.cluster_name}</div>`:C}
+        ${t.length===0?x`<div class="empty">No ingresses match your search.</div>`:this._renderTable(t)}
       </div>
-    `}_renderTable(e){return S`
+    `}_renderTable(e){return x`
       <ha-card>
         <div class="table-wrapper">
           <table class="network-table">
@@ -2195,7 +2195,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
               </tr>
             </thead>
             <tbody>
-              ${e.map(e=>S`
+              ${e.map(e=>x`
                   <tr>
                     <td>${e.name}</td>
                     <td>${e.namespace}</td>
@@ -2203,19 +2203,19 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                     <td>${this._renderUrls(e.urls)}</td>
                     <td>${this._services_of(e)||`—`}</td>
                     <td>${this._renderTlsBadge(e)}</td>
-                    <td>${F(e.creation_timestamp)}</td>
+                    <td>${P(e.creation_timestamp)}</td>
                   </tr>
                 `)}
             </tbody>
           </table>
         </div>
       </ha-card>
-    `}_renderHTTPRouteCluster(e){if(!e.httproutes.length)return w;let t=this._getFilteredHTTPRoutes(e.httproutes);return S`
+    `}_renderHTTPRouteCluster(e){if(!e.httproutes.length)return C;let t=this._getFilteredHTTPRoutes(e.httproutes);return x`
       <div class="cluster-section">
-        ${this._httproutes.clusters.length>1?S`<div class="cluster-name">${e.cluster_name}</div>`:w}
-        ${t.length===0?S`<div class="empty">No HTTPRoutes match your search.</div>`:this._renderHTTPRoutesTable(t)}
+        ${this._httproutes.clusters.length>1?x`<div class="cluster-name">${e.cluster_name}</div>`:C}
+        ${t.length===0?x`<div class="empty">No HTTPRoutes match your search.</div>`:this._renderHTTPRoutesTable(t)}
       </div>
-    `}_renderHTTPRoutesTable(e){return S`
+    `}_renderHTTPRoutesTable(e){return x`
       <ha-card>
         <div class="table-wrapper">
           <table class="network-table">
@@ -2231,7 +2231,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
               </tr>
             </thead>
             <tbody>
-              ${e.map(e=>S`
+              ${e.map(e=>x`
                   <tr>
                     <td>${e.name}</td>
                     <td>${e.namespace}</td>
@@ -2239,19 +2239,19 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                     <td>${this._gatewaysOf(e)}</td>
                     <td>${this._backendsOf(e)}</td>
                     <td>${this._renderHTTPRouteStatusBadge(e)}</td>
-                    <td>${F(e.creation_timestamp)}</td>
+                    <td>${P(e.creation_timestamp)}</td>
                   </tr>
                 `)}
             </tbody>
           </table>
         </div>
       </ha-card>
-    `}_renderHTTPRouteStatusBadge(e){return e.accepted&&e.resolved_refs?S`<span class="badge badge-ready">Accepted</span>`:S`<span class="badge badge-pending">Not Ready</span>`}_renderCertificateCluster(e){if(!e.certificates.length)return w;let t=this._getFilteredCertificates(e.certificates);return S`
+    `}_renderHTTPRouteStatusBadge(e){return e.accepted&&e.resolved_refs?x`<span class="badge badge-ready">Accepted</span>`:x`<span class="badge badge-pending">Not Ready</span>`}_renderCertificateCluster(e){if(!e.certificates.length)return C;let t=this._getFilteredCertificates(e.certificates);return x`
       <div class="cluster-section">
-        ${this._certificates.clusters.length>1?S`<div class="cluster-name">${e.cluster_name}</div>`:w}
-        ${t.length===0?S`<div class="empty">No certificates match your search.</div>`:this._renderCertificatesTable(t)}
+        ${this._certificates.clusters.length>1?x`<div class="cluster-name">${e.cluster_name}</div>`:C}
+        ${t.length===0?x`<div class="empty">No certificates match your search.</div>`:this._renderCertificatesTable(t)}
       </div>
-    `}_renderCertificatesTable(e){return S`
+    `}_renderCertificatesTable(e){return x`
       <ha-card>
         <div class="table-wrapper">
           <table class="network-table">
@@ -2266,16 +2266,16 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
               </tr>
             </thead>
             <tbody>
-              ${e.map(e=>S`
+              ${e.map(e=>x`
                   <tr>
                     <td>${e.name}</td>
                     <td>${e.namespace}</td>
                     <td>
-                      ${e.dns_names.length?e.dns_names.map(e=>S`<div>${e}</div>`):`—`}
+                      ${e.dns_names.length?e.dns_names.map(e=>x`<div>${e}</div>`):`—`}
                     </td>
                     <td>${e.issuer_kind}/${e.issuer_name||`—`}</td>
                     <td>
-                      ${e.not_after?S`<div>${Bt(e.not_after)}</div>
+                      ${e.not_after?x`<div>${Bt(e.not_after)}</div>
                               <div class="secondary">
                                 ${new Date(e.not_after).toLocaleString()}
                               </div>`:`—`}
@@ -2287,14 +2287,14 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           </table>
         </div>
       </ha-card>
-    `}_renderCertificateStatusBadge(e){let t=zt(e);return t===`Ready`?S`<span class="badge badge-ready">Ready</span>`:S`<span class="badge badge-failed" title=${e.message??``}
+    `}_renderCertificateStatusBadge(e){let t=zt(e);return t===`Ready`?x`<span class="badge badge-ready">Ready</span>`:x`<span class="badge badge-failed" title=${e.message??``}
           >${t}</span
-        >`}_renderServiceCluster(e){if(!e.services.length)return w;let t=this._getFilteredServices(e.services);return S`
+        >`}_renderServiceCluster(e){if(!e.services.length)return C;let t=this._getFilteredServices(e.services);return x`
       <div class="cluster-section">
-        ${this._services.clusters.length>1?S`<div class="cluster-name">${e.cluster_name}</div>`:w}
-        ${t.length===0?S`<div class="empty">No services match your filters.</div>`:this._renderServicesTable(t)}
+        ${this._services.clusters.length>1?x`<div class="cluster-name">${e.cluster_name}</div>`:C}
+        ${t.length===0?x`<div class="empty">No services match your filters.</div>`:this._renderServicesTable(t)}
       </div>
-    `}_renderServicesTable(e){return S`
+    `}_renderServicesTable(e){return x`
       <ha-card>
         <div class="table-wrapper">
           <table class="network-table">
@@ -2310,7 +2310,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
               </tr>
             </thead>
             <tbody>
-              ${e.map(e=>S`
+              ${e.map(e=>x`
                   <tr>
                     <td>${e.name}</td>
                     <td>${e.namespace}</td>
@@ -2322,20 +2322,99 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                     <td class="mono">${e.cluster_ip||`—`}</td>
                     <td>${this._renderExternal(e)}</td>
                     <td class="mono">
-                      ${e.ports.length?e.ports.map(e=>S`<div>${this._formatPort(e)}</div>`):`—`}
+                      ${e.ports.length?e.ports.map(e=>x`<div>${this._formatPort(e)}</div>`):`—`}
                     </td>
-                    <td>${F(e.creation_timestamp)}</td>
+                    <td>${P(e.creation_timestamp)}</td>
                   </tr>
                 `)}
             </tbody>
           </table>
         </div>
       </ha-card>
-    `}_renderExternal(e){return e.urls.length?this._renderUrls(e.urls):e.external_ips.length?e.external_ips.map(e=>S`<div class="mono">${e}</div>`):`—`}_renderUrls(e){return e.length?e.map(e=>S`
+    `}_renderExternal(e){return e.urls.length?this._renderUrls(e.urls):e.external_ips.length?e.external_ips.map(e=>x`<div class="mono">${e}</div>`):`—`}_renderUrls(e){return e.length?e.map(e=>x`
         <a class="url-link" href=${e} target="_blank" rel="noopener noreferrer"
           >${e}</a
         >
-      `):`—`}_renderTlsBadge(e){return this._hasTls(e)?S`<span class="badge badge-tls">TLS</span>`:S`<span class="badge badge-plain">HTTP</span>`}};V([M()],Z.prototype,`_services`,void 0),V([M()],Z.prototype,`_httproutes`,void 0),V([M()],Z.prototype,`_certificates`,void 0),V([M()],Z.prototype,`_ingressError`,void 0),V([M()],Z.prototype,`_servicesError`,void 0),V([M()],Z.prototype,`_httprouteError`,void 0),V([M()],Z.prototype,`_certificateError`,void 0),V([M()],Z.prototype,`_searchQuery`,void 0),V([M()],Z.prototype,`_typeFilter`,void 0),Z=V([A(`k8s-network`)],Z);var Ht={Complete:`complete`,Failed:`failed`,Retrying:`degraded`,Running:`running`,Suspended:`suspended`,Pending:`pending`},Ut={healthy:{badgeClass:`badge-healthy`,label:`Healthy`},degraded:{badgeClass:`badge-degraded`,label:`Degraded`},stopped:{badgeClass:`badge-stopped`,label:`Stopped`}},Wt={deployment:{category:`deployments`,icon:`mdi:rocket-launch`,label:`Deployments`,emptyLabel:`deployments`,readyField:`available_replicas`,actionPrefix:`deploy_`,workloadType:`Deployment`},statefulset:{category:`statefulsets`,icon:`mdi:database`,label:`StatefulSets`,emptyLabel:`statefulsets`,readyField:`ready_replicas`,actionPrefix:`sts_`,workloadType:`StatefulSet`}},Gt=[`all`,`deployments`,`statefulsets`,`daemonsets`,`cronjobs`,`jobs`],Kt=[`all`,`healthy`,`degraded`,`stopped`],Q=class extends H{constructor(...e){super(...e),this._namespaceFilter=`all`,this._categoryFilter=`all`,this._statusFilter=`all`,this._searchQuery=``,this.tab=`workloads`,this._actionInProgress=/* @__PURE__ */ new Set,this._actionError=null,this._jobDeleteConfirm=null,this._deletingJob=!1,this._collapsedCategories=/* @__PURE__ */ new Set,this._scaleTarget=null,this._scaleValue=0,this._scaling=!1,this._detailTarget=null,this._detail=null,this._detailLoading=!1,this._detailError=null,this._detailRequest=0,this.loadErrorFallback=`Failed to load workloads data`}readQuery(){this._namespaceFilter=z(`namespace`)||`all`,this._categoryFilter=B(z(`category`),Gt,`all`),this._statusFilter=B(z(`status`),Kt,`all`),this._searchQuery=z(`search`)??``}willUpdate(e){if(this._data&&this._namespaceFilter!==`all`){let e=this._data.clusters.flatMap(e=>this._getNamespaces(e));e.length&&!e.includes(this._namespaceFilter)&&(this._namespaceFilter=`all`)}(e.has(`_namespaceFilter`)||e.has(`_categoryFilter`)||e.has(`_statusFilter`)||e.has(`_searchQuery`))&&this._syncQuery({search:this._searchQuery,namespace:this._namespaceFilter===`all`?``:this._namespaceFilter,category:this._categoryFilter===`all`?``:this._categoryFilter,status:this._statusFilter===`all`?``:this._statusFilter})}async fetchData(){let e=await this.hass.callWS({type:`kubernetes/workloads/list`});this._data=e}_getNamespaces(e){let t=/* @__PURE__ */ new Set;for(let n of e.deployments)t.add(n.namespace);for(let n of e.statefulsets)t.add(n.namespace);for(let n of e.daemonsets)t.add(n.namespace);for(let n of e.cronjobs)t.add(n.namespace);for(let n of e.jobs)t.add(n.namespace);return[...t].sort()}_toggleCategory(e){this._collapsedCategories=I(this._collapsedCategories,e)}_handleCategoryKeydown(e,t){(e.key===`Enter`||e.key===` `)&&(e.preventDefault(),this._toggleCategory(t))}_matchesNamespace(e){return this._namespaceFilter===`all`||e===this._namespaceFilter}_matchesSearch(e){return!this._searchQuery||e.toLowerCase().includes(this._searchQuery.toLowerCase())}_formatAgo(e){let t=F(e);return t===`N/A`?t:`${t} ago`}async _runAction(e,t){let n=new Set(this._actionInProgress);n.add(e),this._actionInProgress=n;try{await t()}catch(e){let t=L(e,`Action failed`);this._actionError=`Action failed: ${t}`,console.error(`[k8s-workloads] Action failed:`,e)}finally{let t=new Set(this._actionInProgress);t.delete(e),this._actionInProgress=t}}_callService(e,t,n){return this._runAction(n,async()=>{await this.hass.callService(`kubernetes`,e,t),this._scheduleReload(2e3)})}_setCronJobSuspend(e,t,n,r){return this._runAction(r,async()=>{await this.hass.callWS({type:`kubernetes/cronjobs/suspend`,entry_id:e,cronjob_name:t.name,namespace:t.namespace,suspend:n}),await this._loadData()})}static{this.styles=[mt,U,G,K,at,W,xt,o`
+      `):`—`}_renderTlsBadge(e){return this._hasTls(e)?x`<span class="badge badge-tls">TLS</span>`:x`<span class="badge badge-plain">HTTP</span>`}};V([j()],Z.prototype,`_services`,void 0),V([j()],Z.prototype,`_httproutes`,void 0),V([j()],Z.prototype,`_certificates`,void 0),V([j()],Z.prototype,`_ingressError`,void 0),V([j()],Z.prototype,`_servicesError`,void 0),V([j()],Z.prototype,`_httprouteError`,void 0),V([j()],Z.prototype,`_certificateError`,void 0),V([j()],Z.prototype,`_searchQuery`,void 0),V([j()],Z.prototype,`_typeFilter`,void 0),Z=V([k(`k8s-network`)],Z);var Ht={Pod:`/pods`,Deployment:`/workloads`,StatefulSet:`/workloads`,DaemonSet:`/workloads`,CronJob:`/workloads`,Job:`/workloads`,Node:`/nodes`},Ut=class extends H{constructor(...e){super(...e),this._searchQuery=``,this._namespaceFilter=`all`,this.tab=`events`,this.subscribe=!1,this.loadErrorFallback=`Failed to load events`}readQuery(){this._searchQuery=z(`search`)??``,this._namespaceFilter=z(`namespace`)||`all`}willUpdate(e){if(this._data&&this._namespaceFilter!==`all`){let e=this._namespaces();e.length&&!e.includes(this._namespaceFilter)&&(this._namespaceFilter=`all`)}(e.has(`_searchQuery`)||e.has(`_namespaceFilter`))&&this._syncQuery({search:this._searchQuery,namespace:this._namespaceFilter===`all`?``:this._namespaceFilter})}async fetchData(){this._data=await this.hass.callWS({type:`kubernetes/events/list`})}_namespaces(){let e=this._data.clusters.flatMap(e=>e.events.map(e=>e.namespace));return[...new Set(e.filter(e=>!!e))].sort()}_filtered(e){let t=this._searchQuery.toLowerCase();return e.filter(e=>(this._namespaceFilter===`all`||e.namespace===this._namespaceFilter)&&(!t||[e.namespace,e.kind,e.name,e.reason,e.message].some(e=>(e??``).toLowerCase().includes(t))))}_renderObject(e){let t=`${e.kind??`?`}/${e.name??`?`}`,n=e.kind?Ht[e.kind]:void 0;if(!n||!e.name)return t;let r=()=>L(`${this.prefix}${R(n,e.name)}`);return x`<span
+      class="object-link"
+      role="button"
+      tabindex="0"
+      @click=${r}
+      @keydown=${e=>{(e.key===`Enter`||e.key===` `)&&(e.preventDefault(),r())}}
+      >${t}</span
+    >`}_renderCluster(e,t){let n=this._filtered(e.events),r;return r=e.events_error===`forbidden`?x`<div class="inline-error events-forbidden">
+        The integration's ServiceAccount needs <code>list</code> on
+        <code>events</code> — see the
+        <a href=${_t} target="_blank" rel="noreferrer">RBAC docs</a>.
+      </div>`:e.events_error?x`<div class="inline-error">Failed to load events.</div>`:n.length?x`<ha-card>
+        <div class="table-wrapper">
+          <table class="detail-table events-table">
+            <thead>
+              <tr>
+                <th>Namespace</th>
+                <th>Object</th>
+                <th>Reason</th>
+                <th>Age</th>
+                <th>Count</th>
+                <th>Message</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${n.map(e=>x`
+                  <tr>
+                    <td>${e.namespace??`-`}</td>
+                    <td>${this._renderObject(e)}</td>
+                    <td class="event-warning">${e.reason??`-`}</td>
+                    <td>${e.timestamp?P(e.timestamp):`-`}</td>
+                    <td>${e.count}</td>
+                    <td class="detail-message">${e.message??``}</td>
+                  </tr>
+                `)}
+            </tbody>
+          </table>
+        </div>
+      </ha-card>`:x`<div class="detail-note">
+        ${e.events.length?`No warning events match the filters.`:`No warning events.`}
+      </div>`,x`<div class="cluster-section">
+      ${t?x`<div class="cluster-name">${e.cluster_name}</div>`:C}
+      ${r}
+    </div>`}static{this.styles=[U,G,q,W,bt,o`
+      .events-table td {
+        padding: 8px 12px;
+      }
+
+      .object-link {
+        cursor: pointer;
+        color: var(--primary-color);
+      }
+
+      .object-link:hover,
+      .object-link:focus-visible {
+        text-decoration: underline;
+      }
+    `]}render(){let e=this.renderState(!this._data?.clusters.length);if(e!==C)return e;let t=this._data.clusters;return x`
+      ${this.renderStaleHint()}
+      <div class="filters">
+        <input
+          class="search-input"
+          type="text"
+          placeholder="Search events…"
+          .value=${this._searchQuery}
+          @input=${e=>this._searchQuery=e.target.value}
+        />
+        <select
+          class="filter-select"
+          .value=${this._namespaceFilter}
+          @change=${e=>{this._namespaceFilter=e.target.value}}
+        >
+          <option value="all">All namespaces</option>
+          ${this._namespaces().map(e=>x`<option value=${e} ?selected=${e===this._namespaceFilter}>
+                ${e}
+              </option>`)}
+        </select>
+      </div>
+      ${t.map(e=>this._renderCluster(e,t.length>1))}
+    `}};V([j()],Ut.prototype,`_searchQuery`,void 0),V([j()],Ut.prototype,`_namespaceFilter`,void 0),Ut=V([k(`k8s-events`)],Ut);var Wt={Complete:`complete`,Failed:`failed`,Retrying:`degraded`,Running:`running`,Suspended:`suspended`,Pending:`pending`},Gt={healthy:{badgeClass:`badge-healthy`,label:`Healthy`},degraded:{badgeClass:`badge-degraded`,label:`Degraded`},stopped:{badgeClass:`badge-stopped`,label:`Stopped`}},Kt={deployment:{category:`deployments`,icon:`mdi:rocket-launch`,label:`Deployments`,emptyLabel:`deployments`,readyField:`available_replicas`,actionPrefix:`deploy_`,workloadType:`Deployment`},statefulset:{category:`statefulsets`,icon:`mdi:database`,label:`StatefulSets`,emptyLabel:`statefulsets`,readyField:`ready_replicas`,actionPrefix:`sts_`,workloadType:`StatefulSet`}},qt=[`all`,`deployments`,`statefulsets`,`daemonsets`,`cronjobs`,`jobs`],Jt=[`all`,`healthy`,`degraded`,`stopped`],Q=class extends H{constructor(...e){super(...e),this._namespaceFilter=`all`,this._categoryFilter=`all`,this._statusFilter=`all`,this._searchQuery=``,this.tab=`workloads`,this._actionInProgress=/* @__PURE__ */ new Set,this._actionError=null,this._jobDeleteConfirm=null,this._deletingJob=!1,this._collapsedCategories=/* @__PURE__ */ new Set,this._scaleTarget=null,this._scaleValue=0,this._scaling=!1,this._detailTarget=null,this._detail=null,this._detailLoading=!1,this._detailError=null,this._detailRequest=0,this.loadErrorFallback=`Failed to load workloads data`}readQuery(){this._namespaceFilter=z(`namespace`)||`all`,this._categoryFilter=B(z(`category`),qt,`all`),this._statusFilter=B(z(`status`),Jt,`all`),this._searchQuery=z(`search`)??``}willUpdate(e){if(this._data&&this._namespaceFilter!==`all`){let e=this._data.clusters.flatMap(e=>this._getNamespaces(e));e.length&&!e.includes(this._namespaceFilter)&&(this._namespaceFilter=`all`)}(e.has(`_namespaceFilter`)||e.has(`_categoryFilter`)||e.has(`_statusFilter`)||e.has(`_searchQuery`))&&this._syncQuery({search:this._searchQuery,namespace:this._namespaceFilter===`all`?``:this._namespaceFilter,category:this._categoryFilter===`all`?``:this._categoryFilter,status:this._statusFilter===`all`?``:this._statusFilter})}async fetchData(){let e=await this.hass.callWS({type:`kubernetes/workloads/list`});this._data=e}_getNamespaces(e){let t=/* @__PURE__ */ new Set;for(let n of e.deployments)t.add(n.namespace);for(let n of e.statefulsets)t.add(n.namespace);for(let n of e.daemonsets)t.add(n.namespace);for(let n of e.cronjobs)t.add(n.namespace);for(let n of e.jobs)t.add(n.namespace);return[...t].sort()}_toggleCategory(e){this._collapsedCategories=F(this._collapsedCategories,e)}_handleCategoryKeydown(e,t){(e.key===`Enter`||e.key===` `)&&(e.preventDefault(),this._toggleCategory(t))}_matchesNamespace(e){return this._namespaceFilter===`all`||e===this._namespaceFilter}_matchesSearch(e){return!this._searchQuery||e.toLowerCase().includes(this._searchQuery.toLowerCase())}_formatAgo(e){let t=P(e);return t===`N/A`?t:`${t} ago`}async _runAction(e,t){let n=new Set(this._actionInProgress);n.add(e),this._actionInProgress=n;try{await t()}catch(e){let t=I(e,`Action failed`);this._actionError=`Action failed: ${t}`,console.error(`[k8s-workloads] Action failed:`,e)}finally{let t=new Set(this._actionInProgress);t.delete(e),this._actionInProgress=t}}_callService(e,t,n){return this._runAction(n,async()=>{await this.hass.callService(`kubernetes`,e,t),this._scheduleReload(2e3)})}_setCronJobSuspend(e,t,n,r){return this._runAction(r,async()=>{await this.hass.callWS({type:`kubernetes/cronjobs/suspend`,entry_id:e,cronjob_name:t.name,namespace:t.namespace,suspend:n}),await this._loadData()})}static{this.styles=[pt,U,G,K,at,W,bt,o`
       .category-section {
         margin-bottom: 20px;
       }
@@ -2540,9 +2619,9 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           display: none;
         }
       }
-    `]}render(){let e=this.renderState(!this._data?.clusters.length);return e===w?S`
+    `]}render(){let e=this.renderState(!this._data?.clusters.length);return e===C?x`
       ${this.renderStaleHint()}
-      ${this._actionError?S`
+      ${this._actionError?x`
               <div class="action-error">
                 <span>${this._actionError}</span>
                 <button
@@ -2553,13 +2632,13 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
-            `:w}
+            `:C}
       ${this._renderFilters()}
       ${this._data.clusters.map(e=>this._renderCluster(e))}
-      ${this._jobDeleteConfirm?this._renderJobDeleteDialog():w}
-      ${this._scaleTarget?this._renderScaleDialog():w}
-      ${this._detailTarget?this._renderDetailDialog():w}
-    `:e}_renderFilters(){let e=[...new Set(this._data.clusters.flatMap(e=>this._getNamespaces(e)))].sort();return S`
+      ${this._jobDeleteConfirm?this._renderJobDeleteDialog():C}
+      ${this._scaleTarget?this._renderScaleDialog():C}
+      ${this._detailTarget?this._renderDetailDialog():C}
+    `:e}_renderFilters(){let e=[...new Set(this._data.clusters.flatMap(e=>this._getNamespaces(e)))].sort();return x`
       <div class="filters">
         <input
           class="search-input"
@@ -2575,7 +2654,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           @change=${e=>{this._namespaceFilter=e.target.value}}
         >
           <option value="all">All namespaces</option>
-          ${e.map(e=>S`<option value=${e} ?selected=${e===this._namespaceFilter}>${e}</option>`)}
+          ${e.map(e=>x`<option value=${e} ?selected=${e===this._namespaceFilter}>${e}</option>`)}
         </select>
 
         <select
@@ -2591,7 +2670,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           <option value="jobs">Jobs</option>
         </select>
 
-        ${Kt.map(e=>S`
+        ${Jt.map(e=>x`
             <button
               class="filter-chip"
               ?active=${this._statusFilter===e}
@@ -2601,13 +2680,13 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             </button>
           `)}
       </div>
-    `}_renderCluster(e){let t=[this._shouldShowCategory(`deployments`)?this._renderReplicaCategory(`deployment`,e.deployments,e.entry_id,e.metrics_available):w,this._shouldShowCategory(`statefulsets`)?this._renderReplicaCategory(`statefulset`,e.statefulsets,e.entry_id,e.metrics_available):w,this._shouldShowCategory(`daemonsets`)?this._renderDaemonSets(e.daemonsets,e.entry_id,e.metrics_available):w,this._shouldShowCategory(`cronjobs`)?this._renderCronJobs(e.cronjobs,e.entry_id):w,this._shouldShowCategory(`jobs`)?this._renderJobs(e.entry_id,e.jobs):w],n=this._categoryFilter===`all`&&t.every(e=>e===w);return S`
+    `}_renderCluster(e){let t=[this._shouldShowCategory(`deployments`)?this._renderReplicaCategory(`deployment`,e.deployments,e.entry_id,e.metrics_available):C,this._shouldShowCategory(`statefulsets`)?this._renderReplicaCategory(`statefulset`,e.statefulsets,e.entry_id,e.metrics_available):C,this._shouldShowCategory(`daemonsets`)?this._renderDaemonSets(e.daemonsets,e.entry_id,e.metrics_available):C,this._shouldShowCategory(`cronjobs`)?this._renderCronJobs(e.cronjobs,e.entry_id):C,this._shouldShowCategory(`jobs`)?this._renderJobs(e.entry_id,e.jobs):C],n=this._categoryFilter===`all`&&t.every(e=>e===C);return x`
       <div class="cluster-section">
-        ${this._data.clusters.length>1?S`<div class="cluster-name">${e.cluster_name}</div>`:w}
+        ${this._data.clusters.length>1?x`<div class="cluster-name">${e.cluster_name}</div>`:C}
         ${t}
-        ${n?S`<div class="empty">No workloads match your filters.</div>`:w}
+        ${n?x`<div class="empty">No workloads match your filters.</div>`:C}
       </div>
-    `}_shouldShowCategory(e){return this._categoryFilter===`all`||this._categoryFilter===e}_getReplicaStatus(e,t){return e.replicas===0?`stopped`:e.rollout_stalled||(e[Wt[t].readyField]||0)<e.replicas?`degraded`:`healthy`}_getDaemonSetStatus(e){return e.desired_number_scheduled===0?`stopped`:(e.number_available||0)<e.desired_number_scheduled?`degraded`:`healthy`}_matchesStatusFilter(e){return this._statusFilter===`all`||this._statusFilter===e}_renderReplicaCategory(e,t,n,r){let i=Wt[e],a=t.filter(t=>this._matchesNamespace(t.namespace)&&this._matchesSearch(t.name)&&this._matchesStatusFilter(this._getReplicaStatus(t,e)));return a.length===0&&this._categoryFilter!==`all`?S`<div class="empty">No ${i.emptyLabel} match your filters.</div>`:a.length===0?w:S`
+    `}_shouldShowCategory(e){return this._categoryFilter===`all`||this._categoryFilter===e}_getReplicaStatus(e,t){return e.replicas===0?`stopped`:e.rollout_stalled||(e[Kt[t].readyField]||0)<e.replicas?`degraded`:`healthy`}_getDaemonSetStatus(e){return e.desired_number_scheduled===0?`stopped`:(e.number_available||0)<e.desired_number_scheduled?`degraded`:`healthy`}_matchesStatusFilter(e){return this._statusFilter===`all`||this._statusFilter===e}_renderReplicaCategory(e,t,n,r){let i=Kt[e],a=t.filter(t=>this._matchesNamespace(t.namespace)&&this._matchesSearch(t.name)&&this._matchesStatusFilter(this._getReplicaStatus(t,e)));return a.length===0&&this._categoryFilter!==`all`?x`<div class="empty">No ${i.emptyLabel} match your filters.</div>`:a.length===0?C:x`
       <div class="category-section">
         <div
           class="category-header"
@@ -2625,18 +2704,18 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             ?data-collapsed=${this._collapsedCategories.has(i.category)}
           ></ha-icon>
         </div>
-        ${this._collapsedCategories.has(i.category)?w:a.map(t=>this._renderReplicaCard(e,t,n,r))}
+        ${this._collapsedCategories.has(i.category)?C:a.map(t=>this._renderReplicaCard(e,t,n,r))}
       </div>
-    `}_renderUsage(e,t){return e?S`<span class="replica-info usage">
-      ${tt(t.cpu_usage??0)} · ${nt(t.memory_usage??0)}
-    </span>`:w}_renderReplicaCard(e,t,n,r){let i=Wt[e],a=this._getReplicaStatus(t,e),o=`${i.actionPrefix}${t.namespace}_${t.name}`,s=this._actionInProgress.has(o),c=t[i.readyField]??0;return S`
+    `}_renderUsage(e,t){return e?x`<span class="replica-info usage">
+      ${nt(t.cpu_usage??0)} · ${rt(t.memory_usage??0)}
+    </span>`:C}_renderReplicaCard(e,t,n,r){let i=Kt[e],a=this._getReplicaStatus(t,e),o=`${i.actionPrefix}${t.namespace}_${t.name}`,s=this._actionInProgress.has(o),c=t[i.readyField]??0;return x`
       <ha-card class="workload-card">
         <div class="workload-row">
           <div class="workload-info">
             ${this._renderDetailLink(n,i.workloadType,t)}
             <div class="workload-namespace">${t.namespace}</div>
           </div>
-          ${P(this.hass)?S`<span
+          ${N(this.hass)?x`<span
                   class="replica-info scalable"
                   role="button"
                   tabindex="0"
@@ -2645,26 +2724,26 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                   @keydown=${e=>{(e.key===`Enter`||e.key===` `)&&(e.preventDefault(),this._openScaleDialog(n,t,i.workloadType))}}
                 >
                   ${c}/${t.replicas} ready
-                </span>`:S`<span class="replica-info">
+                </span>`:x`<span class="replica-info">
                   ${c}/${t.replicas} ready
                 </span>`}
           ${this._renderUsage(r,t)}
-          <span class="badge ${Ut[a].badgeClass}">
-            ${Ut[a].label}
+          <span class="badge ${Gt[a].badgeClass}">
+            ${Gt[a].label}
           </span>
-          ${t.rollout_stalled?S`<span
+          ${t.rollout_stalled?x`<span
                   class="badge badge-rollout-stalled"
                   title="Rollout stalled: ${t.rollout_reason??`unknown reason`}"
                   >Rollout stalled</span
-                >`:w}
-          ${t.hpa_managed?S`<span
+                >`:C}
+          ${t.hpa_managed?x`<span
                   class="badge badge-hpa"
                   title="Managed by HPA ${t.hpa_name} (${t.hpa_min_replicas}–${t.hpa_max_replicas} replicas)"
                   >HPA</span
-                >`:w}
+                >`:C}
           <div class="workload-actions">
-            ${P(this.hass)?S`
-                    ${t.replicas===0?S`
+            ${N(this.hass)?x`
+                    ${t.replicas===0?x`
                             <button
                               class="action-btn start"
                               title="Start (scale to 1)"
@@ -2673,7 +2752,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                             >
                               <ha-icon icon="mdi:play"></ha-icon>
                             </button>
-                          `:S`
+                          `:x`
                             <button
                               class="action-btn stop"
                               title="Stop (scale to 0)"
@@ -2691,11 +2770,11 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                     >
                       <ha-icon icon="mdi:restart"></ha-icon>
                     </button>
-                  `:w}
+                  `:C}
           </div>
         </div>
       </ha-card>
-    `}_renderDaemonSets(e,t,n){let r=e.filter(e=>this._matchesNamespace(e.namespace)&&this._matchesSearch(e.name)&&this._matchesStatusFilter(this._getDaemonSetStatus(e)));return r.length===0&&this._categoryFilter!==`all`?S`<div class="empty">No daemonsets match your filters.</div>`:r.length===0?w:S`
+    `}_renderDaemonSets(e,t,n){let r=e.filter(e=>this._matchesNamespace(e.namespace)&&this._matchesSearch(e.name)&&this._matchesStatusFilter(this._getDaemonSetStatus(e)));return r.length===0&&this._categoryFilter!==`all`?x`<div class="empty">No daemonsets match your filters.</div>`:r.length===0?C:x`
       <div class="category-section">
         <div
           class="category-header"
@@ -2713,9 +2792,9 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             ?data-collapsed=${this._collapsedCategories.has(`daemonsets`)}
           ></ha-icon>
         </div>
-        ${this._collapsedCategories.has(`daemonsets`)?w:r.map(e=>this._renderDaemonSetCard(e,t,n))}
+        ${this._collapsedCategories.has(`daemonsets`)?C:r.map(e=>this._renderDaemonSetCard(e,t,n))}
       </div>
-    `}_renderDaemonSetCard(e,t,n){let r=this._getDaemonSetStatus(e),i=`ds_${e.namespace}_${e.name}`,a=this._actionInProgress.has(i);return S`
+    `}_renderDaemonSetCard(e,t,n){let r=this._getDaemonSetStatus(e),i=`ds_${e.namespace}_${e.name}`,a=this._actionInProgress.has(i);return x`
       <ha-card class="workload-card">
         <div class="workload-row">
           <div class="workload-info">
@@ -2726,11 +2805,11 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             ${e.number_available??0}/${e.desired_number_scheduled} available
           </span>
           ${this._renderUsage(n,e)}
-          <span class="badge ${Ut[r].badgeClass}">
-            ${Ut[r].label}
+          <span class="badge ${Gt[r].badgeClass}">
+            ${Gt[r].label}
           </span>
           <div class="workload-actions">
-            ${P(this.hass)?S`
+            ${N(this.hass)?x`
                     <button
                       class="action-btn restart"
                       title="Rolling restart"
@@ -2739,11 +2818,11 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                     >
                       <ha-icon icon="mdi:restart"></ha-icon>
                     </button>
-                  `:w}
+                  `:C}
           </div>
         </div>
       </ha-card>
-    `}_renderCronJobs(e,t){let n=e.filter(e=>this._matchesNamespace(e.namespace)&&this._matchesSearch(e.name)),r=this._statusFilter===`all`?n:n.filter(e=>this._statusFilter===`stopped`?e.suspend:this._statusFilter===`healthy`&&!e.suspend);return r.length===0&&this._categoryFilter!==`all`?S`<div class="empty">No cronjobs match your filters.</div>`:r.length===0?w:S`
+    `}_renderCronJobs(e,t){let n=e.filter(e=>this._matchesNamespace(e.namespace)&&this._matchesSearch(e.name)),r=this._statusFilter===`all`?n:n.filter(e=>this._statusFilter===`stopped`?e.suspend:this._statusFilter===`healthy`&&!e.suspend);return r.length===0&&this._categoryFilter!==`all`?x`<div class="empty">No cronjobs match your filters.</div>`:r.length===0?C:x`
       <div class="category-section">
         <div
           class="category-header"
@@ -2761,9 +2840,9 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             ?data-collapsed=${this._collapsedCategories.has(`cronjobs`)}
           ></ha-icon>
         </div>
-        ${this._collapsedCategories.has(`cronjobs`)?w:r.map(e=>this._renderCronJobCard(e,t))}
+        ${this._collapsedCategories.has(`cronjobs`)?C:r.map(e=>this._renderCronJobCard(e,t))}
       </div>
-    `}_renderCronJobCard(e,t){let n=`cj_${e.namespace}_${e.name}`,r=this._actionInProgress.has(n);return S`
+    `}_renderCronJobCard(e,t){let n=`cj_${e.namespace}_${e.name}`,r=this._actionInProgress.has(n);return x`
       <ha-card class="workload-card">
         <div class="workload-row">
           <div class="workload-info">
@@ -2771,15 +2850,15 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             <div class="workload-namespace">${e.namespace}</div>
           </div>
           <span class="schedule-info">${e.schedule}</span>
-          ${e.active_jobs_count>0?S`<span class="badge badge-active"
+          ${e.active_jobs_count>0?x`<span class="badge badge-active"
                   >${e.active_jobs_count} active</span
-                >`:w}
-          ${e.suspend?S`<span class="badge badge-suspended">Suspended</span>`:S`<span class="badge badge-healthy">Active</span>`}
-          ${e.last_schedule_time?S`<span class="last-schedule"
+                >`:C}
+          ${e.suspend?x`<span class="badge badge-suspended">Suspended</span>`:x`<span class="badge badge-healthy">Active</span>`}
+          ${e.last_schedule_time?x`<span class="last-schedule"
                   >Last: ${this._formatAgo(e.last_schedule_time)}</span
-                >`:w}
+                >`:C}
           <div class="workload-actions">
-            ${P(this.hass)?S`
+            ${N(this.hass)?x`
                     <button
                       class="action-btn ${e.suspend?`start`:`suspend`}"
                       title=${e.suspend?`Resume schedule`:`Suspend schedule`}
@@ -2798,11 +2877,11 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                     >
                       <ha-icon icon="mdi:play"></ha-icon>
                     </button>
-                  `:w}
+                  `:C}
           </div>
         </div>
       </ha-card>
-    `}_renderJobs(e,t){let n=t.filter(e=>this._matchesNamespace(e.namespace)&&this._matchesSearch(e.name)),r=this._statusFilter===`all`?n:n.filter(e=>this._statusFilter===`healthy`?e.state===`Complete`:this._statusFilter===`degraded`?e.state===`Failed`||e.failed>0&&e.state!==`Complete`:this._statusFilter!==`stopped`||e.state===`Suspended`);return r.length===0&&this._categoryFilter!==`all`?S`<div class="empty">No jobs match your filters.</div>`:r.length===0?w:S`
+    `}_renderJobs(e,t){let n=t.filter(e=>this._matchesNamespace(e.namespace)&&this._matchesSearch(e.name)),r=this._statusFilter===`all`?n:n.filter(e=>this._statusFilter===`healthy`?e.state===`Complete`:this._statusFilter===`degraded`?e.state===`Failed`||e.failed>0&&e.state!==`Complete`:this._statusFilter!==`stopped`||e.state===`Suspended`);return r.length===0&&this._categoryFilter!==`all`?x`<div class="empty">No jobs match your filters.</div>`:r.length===0?C:x`
       <div class="category-section">
         <div
           class="category-header"
@@ -2820,9 +2899,9 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             ?data-collapsed=${this._collapsedCategories.has(`jobs`)}
           ></ha-icon>
         </div>
-        ${this._collapsedCategories.has(`jobs`)?w:r.map(t=>this._renderJobCard(e,t))}
+        ${this._collapsedCategories.has(`jobs`)?C:r.map(t=>this._renderJobCard(e,t))}
       </div>
-    `}_renderJobCard(e,t){let n=t.state??`Unknown`,r=Ht[n]??`pending`,i=t.failed>0;return S`
+    `}_renderJobCard(e,t){let n=t.state??`Unknown`,r=Wt[n]??`pending`,i=t.failed>0;return x`
       <ha-card class="workload-card">
         <div class="workload-row">
           <div class="workload-info">
@@ -2830,14 +2909,14 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             <div class="workload-namespace">${t.namespace}</div>
           </div>
           <span class="replica-info"> ${t.succeeded}/${t.completions} completed </span>
-          ${t.active>0?S`<span class="badge badge-active">${t.active} active</span>`:w}
-          ${i?S`<span class="badge badge-failed">${t.failed} failed</span>`:w}
+          ${t.active>0?x`<span class="badge badge-active">${t.active} active</span>`:C}
+          ${i?x`<span class="badge badge-failed">${t.failed} failed</span>`:C}
           <span class="badge badge-${r}">${n}</span>
-          ${t.start_time?S`<span class="last-schedule"
+          ${t.start_time?x`<span class="last-schedule"
                   >Started: ${this._formatAgo(t.start_time)}</span
-                >`:w}
+                >`:C}
           <div class="workload-actions">
-            ${P(this.hass)?S`
+            ${N(this.hass)?x`
                     <button
                       class="action-btn delete"
                       title="Delete Job"
@@ -2846,11 +2925,11 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                     >
                       <ha-icon icon="mdi:delete-outline"></ha-icon>
                     </button>
-                  `:w}
+                  `:C}
           </div>
         </div>
       </ha-card>
-    `}_renderDetailLink(e,t,n){let r=()=>void this._openDetail({entry_id:e,kind:t,name:n.name,namespace:n.namespace});return S`<div
+    `}_renderDetailLink(e,t,n){let r=()=>void this._openDetail({entry_id:e,kind:t,name:n.name,namespace:n.namespace});return x`<div
       class="workload-name workload-link"
       role="button"
       tabindex="0"
@@ -2859,7 +2938,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
       @keydown=${e=>{(e.key===`Enter`||e.key===` `)&&(e.preventDefault(),r())}}
     >
       ${n.name}
-    </div>`}async _openDetail(e){this._detailTarget=e,this._detail=null,this._detailError=null,this._detailLoading=!0;let t=++this._detailRequest;try{let n=await this.hass.callWS({type:`kubernetes/workloads/describe`,...e});t===this._detailRequest&&(this._detail=n)}catch(e){t===this._detailRequest&&(this._detailError=L(e,`Failed to load workload details`))}finally{t===this._detailRequest&&(this._detailLoading=!1)}}_closeDetail(){this._detailTarget=null,this._detailRequest++}_goToPod(e){this._closeDetail(),rt(`${this.prefix}${R(`/pods`,e)}`)}_renderDetailDialog(){let e=this._detailTarget,t=this._detail,n=t?.workload,r=this._closeDetail;return S`
+    </div>`}async _openDetail(e){this._detailTarget=e,this._detail=null,this._detailError=null,this._detailLoading=!0;let t=++this._detailRequest;try{let n=await this.hass.callWS({type:`kubernetes/workloads/describe`,...e});t===this._detailRequest&&(this._detail=n)}catch(e){t===this._detailRequest&&(this._detailError=I(e,`Failed to load workload details`))}finally{t===this._detailRequest&&(this._detailLoading=!1)}}_closeDetail(){this._detailTarget=null,this._detailRequest++}_goToPod(e){this._closeDetail(),L(`${this.prefix}${R(`/pods`,e)}`)}_renderDetailDialog(){let e=this._detailTarget,t=this._detail,n=t?.workload,r=this._closeDetail;return x`
       <div
         class="confirm-overlay"
         tabindex="-1"
@@ -2875,9 +2954,9 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             ${e.kind}
             <span class="confirm-ref">${e.namespace}/${e.name}</span>
           </h3>
-          ${this._detailError?S`<div class="inline-error">${this._detailError}</div>`:w}
-          ${this._detailLoading?S`<ha-spinner></ha-spinner>`:w}
-          ${t&&n?S`
+          ${this._detailError?x`<div class="inline-error">${this._detailError}</div>`:C}
+          ${this._detailLoading?x`<ha-spinner></ha-spinner>`:C}
+          ${t&&n?x`
                   <div class="detail-section">
                     <h4>Summary</h4>
                     <dl class="detail-summary">
@@ -2891,9 +2970,9 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                       <dt>Selector</dt>
                       <dd>${n.selector??`-`}</dd>
                       <dt>Age</dt>
-                      <dd>${F(n.creation_timestamp)}</dd>
-                      ${n.conditions.length?S`<dt>Conditions</dt>
-                              <dd>${yt(n.conditions)}</dd>`:w}
+                      <dd>${P(n.creation_timestamp)}</dd>
+                      ${n.conditions.length?x`<dt>Conditions</dt>
+                              <dd>${vt(n.conditions)}</dd>`:C}
                     </dl>
                   </div>
                   <div class="detail-section">
@@ -2906,7 +2985,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                         </tr>
                       </thead>
                       <tbody>
-                        ${n.containers.map(e=>S`<tr>
+                        ${n.containers.map(e=>x`<tr>
                               <td>${e.name}</td>
                               <td class="detail-message">${e.image}</td>
                             </tr>`)}
@@ -2919,15 +2998,15 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
                   </div>
                   <div class="detail-section">
                     <h4>Events</h4>
-                    ${bt(t,e.kind)}
+                    ${yt(t,e.kind)}
                   </div>
-                `:w}
+                `:C}
           <div class="confirm-actions">
             <button @click=${r}>Close</button>
           </div>
         </div>
       </div>
-    `}_renderDetailPods(e){return e.length?S`
+    `}_renderDetailPods(e){return e.length?x`
       <table class="detail-table pods-table">
         <thead>
           <tr>
@@ -2939,7 +3018,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           </tr>
         </thead>
         <tbody>
-          ${e.map(e=>S`<tr>
+          ${e.map(e=>x`<tr>
                 <td>
                   <span
                     class="detail-pod-link"
@@ -2958,24 +3037,24 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
               </tr>`)}
         </tbody>
       </table>
-    `:S`<div class="detail-note">No pods match the selector.</div>`}_openScaleDialog(e,t,n){this._scaleTarget={entry_id:e,workload_name:t.name,namespace:t.namespace,workload_type:n,current:t.replicas,hpa:t.hpa_managed?t.hpa_name??null:null},this._scaleValue=t.replicas}_cancelScale(){this._scaleTarget=null}async _confirmScale(){if(this._scaleTarget&&this._scaleValue!==null){this._scaling=!0;try{await this.hass.callService(`kubernetes`,`scale_workload`,{workload_name:this._scaleTarget.workload_name,namespace:this._scaleTarget.namespace,workload_type:this._scaleTarget.workload_type,entry_id:this._scaleTarget.entry_id,replicas:this._scaleValue}),this._scaleTarget=null,this._scheduleReload(2e3)}catch(e){this._actionError=L(e,`Failed to scale workload`),this._scaleTarget=null}finally{this._scaling=!1}}}_renderScaleDialog(){let e=this._scaleTarget;return S`
+    `:x`<div class="detail-note">No pods match the selector.</div>`}_openScaleDialog(e,t,n){this._scaleTarget={entry_id:e,workload_name:t.name,namespace:t.namespace,workload_type:n,current:t.replicas,hpa:t.hpa_managed?t.hpa_name??null:null},this._scaleValue=t.replicas}_cancelScale(){this._scaleTarget=null}async _confirmScale(){if(this._scaleTarget&&this._scaleValue!==null){this._scaling=!0;try{await this.hass.callService(`kubernetes`,`scale_workload`,{workload_name:this._scaleTarget.workload_name,namespace:this._scaleTarget.namespace,workload_type:this._scaleTarget.workload_type,entry_id:this._scaleTarget.entry_id,replicas:this._scaleValue}),this._scaleTarget=null,this._scheduleReload(2e3)}catch(e){this._actionError=I(e,`Failed to scale workload`),this._scaleTarget=null}finally{this._scaling=!1}}}_renderScaleDialog(){let e=this._scaleTarget;return x`
       <div
         class="confirm-overlay"
         tabindex="-1"
         ${this._autofocusOverlay()}
-        @click=${this._scaling?w:this._cancelScale}
-        @keydown=${this._onOverlayKeydown(this._scaling?w:this._cancelScale)}
+        @click=${this._scaling?C:this._cancelScale}
+        @keydown=${this._onOverlayKeydown(this._scaling?C:this._cancelScale)}
       >
         <div class="confirm-dialog" @click=${e=>e.stopPropagation()}>
           <h3>Scale Workload</h3>
           <p>
             <span class="confirm-ref">${e.namespace}/${e.workload_name}</span>
           </p>
-          ${e.hpa?S`<p class="hpa-warning">
+          ${e.hpa?x`<p class="hpa-warning">
                   Managed by HPA <strong>${e.hpa}</strong>, which reverts any other
                   count. Only scaling to 0 sticks; adjust the HPA's min/max replicas
                   instead.
-                </p>`:w}
+                </p>`:C}
           <div class="scale-controls">
             <button
               class="scale-btn"
@@ -3014,13 +3093,13 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           </div>
         </div>
       </div>
-    `}_requestJobDelete(e,t){this._jobDeleteConfirm={entry_id:e,job_name:t.name,namespace:t.namespace}}_cancelJobDelete(){this._jobDeleteConfirm=null}async _confirmJobDelete(){if(this._jobDeleteConfirm){this._deletingJob=!0;try{await this.hass.callWS({type:`kubernetes/jobs/delete`,entry_id:this._jobDeleteConfirm.entry_id,job_name:this._jobDeleteConfirm.job_name,namespace:this._jobDeleteConfirm.namespace}),this._jobDeleteConfirm=null,await this._loadData()}catch(e){this._actionError=L(e,`Failed to delete job`),this._jobDeleteConfirm=null}finally{this._deletingJob=!1}}}_renderJobDeleteDialog(){let e=this._jobDeleteConfirm;return S`
+    `}_requestJobDelete(e,t){this._jobDeleteConfirm={entry_id:e,job_name:t.name,namespace:t.namespace}}_cancelJobDelete(){this._jobDeleteConfirm=null}async _confirmJobDelete(){if(this._jobDeleteConfirm){this._deletingJob=!0;try{await this.hass.callWS({type:`kubernetes/jobs/delete`,entry_id:this._jobDeleteConfirm.entry_id,job_name:this._jobDeleteConfirm.job_name,namespace:this._jobDeleteConfirm.namespace}),this._jobDeleteConfirm=null,await this._loadData()}catch(e){this._actionError=I(e,`Failed to delete job`),this._jobDeleteConfirm=null}finally{this._deletingJob=!1}}}_renderJobDeleteDialog(){let e=this._jobDeleteConfirm;return x`
       <div
         class="confirm-overlay"
         tabindex="-1"
         ${this._autofocusOverlay()}
-        @click=${this._deletingJob?w:this._cancelJobDelete}
-        @keydown=${this._onOverlayKeydown(this._deletingJob?w:this._cancelJobDelete)}
+        @click=${this._deletingJob?C:this._cancelJobDelete}
+        @keydown=${this._onOverlayKeydown(this._deletingJob?C:this._cancelJobDelete)}
       >
         <div class="confirm-dialog" @click=${e=>e.stopPropagation()}>
           <h3>Delete Job</h3>
@@ -3043,7 +3122,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           </div>
         </div>
       </div>
-    `}};V([M()],Q.prototype,`_namespaceFilter`,void 0),V([M()],Q.prototype,`_categoryFilter`,void 0),V([M()],Q.prototype,`_statusFilter`,void 0),V([M()],Q.prototype,`_searchQuery`,void 0),V([M()],Q.prototype,`_actionInProgress`,void 0),V([M()],Q.prototype,`_actionError`,void 0),V([M()],Q.prototype,`_jobDeleteConfirm`,void 0),V([M()],Q.prototype,`_deletingJob`,void 0),V([M()],Q.prototype,`_collapsedCategories`,void 0),V([M()],Q.prototype,`_scaleTarget`,void 0),V([M()],Q.prototype,`_scaleValue`,void 0),V([M()],Q.prototype,`_scaling`,void 0),V([M()],Q.prototype,`_detailTarget`,void 0),V([M()],Q.prototype,`_detail`,void 0),V([M()],Q.prototype,`_detailLoading`,void 0),V([M()],Q.prototype,`_detailError`,void 0),Q=V([A(`k8s-workloads`)],Q);var qt=class extends H{constructor(...e){super(...e),this.pollMs=0,this.subscribe=!1,this.loadErrorFallback=`Failed to load configuration`,this.emptyMessage=`No Kubernetes entries configured.`}async fetchData(){let e=await this.hass.callWS({type:`kubernetes/config/list`});this._data=e}_navigateToIntegration(){window.open(`/config/integrations/integration/kubernetes`,`_blank`)}static{this.styles=[U,K,o`
+    `}};V([j()],Q.prototype,`_namespaceFilter`,void 0),V([j()],Q.prototype,`_categoryFilter`,void 0),V([j()],Q.prototype,`_statusFilter`,void 0),V([j()],Q.prototype,`_searchQuery`,void 0),V([j()],Q.prototype,`_actionInProgress`,void 0),V([j()],Q.prototype,`_actionError`,void 0),V([j()],Q.prototype,`_jobDeleteConfirm`,void 0),V([j()],Q.prototype,`_deletingJob`,void 0),V([j()],Q.prototype,`_collapsedCategories`,void 0),V([j()],Q.prototype,`_scaleTarget`,void 0),V([j()],Q.prototype,`_scaleValue`,void 0),V([j()],Q.prototype,`_scaling`,void 0),V([j()],Q.prototype,`_detailTarget`,void 0),V([j()],Q.prototype,`_detail`,void 0),V([j()],Q.prototype,`_detailLoading`,void 0),V([j()],Q.prototype,`_detailError`,void 0),Q=V([k(`k8s-workloads`)],Q);var Yt=class extends H{constructor(...e){super(...e),this.pollMs=0,this.subscribe=!1,this.loadErrorFallback=`Failed to load configuration`,this.emptyMessage=`No Kubernetes entries configured.`}async fetchData(){let e=await this.hass.callWS({type:`kubernetes/config/list`});this._data=e}_navigateToIntegration(){window.open(`/config/integrations/integration/kubernetes`,`_blank`)}static{this.styles=[U,K,o`
       .entry-section {
         margin-bottom: 24px;
       }
@@ -3173,7 +3252,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
         border-color: var(--primary-color);
         color: var(--primary-color);
       }
-    `]}render(){let e=this.renderState(!this._data?.entries.length);return e===w?S`${this.renderStaleHint()}${this._data.entries.map(e=>this._renderEntry(e))}`:e}_renderEntry(e){return S`
+    `]}render(){let e=this.renderState(!this._data?.entries.length);return e===C?x`${this.renderStaleHint()}${this._data.entries.map(e=>this._renderEntry(e))}`:e}_renderEntry(e){return x`
       <div class="entry-section">
         <div class="entry-header">
           <span class="entry-name">${e.cluster_name}</span>
@@ -3192,7 +3271,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           </button>
         </div>
       </div>
-    `}_renderHealthBadge(e){return e===!0?S`<span class="badge badge-healthy">Connected</span>`:e===!1?S`<span class="badge badge-unhealthy">Disconnected</span>`:S`<span class="badge badge-unknown">Unknown</span>`}_renderConnectionCard(e){return S`
+    `}_renderHealthBadge(e){return e===!0?x`<span class="badge badge-healthy">Connected</span>`:e===!1?x`<span class="badge badge-unhealthy">Disconnected</span>`:x`<span class="badge badge-unknown">Unknown</span>`}_renderConnectionCard(e){return x`
       <ha-card class="settings-card">
         <div class="card-title">
           <ha-icon icon="mdi:connection"></ha-icon>
@@ -3211,7 +3290,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           <span class="setting-value">${this._renderBool(e.verify_ssl)}</span>
         </div>
       </ha-card>
-    `}_renderNamespaceCard(e){return S`
+    `}_renderNamespaceCard(e){return x`
       <ha-card class="settings-card">
         <div class="card-title">
           <ha-icon icon="mdi:folder-multiple"></ha-icon>
@@ -3223,16 +3302,16 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
             >${this._renderBool(e.monitor_all_namespaces)}</span
           >
         </div>
-        ${!e.monitor_all_namespaces&&e.namespaces.length>0?S`
+        ${!e.monitor_all_namespaces&&e.namespaces.length>0?x`
                 <div class="setting-row">
                   <span class="setting-label">Selected</span>
                   <span class="setting-value">
                     <div class="namespace-tags">
-                      ${e.namespaces.map(e=>S`<span class="ns-tag">${e}</span>`)}
+                      ${e.namespaces.map(e=>x`<span class="ns-tag">${e}</span>`)}
                     </div>
                   </span>
                 </div>
-              `:w}
+              `:C}
         <div class="setting-row">
           <span class="setting-label">Device Grouping</span>
           <span class="setting-value"
@@ -3240,7 +3319,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           >
         </div>
       </ha-card>
-    `}_renderTimingCard(e){return S`
+    `}_renderTimingCard(e){return x`
       <ha-card class="settings-card">
         <div class="card-title">
           <ha-icon icon="mdi:timer-cog"></ha-icon>
@@ -3261,7 +3340,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           >
         </div>
       </ha-card>
-    `}_renderFeaturesCard(e){return S`
+    `}_renderFeaturesCard(e){return x`
       <ha-card class="settings-card">
         <div class="card-title">
           <ha-icon icon="mdi:flask"></ha-icon>
@@ -3280,15 +3359,15 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           <span class="setting-value">${this._renderBool(e.pod_logs_enabled)}</span>
         </div>
       </ha-card>
-    `}_renderBool(e){return e?S`
+    `}_renderBool(e){return e?x`
         <span class="setting-value-bool bool-true">
           <ha-icon icon="mdi:check-circle"></ha-icon> Enabled
         </span>
-      `:S`
+      `:x`
       <span class="setting-value-bool bool-false">
         <ha-icon icon="mdi:close-circle-outline"></ha-icon> Disabled
       </span>
-    `}};qt=V([A(`k8s-settings`)],qt);var Jt=[{id:`overview`,label:`Overview`,icon:`mdi:view-dashboard`},{id:`nodes`,label:`Nodes`,icon:`mdi:server`},{id:`workloads`,label:`Workloads`,icon:`mdi:application-cog`},{id:`pods`,label:`Pods`,icon:`mdi:cube-outline`},{id:`network`,label:`Network`,icon:`mdi:lan`},{id:`settings`,label:`Settings`,icon:`mdi:cog`}],$=class extends k{constructor(...e){super(...e),this.narrow=!1}get _tab(){let e=this.route?.path.split(`/`)[1];return Jt.find(t=>t.id===e)?.id??`overview`}firstUpdated(e){ze()}_handleTabChange(e){rt(`${this.route.prefix}${e===`overview`?``:`/${e}`}`)}_toggleSidebar(){this.dispatchEvent(new Event(`hass-toggle-menu`,{bubbles:!0,composed:!0}))}static{this.styles=o`
+    `}};Yt=V([k(`k8s-settings`)],Yt);var Xt=[{id:`overview`,label:`Overview`,icon:`mdi:view-dashboard`},{id:`nodes`,label:`Nodes`,icon:`mdi:server`},{id:`workloads`,label:`Workloads`,icon:`mdi:application-cog`},{id:`pods`,label:`Pods`,icon:`mdi:cube-outline`},{id:`network`,label:`Network`,icon:`mdi:lan`},{id:`events`,label:`Events`,icon:`mdi:alert-outline`},{id:`settings`,label:`Settings`,icon:`mdi:cog`}],$=class extends O{constructor(...e){super(...e),this.narrow=!1}get _tab(){let e=this.route?.path.split(`/`)[1];return Xt.find(t=>t.id===e)?.id??`overview`}firstUpdated(e){Be()}_handleTabChange(e){L(`${this.route.prefix}${e===`overview`?``:`/${e}`}`)}_toggleSidebar(){this.dispatchEvent(new Event(`hass-toggle-menu`,{bubbles:!0,composed:!0}))}static{this.styles=o`
     :host {
       display: flex;
       flex-direction: column;
@@ -3370,7 +3449,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
       flex: 1;
       box-sizing: border-box;
     }
-  `}render(){return S`
+  `}render(){return x`
       <div class="toolbar">
         <div
           class="menu-btn"
@@ -3384,7 +3463,7 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
         <h1>Kubernetes</h1>
       </div>
       <div class="tab-bar">
-        ${Jt.map(e=>S`
+        ${Xt.map(e=>x`
             <div
               class="tab"
               role="button"
@@ -3399,22 +3478,25 @@ var e=globalThis,t=e.ShadowRoot&&(e.ShadyCSS===void 0||e.ShadyCSS.nativeShadow)&
           `)}
       </div>
       <div class="content">${this._renderActiveTab()}</div>
-    `}_renderActiveTab(){switch(this._tab){case`overview`:return S`<k8s-overview
+    `}_renderActiveTab(){switch(this._tab){case`overview`:return x`<k8s-overview
           .hass=${this.hass}
           .prefix=${this.route.prefix}
-        ></k8s-overview>`;case`nodes`:return S`<k8s-nodes-table
+        ></k8s-overview>`;case`nodes`:return x`<k8s-nodes-table
           .hass=${this.hass}
           .prefix=${this.route.prefix}
-        ></k8s-nodes-table>`;case`pods`:return S`<k8s-pods-table
+        ></k8s-nodes-table>`;case`pods`:return x`<k8s-pods-table
           .hass=${this.hass}
           .prefix=${this.route.prefix}
-        ></k8s-pods-table>`;case`workloads`:return S`<k8s-workloads
+        ></k8s-pods-table>`;case`workloads`:return x`<k8s-workloads
           .hass=${this.hass}
           .prefix=${this.route.prefix}
-        ></k8s-workloads>`;case`network`:return S`<k8s-network
+        ></k8s-workloads>`;case`network`:return x`<k8s-network
           .hass=${this.hass}
           .prefix=${this.route.prefix}
-        ></k8s-network>`;case`settings`:return S`<k8s-settings
+        ></k8s-network>`;case`events`:return x`<k8s-events
           .hass=${this.hass}
           .prefix=${this.route.prefix}
-        ></k8s-settings>`}}};V([j({attribute:!1})],$.prototype,`hass`,void 0),V([j({type:Boolean,reflect:!0})],$.prototype,`narrow`,void 0),V([j({attribute:!1})],$.prototype,`route`,void 0),V([j({attribute:!1})],$.prototype,`panel`,void 0),$=V([A(`kubernetes-panel`)],$);export{$ as KubernetesPanel};
+        ></k8s-events>`;case`settings`:return x`<k8s-settings
+          .hass=${this.hass}
+          .prefix=${this.route.prefix}
+        ></k8s-settings>`}}};V([A({attribute:!1})],$.prototype,`hass`,void 0),V([A({type:Boolean,reflect:!0})],$.prototype,`narrow`,void 0),V([A({attribute:!1})],$.prototype,`route`,void 0),V([A({attribute:!1})],$.prototype,`panel`,void 0),$=V([k(`kubernetes-panel`)],$);export{$ as KubernetesPanel};

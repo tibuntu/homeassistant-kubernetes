@@ -1343,3 +1343,48 @@ test("stopped filter shows only suspended jobs", async ({ page }) => {
     page.locator(".workload-card", { hasText: "nightly-report" }),
   ).toHaveCount(0);
 });
+
+test("events tab lists warnings, filters by URL and links an object to its tab", async ({
+  page,
+}) => {
+  await page.goto(`${HARNESS}/events?namespace=default&admin=0`);
+  const rows = page.locator(".events-table tbody tr");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("BackOff");
+  await expect(page.locator("select.filter-select")).toHaveValue("default");
+
+  // An object kind without a tab is plain text, not a link.
+  await page.locator("select.filter-select").selectOption("all");
+  await expect(rows).toHaveCount(2);
+  await expect(
+    rows.filter({ hasText: "Lease/leader" }).locator(".object-link"),
+  ).toHaveCount(0);
+  expect(await pathAndQuery(page)).toBe("/e2e/harness.html/events?admin=0");
+
+  await page.locator(".search-input").fill("lease");
+  await expect(rows).toHaveCount(1);
+  await page.locator(".search-input").fill("no-such-event");
+  await expect(page.locator(".detail-note")).toHaveText(
+    "No warning events match the filters.",
+  );
+
+  await page.locator(".search-input").fill("");
+  await page.locator(".object-link", { hasText: "Pod/web-abc123" }).click();
+  await expect(page.locator(".tab[active]")).toHaveText(/Pods/);
+  expect(await pathAndQuery(page)).toBe("/e2e/harness.html/pods?search=web-abc123");
+});
+
+test("events tab shows the RBAC hint when events are forbidden", async ({ page }) => {
+  await page.goto(`${HARNESS}/events?events_error=forbidden`);
+  await expect(page.locator(".events-forbidden a")).toHaveAttribute(
+    "href",
+    /docs\/RBAC\.md/,
+  );
+  await expect(page.locator(".events-table")).toHaveCount(0);
+});
+
+test("events tab notes a failed cluster without the RBAC hint", async ({ page }) => {
+  await page.goto(`${HARNESS}/events?events_error=events_failed`);
+  await expect(page.locator(".inline-error")).toHaveText("Failed to load events.");
+  await expect(page.locator(".events-forbidden")).toHaveCount(0);
+});

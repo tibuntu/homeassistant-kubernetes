@@ -197,6 +197,8 @@ class KubernetesApiError(Exception):
 
 
 EVENTS_LIMIT = 50
+# The panel's Events tab lists warnings across the cluster, so it keeps more.
+CLUSTER_EVENTS_LIMIT = 200
 
 
 def _container_state(state: dict[str, Any] | None) -> dict[str, Any]:
@@ -359,10 +361,15 @@ def _event_timestamp(event: dict[str, Any]) -> str | None:
     )
 
 
-def _parse_events(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _parse_events(
+    items: list[dict[str, Any]], limit: int = EVENTS_LIMIT
+) -> list[dict[str, Any]]:
     """Reduce raw events to the panel shape, newest first, capped."""
     events = [
         {
+            "namespace": (e.get("metadata") or {}).get("namespace"),
+            "kind": (e.get("involvedObject") or {}).get("kind"),
+            "name": (e.get("involvedObject") or {}).get("name"),
             "type": e.get("type"),
             "reason": e.get("reason"),
             "message": e.get("message"),
@@ -373,7 +380,7 @@ def _parse_events(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
     # RFC 3339 UTC timestamps sort lexicographically; None sorts last.
     events.sort(key=lambda e: e["timestamp"] or "", reverse=True)
-    return events[:EVENTS_LIMIT]
+    return events[:limit]
 
 
 class KubernetesClient:
@@ -1836,6 +1843,21 @@ class KubernetesClient:
             },
         )
         return _parse_events(data.get("items") or [])
+
+    async def get_warning_events(self) -> list[dict[str, Any]]:
+        """Fetch the ``Warning`` events of every monitored namespace.
+
+        Newest first, capped at ``CLUSTER_EVENTS_LIMIT``. Raises
+        KubernetesApiError on any non-200, like the list methods.
+        """
+        # ponytail: lists every warning before capping (a server-side `limit`
+        # would not return the newest ones); cache the result briefly in the
+        # WebSocket command if a noisy cluster makes this too costly.
+        pages = await self._fetch_resource_pages(
+            "api/v1", "events", params={"fieldSelector": "type=Warning"}
+        )
+        items = [item for page in pages for item in page.get("items") or []]
+        return _parse_events(items, CLUSTER_EVENTS_LIMIT)
 
     async def delete_job(self, job_name: str, namespace: str | None = None) -> bool:
         """Delete a job by name (cascade-deletes its pods via Background propagation)."""

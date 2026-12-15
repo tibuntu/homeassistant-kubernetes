@@ -94,6 +94,7 @@ homeassistant-kubernetes/
 │       │   ├── k8s-workloads.ts     # Workloads tab
 │       │   ├── k8s-pods-table.ts    # Pods tab
 │       │   ├── k8s-network.ts       # Network tab
+│       │   ├── k8s-events.ts        # Events tab
 │       │   └── k8s-settings.ts      # Settings tab
 │       ├── styles/
 │       │   ├── shared.ts            # Loading/error/empty state, filter and cluster-section styles
