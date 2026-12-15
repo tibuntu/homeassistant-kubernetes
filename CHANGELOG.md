@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.19.0](https://github.com/tibuntu/homeassistant-kubernetes/compare/v1.18.2...v1.19.0) (2026-12-15)
+
+
+### Features
+
+* German translation ([9ea896e](https://github.com/tibuntu/homeassistant-kubernetes/commit/9ea896e06257c46304fa24f92e235d50814f313d))
+* **panel:** cluster filter in the URL ([c742d74](https://github.com/tibuntu/homeassistant-kubernetes/commit/c742d742fee3d8cb2cf972140ebcd2a186bb47ce))
+* **panel:** cluster-wide Events tab ([08e2136](https://github.com/tibuntu/homeassistant-kubernetes/commit/08e2136bcc8db6cbbaa89ca2258f6c0c1f05b223))
+* **panel:** link each node to its pods ([f73fe68](https://github.com/tibuntu/homeassistant-kubernetes/commit/f73fe6875a239a624a68ac05eba87da9395b2f12))
+* **panel:** search and download pod logs ([a39f6f1](https://github.com/tibuntu/homeassistant-kubernetes/commit/a39f6f1604a13895f640b1ff24fe2f30f498587e))
+* **panel:** workload detail dialog with pods and events ([3ac7dfa](https://github.com/tibuntu/homeassistant-kubernetes/commit/3ac7dfab5f818fa4f57d4dd89a5f652e78b33307))
+* PersistentVolumeClaim status, PVC Problems sensor and Storage tab ([31b33f3](https://github.com/tibuntu/homeassistant-kubernetes/commit/31b33f342f40be117e317c455565e901ca594d83))
+* **services:** drain_node can wait for evicted pods to terminate ([7632dee](https://github.com/tibuntu/homeassistant-kubernetes/commit/7632dee0c53ddef6bb546af5e568a09fc65c9e1f))
+
 ## [1.18.2](https://github.com/tibuntu/homeassistant-kubernetes/compare/v1.18.1...v1.18.2) (2026-11-28)
 
 

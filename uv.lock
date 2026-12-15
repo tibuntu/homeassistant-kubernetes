@@ -1553,7 +1553,7 @@ wheels = [
 
 [[package]]
 name = "homeassistant-kubernetes"
-version = "1.18.2"
+version = "1.19.0"
 source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },
