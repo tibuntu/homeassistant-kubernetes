@@ -9,9 +9,11 @@ repo_url = "https://github.com/tibuntu/homeassistant-kubernetes"
 repo_name = "tibuntu/homeassistant-kubernetes"
 edit_uri = "edit/main/docs/"
 copyright = "Copyright &copy; Timo Hankamer &mdash; MIT License"
-# Local design notes (gitignored) must never end up in the site.
+# Local design notes (gitignored) must never end up in the site, and the
+# architecture notes are for contributors and agents reading the repo.
 exclude_docs = """
 /superpowers/
+/ARCHITECTURE.md
 """
 nav = [
   {"Home" = "index.md"},
