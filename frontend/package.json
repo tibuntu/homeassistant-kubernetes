@@ -24,6 +24,6 @@
     "eslint-plugin-lit": "^2.4.0",
     "prettier": "^3.10.3",
     "typescript": "^6.0.3",
-    "vite": "^8.4.3"
+    "vite": "^8.4.4"
   }
 }
