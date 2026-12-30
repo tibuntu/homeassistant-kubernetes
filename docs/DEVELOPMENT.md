@@ -476,6 +476,8 @@ logger:
 8. Push to the branch: `git push origin feature/amazing-feature`
 9. Open a Pull Request
 
+`.github/CODEOWNERS` automatically requests a review from the maintainer on every pull request someone else opens. The review is not a merge requirement, so Renovate can still auto-merge.
+
 ### Code Review Checklist
 
 - [ ] Code follows Home Assistant integration patterns
