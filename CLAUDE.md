@@ -53,7 +53,7 @@ zensical serve
 
 # RBAC: edit chart/templates/, then regenerate manifests/
 scripts/render-manifests.sh
-helm lint chart --set mode=full && helm lint chart --set mode=minimal
+helm lint chart --set mode=full && helm lint chart --set mode=read-only
 ```
 
 ## Architecture
@@ -121,7 +121,7 @@ When adding features, check the current rule set at the link above before implem
 - Inside coroutines always use `asyncio.get_running_loop()`, never `asyncio.get_event_loop()` (deprecated in Python 3.10+ within a running loop)
 - For long-lived aiohttp streams (`total=None`) always set a `sock_read` timeout to guard against stale/half-open TCP connections
 - In `async_setup_entry`, start any background tasks **after** `async_forward_entry_setups()` so entity listeners are registered before the first events can arrive
-- When adding support for a new Kubernetes resource type, always wire it into the Watch API as well (`coordinator._build_watch_configs` + a single-item parse helper on the client) — watch support is preferred over poll-only for every resource — and add the resource to the ClusterRole in **both** chart modes (a new write verb on a namespaced resource goes into `rbac.writeRules` in `chart/templates/_helpers.tpl` so it follows `rbac.writeNamespaces`); a missing rule surfaces as the `watch_forbidden` repair issue rather than a generic watch failure.
+- When adding support for a new Kubernetes resource type, always wire it into the Watch API as well (`coordinator._build_watch_configs` + a single-item parse helper on the client) — watch support is preferred over poll-only for every resource — and add the resource to the ClusterRole (`full` and `read-only` share their read rules; a new write verb on a namespaced resource goes into `rbac.writeRules` in `chart/templates/_helpers.tpl` so it follows `rbac.writeNamespaces`); a missing rule surfaces as the `watch_forbidden` repair issue rather than a generic watch failure.
 
 ## Tests
 
