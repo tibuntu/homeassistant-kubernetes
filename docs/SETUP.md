@@ -36,7 +36,7 @@ helm install ha-k8s-rbac oci://ghcr.io/tibuntu/charts/homeassistant-kubernetes-r
 Or with the plain manifests:
 
 ```bash
-kubectl apply -f manifests/full/         # or manifests/minimal/
+kubectl apply -f manifests/full/         # or manifests/read-only/
 ```
 
 Either way you get the ServiceAccount, ClusterRole, and ClusterRoleBinding. The long-lived token `Secret` from the quick-setup path is **not needed** here — the projected token volume is mounted by the kubelet automatically.
@@ -82,7 +82,7 @@ helm install ha-k8s-rbac oci://ghcr.io/tibuntu/charts/homeassistant-kubernetes-r
   --namespace homeassistant --create-namespace
 ```
 
-Add `--set mode=minimal` for read-only sensors only. To let the integration change things only in some namespaces, add `--set 'rbac.writeNamespaces={ns1,ns2}'` — see [Limiting write access to namespaces](RBAC.md#limiting-write-access-to-namespaces). If you previously applied the plain manifests, add `--take-ownership` so Helm adopts the existing objects instead of failing on ownership metadata — see [Already applied the plain manifests?](RBAC.md#already-applied-the-plain-manifests) Later, after updating the integration:
+Add `--set mode=read-only` for monitoring with the Watch API and Cluster Events but without write access. To let the integration change things only in some namespaces, add `--set 'rbac.writeNamespaces={ns1,ns2}'` — see [Limiting write access to namespaces](RBAC.md#limiting-write-access-to-namespaces). If you previously applied the plain manifests, add `--take-ownership` so Helm adopts the existing objects instead of failing on ownership metadata — see [Already applied the plain manifests?](RBAC.md#already-applied-the-plain-manifests) Later, after updating the integration:
 
 ```bash
 helm upgrade ha-k8s-rbac oci://ghcr.io/tibuntu/charts/homeassistant-kubernetes-rbac \
@@ -92,7 +92,7 @@ helm upgrade ha-k8s-rbac oci://ghcr.io/tibuntu/charts/homeassistant-kubernetes-r
 Or with the plain manifests:
 
 ```bash
-kubectl apply -f manifests/full/         # or manifests/minimal/
+kubectl apply -f manifests/full/         # or manifests/read-only/
 ```
 
 ### 2. Extract the Token
@@ -109,7 +109,7 @@ Copy this token for use in the Home Assistant configuration.
 
 ## Step-by-Step Setup
 
-If you prefer to understand each step or need to customize the setup, apply the four manifests individually (swap `full` for `minimal` for a read-only setup):
+If you prefer to understand each step or need to customize the setup, apply the four manifests individually (swap `full` for `read-only` for a read-only setup):
 
 ### 1. Create Service Account
 
@@ -149,9 +149,9 @@ Same command as [Quick Setup step 2](#2-extract-the-token) above.
 
 ## RBAC Permissions
 
-The authoritative permission list lives in the chart (`chart/templates/clusterrole.yaml`) and its rendered output (`manifests/full/clusterrole.yaml`, `manifests/minimal/clusterrole.yaml`).
+The authoritative permission list lives in the chart (`chart/templates/clusterrole.yaml`) and its rendered output (`manifests/full/clusterrole.yaml`, `manifests/read-only/clusterrole.yaml`).
 
-For the complete matrix — every API group, resource, and verb, with the feature each one unlocks and a `full` vs `minimal` comparison — see the [RBAC Reference Guide](RBAC.md#complete-permission-matrix).
+For the complete matrix — every API group, resource, and verb, with the feature each one unlocks and a comparison of `full` and `read-only` — see the [RBAC Reference Guide](RBAC.md#complete-permission-matrix).
 
 ## Namespace-Specific Setup
 
@@ -192,8 +192,8 @@ See [Limiting write access to namespaces](RBAC.md#limiting-write-access-to-names
 
 - `full` mode follows least privilege for its feature set, not a read-only model: it grants `delete` on `pods` and `jobs` (pod/Job deletion from the panel and the `delete_job` service), `create` on `jobs` (CronJob triggering), and `patch` on workloads (`deployments`, `statefulsets`, `daemonsets`; rollout restart), on the `deployments/scale` and `statefulsets/scale` subresources (scaling), on `cronjobs` (suspend/resume) and on `nodes` (cordon/uncordon), `create` on `pods/eviction` (the `drain_node` service), plus `get` on `pods/log` (the opt-in panel log viewer — logs can contain secrets, so drop that rule if they must never be readable)
 - With `rbac.writeNamespaces` set to namespace names, everything in the previous bullet except `patch` on `nodes` is granted only in those namespaces; outside them the API server answers 403. See [Limiting write access to namespaces](RBAC.md#limiting-write-access-to-namespaces)
-- `minimal` mode is fully read-only: `list` only (plus `get` on `pods`), no `watch`, `patch`, `create`, or `delete`
-- Start with `minimal` if you only need sensors and binary sensors, and move to `full` only when you need switches, rollout restart, deletion, or the Watch API
+- `read-only` mode grants `list` and `watch` on every monitored resource and on `events` (`namespaces` and the Metrics API: `list` only), plus `get` on `pods`; no `patch`, `create` or `delete`, and no `pods/log`
+- Start with `read-only` and move to `full` only when you need switches, rollout restart, deletion or pod logs
 
 ### Network Security
 

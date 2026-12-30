@@ -7,7 +7,7 @@ metadata:
     app.kubernetes.io/component: rbac
 # Permissions for every integration feature. Each rule maps to a request the
 # integration sends; docs/RBAC.md names the feature behind every verb.
-# For a read-only setup use manifests/minimal/ (Helm: mode=minimal) instead.
+# For a read-only setup use manifests/read-only/ (Helm: mode=read-only) instead.
 rules:
   # --- Monitoring: read + Watch API, always cluster-wide ---
   # pods: `get` is the pod detail dialog in the sidebar panel

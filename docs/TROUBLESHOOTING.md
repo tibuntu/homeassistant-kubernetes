@@ -44,7 +44,7 @@ helm install ha-k8s-rbac oci://ghcr.io/tibuntu/charts/homeassistant-kubernetes-r
 Or with the plain manifests:
 
 ```bash
-kubectl apply -f manifests/full/         # or manifests/minimal/
+kubectl apply -f manifests/full/         # or manifests/read-only/
 ```
 
 2. Extract the token:
@@ -111,7 +111,7 @@ Home Assistant shows a repair issue titled **Missing permissions for `<resources
 
 ### Solution
 
-The ServiceAccount's ClusterRole lacks `list` or `watch` on the named resource — typically after upgrading to a release that monitors a new resource type. Re-apply the bundled RBAC (`helm upgrade` with the chart, or `kubectl apply -f manifests/full/`), or add the rule to your custom manifest. For `hpas`, `httproutes`, `certificates` and `pvcs`/`storageclasses` you can instead opt out under **Configure → Disable data collection for → HorizontalPodAutoscalers** / **HTTPRoutes** / **Certificates** / **PersistentVolumeClaims** if you don't want to grant the `autoscaling` / `gateway.networking.k8s.io` / `cert-manager.io` / PVC and StorageClass rules; that also silences the repair issue. Each affected watch retries once a minute, and the issue clears on its own once every watch delivers an event or stays open (after a list 403, on the next successful list); reload the integration (**Settings → Devices & Services → Kubernetes → ⋮ → Reload**) if you don't want to wait.
+The ServiceAccount's ClusterRole lacks `list` or `watch` on the named resource — typically after upgrading to a release that monitors a new resource type. Re-apply the bundled RBAC (`helm upgrade` with the chart, or `kubectl apply -f` with the set you use, `manifests/full/` or `manifests/read-only/`), or add the rule to your custom manifest. For `hpas`, `httproutes`, `certificates` and `pvcs`/`storageclasses` you can instead opt out under **Configure → Disable data collection for → HorizontalPodAutoscalers** / **HTTPRoutes** / **Certificates** / **PersistentVolumeClaims** if you don't want to grant the `autoscaling` / `gateway.networking.k8s.io` / `cert-manager.io` / PVC and StorageClass rules; that also silences the repair issue. Each affected watch retries once a minute, and the issue clears on its own once every watch delivers an event or stays open (after a list 403, on the next successful list); reload the integration (**Settings → Devices & Services → Kubernetes → ⋮ → Reload**) if you don't want to wait.
 
 If the issue appears right after restarting the API server (for example a k3s restart) although the RBAC is complete, it's transient: the authorizer denies requests until it has loaded its rules. It clears within a few minutes without any action — once the retried watch delivers its first event or bookmark. See the [RBAC Reference](RBAC.md) for the full permission matrix.
 
@@ -135,7 +135,7 @@ The **Logs** dialog in the panel's Pods tab shows an error instead of logs.
 
 ### Solution
 
-- **Status 403** — the ServiceAccount lacks `get` on `pods/log`. Re-apply the bundled RBAC (`helm upgrade`, or `kubectl apply -f manifests/full/`); the `minimal` set does not grant it. With `rbac.writeNamespaces` set to namespace names, a 403 for a pod outside the listed namespaces is expected: logs are readable only in the listed namespaces. This never raises a repair issue, so the dialog is the only place it shows up. See the [RBAC Reference](RBAC.md#8-pod-log-dialog-pod-logs-request-failed-with-status-403).
+- **Status 403** — the ServiceAccount lacks `get` on `pods/log`. Re-apply the bundled RBAC (`helm upgrade`, or `kubectl apply -f manifests/full/`); the `read-only` set does not grant it. With `rbac.writeNamespaces` set to namespace names, a 403 for a pod outside the listed namespaces is expected: logs are readable only in the listed namespaces. This never raises a repair issue, so the dialog is the only place it shows up. See the [RBAC Reference](RBAC.md#8-pod-log-dialog-pod-logs-request-failed-with-status-403).
 - **Status 400 with "Previous container"** — the container has not restarted yet, so there is no previous run to show. Untick the option.
 - **"Pod logs are disabled"** — turn on **Configure → Enable pod logs in the panel (experimental)**.
 - **No Logs button at all** — the option is off for that cluster, or you are not a Home Assistant administrator (the panel hides it, and the server refuses non-admins anyway).

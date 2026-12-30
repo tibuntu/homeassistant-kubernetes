@@ -15,10 +15,10 @@ The chart is published to the GitHub Container Registry as an OCI artifact, so `
 helm install ha-k8s-rbac oci://ghcr.io/tibuntu/charts/homeassistant-kubernetes-rbac \
   --namespace homeassistant --create-namespace
 
-# Minimal permissions — read-only sensors only
+# Read-only permissions: monitoring + Watch API + Cluster Events, no control
 helm install ha-k8s-rbac oci://ghcr.io/tibuntu/charts/homeassistant-kubernetes-rbac \
   --namespace homeassistant --create-namespace \
-  --set mode=minimal
+  --set mode=read-only
 ```
 
 Pin a version with `--version <chart version>`. The chart has its own version, independent of the integration's: its `appVersion` names the oldest integration release it supports, and [`chart/CHANGELOG.md`](https://github.com/tibuntu/homeassistant-kubernetes/blob/main/chart/CHANGELOG.md) lists what changed in each chart version. When an integration release needs a newer chart, its release notes say so. To upgrade:
@@ -54,14 +54,14 @@ The chart renders the same objects with the same names, so this is an in-place a
 
 | Value | Default | Purpose |
 |-------|---------|---------|
-| `mode` | `full` | Permission set: `full` or `minimal`. Anything else fails the render. |
+| `mode` | `full` | Permission set: `full` or `read-only`. Anything else fails the render. |
 | `nameOverride` | `""` | Name of the ServiceAccount, ClusterRole and ClusterRoleBinding, and the prefix of the `<name>-write` ClusterRole and RoleBindings. Defaults to `homeassistant-kubernetes-integration`. |
 | `serviceAccount.create` | `true` | Set to `false` to bind the ClusterRole to a ServiceAccount you already manage. |
 | `serviceAccount.annotations` | `{}` | Extra annotations on the ServiceAccount. |
 | `tokenSecret.create` | `true` | Long-lived token Secret. Set to `false` when Home Assistant runs **inside** the cluster and uses the projected (auto-rotating) token. |
 | `rbac.create` | `true` | Set to `false` to render only the ServiceAccount and token Secret. |
 | `rbac.writeNamespaces` | `["*"]` | Namespaces where `full` may change things. `["*"]` is cluster-wide, names scope the write rules to those namespaces, `[]` grants none. See [Limiting write access to namespaces](#limiting-write-access-to-namespaces). |
-| `rbac.extraRules` | `[]` | Extra rules appended verbatim to the ClusterRole — e.g. adding `events` on top of `mode: minimal`. |
+| `rbac.extraRules` | `[]` | Extra rules appended verbatim to the ClusterRole — e.g. adding `pods/log` on top of `mode: read-only`. |
 
 The release namespace (`--namespace`) determines the namespace of the ServiceAccount, the token Secret, and the subject of the ClusterRoleBinding and of the RoleBindings.
 
@@ -73,8 +73,8 @@ The `manifests/` directory contains the same two sets as ready-to-apply YAML —
 # Full permissions — monitoring + control (switches) + Watch API
 kubectl apply -f manifests/full/
 
-# Minimal permissions — read-only sensors only
-kubectl apply -f manifests/minimal/
+# Read-only permissions: monitoring + Watch API + Cluster Events, no control
+kubectl apply -f manifests/read-only/
 ```
 
 Both sets create the `ServiceAccount` and `ClusterRoleBinding` in the `homeassistant` namespace. Adjust the namespace in `serviceaccount.yaml`, `serviceaccount-token-secret.yaml`, and `clusterrolebinding.yaml` if your Home Assistant pod runs elsewhere.
@@ -98,18 +98,30 @@ Enables all integration features:
 - Cluster Events platform (`events`)
 - Watch API (real-time updates via `?watch=true`, enabled by default)
 
-### `minimal` / `manifests/minimal/`
+### `read-only` / `manifests/read-only/`
 
-Read-only access to every resource the integration monitors. No write permissions.
+Every read rule of `full`, and no rule that can change the cluster:
+
+- Sensors and binary sensors (monitoring)
+- Every tab and detail dialog of the sidebar panel, including events
+- Cluster Events platform (`events`)
+- Watch API (real-time updates via `?watch=true`, enabled by default)
 
 **Limitations:**
 
-- No switches (scaling, CronJob control, or node cordon/uncordon)
-- No rollout restart, pod deletion, Job deletion, or node drain
-- No pod logs in the sidebar panel (`pods/log` not granted)
-- No Cluster Events platform, no events in the panel's pod and workload detail dialogs and an empty Events tab (`events` not granted) — the dialogs still show everything else, the tab a hint
-- No Watch API support (`watch` verb not granted) — each stream gets HTTP 403 on connect and retries once a minute, a **Missing permissions** repair issue names the affected resource(s), and once every stream is forbidden the integration polls at the regular interval instead; disable the Watch API under **Configure** to silence the repair issue
-- Sensors and binary sensors only
+- No control: scaling, CronJob suspend/resume and triggering, node cordon/uncordon, rollout restart, pod and Job deletion and node drain fail with HTTP 403. The switches, the replica number entities and the panel's buttons still exist
+- No pod logs in the sidebar panel (`pods/log` not granted, because logs can contain secrets)
+
+#### Upgrading from `minimal`
+
+Chart 3.0.0 replaced `mode: minimal` with `read-only`, which grants the same permissions plus `watch` and `events`. An upgrade that still sets `minimal` is rejected; change the mode:
+
+```bash
+helm upgrade ha-k8s-rbac oci://ghcr.io/tibuntu/charts/homeassistant-kubernetes-rbac \
+  --namespace homeassistant --reset-then-reuse-values --set mode=read-only
+```
+
+With the plain manifests, apply `manifests/read-only/`. The object names are the same, so this updates the existing objects. If you disabled the Watch API because of `minimal`, you can enable it again under **Configure**.
 
 ## Limiting write access to namespaces
 
@@ -131,9 +143,9 @@ The value takes three forms:
 
 - `["*"]` (default): every namespace, one cluster-wide ClusterRole. This is the behaviour before the value existed. `"*"` must stand alone: a list that mixes it with namespace names, such as `["*", "media"]`, is rejected.
 - Namespace names: control is limited to those namespaces.
-- `[]`: no namespaced control. `full` is then monitoring, the Watch API, events and node cordon/uncordon. On the command line pass it as `--set-json 'rbac.writeNamespaces=[]'`; `--set 'rbac.writeNamespaces={}'` is rejected by the schema (Helm turns it into a list with one empty string).
+- `[]`: no namespaced control. `full` is then monitoring, the Watch API, events and node cordon/uncordon; `mode: read-only` leaves out cordon/uncordon as well. On the command line pass it as `--set-json 'rbac.writeNamespaces=[]'`; `--set 'rbac.writeNamespaces={}'` is rejected by the schema (Helm turns it into a list with one empty string).
 
-The key is required: a missing or `null` value is rejected by the chart schema, as is `mode: minimal` with named namespaces (it has no write rules to scope).
+The key is required: a missing or `null` value is rejected by the chart schema, as is `mode: read-only` with named namespaces (it has no write rules to scope).
 
 With names, the cluster-wide ClusterRole keeps every read rule plus `patch` on `nodes` (cordon/uncordon is cluster-scoped). The rules below move into a second ClusterRole, `homeassistant-kubernetes-integration-write`, which one RoleBinding of the same name binds in each listed namespace:
 
@@ -188,70 +200,70 @@ Every verb listed is one the integration requests, and `get` appears only where 
 
 ### Core API Group (`""`)
 
-| Resource | Verbs | Full | Minimal | Purpose |
-|----------|-------|:----:|:-------:|---------|
-| **pods** | `get`, `list`, `watch`, `delete` | ✅ | `get`, `list` only | Pod count and status sensors, pod deletion; `get` is the pod detail dialog |
+| Resource | Verbs | Full | Read-only | Purpose |
+|----------|-------|:----:|:---------:|---------|
+| **pods** | `get`, `list`, `watch`, `delete` | ✅ | `get`, `list`, `watch` only | Pod count and status sensors, pod deletion; `get` is the pod detail dialog |
 | **pods/eviction** | `create` | ✅ | ❌ | `drain_node` service — evicts pods through the Eviction API, so PodDisruptionBudgets are honoured |
 | **pods/log** | `get` | ✅ | ❌ | Pod log snapshots in the sidebar panel (opt-in, admin-only — logs can contain secrets; drop the rule if you never want them readable) |
-| **nodes** | `list`, `watch`, `patch` | ✅ | `list` only | Node sensors and binary sensors; `patch` enables cordon/uncordon |
-| **namespaces** | `list` | ✅ | `list` only | Namespace discovery |
-| **events** | `list`, `watch` | ✅ | ❌ | Cluster Events platform (`watch`) and the panel's Events tab and the Events section of its pod and workload detail dialogs (`list`). Without it (e.g. `minimal`) the tab and the dialogs show a hint instead of events |
-| **services** | `list`, `watch` | ✅ | `list` only | Services Count sensor + Network tab in the sidebar panel |
-| **persistentvolumeclaims** | `list`, `watch` | ✅ | `list` only | PersistentVolumeClaims Count, PVC Problems sensor and the Storage tab. Without the rule (an upgrade without re-applying the RBAC) the bucket stays empty with a single warning in the log, and the watch raises the *Missing permissions* repair issue; re-apply the RBAC or disable **PersistentVolumeClaims** under *Disable data collection for* |
+| **nodes** | `list`, `watch`, `patch` | ✅ | `list`, `watch` only | Node sensors and binary sensors; `patch` enables cordon/uncordon |
+| **namespaces** | `list` | ✅ | ✅ | Namespace discovery |
+| **events** | `list`, `watch` | ✅ | ✅ | Cluster Events platform (`watch`) and the panel's Events tab and the Events section of its pod and workload detail dialogs (`list`). Without it the tab and the dialogs show a hint instead of events |
+| **services** | `list`, `watch` | ✅ | ✅ | Services Count sensor + Network tab in the sidebar panel |
+| **persistentvolumeclaims** | `list`, `watch` | ✅ | ✅ | PersistentVolumeClaims Count, PVC Problems sensor and the Storage tab. Without the rule (an upgrade without re-applying the RBAC) the bucket stays empty with a single warning in the log, and the watch raises the *Missing permissions* repair issue; re-apply the RBAC or disable **PersistentVolumeClaims** under *Disable data collection for* |
 
 ### Apps API Group (`apps`)
 
-| Resource | Verbs | Full | Minimal | Purpose |
-|----------|-------|:----:|:-------:|---------|
-| **deployments** | `list`, `watch`, `patch` | ✅ | `list` only | Deployment sensors + rollout restart |
+| Resource | Verbs | Full | Read-only | Purpose |
+|----------|-------|:----:|:---------:|---------|
+| **deployments** | `list`, `watch`, `patch` | ✅ | `list`, `watch` only | Deployment sensors + rollout restart |
 | **deployments/scale** | `patch` | ✅ | ❌ | Deployment switches, replica numbers |
-| **statefulsets** | `list`, `watch`, `patch` | ✅ | `list` only | StatefulSet sensors + rollout restart |
+| **statefulsets** | `list`, `watch`, `patch` | ✅ | `list`, `watch` only | StatefulSet sensors + rollout restart |
 | **statefulsets/scale** | `patch` | ✅ | ❌ | StatefulSet switches, replica numbers |
-| **daemonsets** | `list`, `watch`, `patch` | ✅ | `list` only | DaemonSet sensors + rollout restart |
+| **daemonsets** | `list`, `watch`, `patch` | ✅ | `list`, `watch` only | DaemonSet sensors + rollout restart |
 
 The panel's workload detail dialog reads one Deployment, StatefulSet or DaemonSet with `list` and a name field selector, so it needs no `get` on these resources.
 
 ### Batch API Group (`batch`)
 
-| Resource | Verbs | Full | Minimal | Purpose |
-|----------|-------|:----:|:-------:|---------|
-| **cronjobs** | `get`, `list`, `watch`, `patch` | ✅ | `list` only | CronJob sensors, suspend/resume switch, and triggering (`start_workload` creates a Job; `get` reads the job template when triggering) |
-| **jobs** | `list`, `watch`, `create`, `delete` | ✅ | `list` only | Job sensors, CronJob triggering, and Job deletion (sidebar panel / `delete_job` service) |
+| Resource | Verbs | Full | Read-only | Purpose |
+|----------|-------|:----:|:---------:|---------|
+| **cronjobs** | `get`, `list`, `watch`, `patch` | ✅ | `list`, `watch` only | CronJob sensors, suspend/resume switch, and triggering (`start_workload` creates a Job; `get` reads the job template when triggering) |
+| **jobs** | `list`, `watch`, `create`, `delete` | ✅ | `list`, `watch` only | Job sensors, CronJob triggering, and Job deletion (sidebar panel / `delete_job` service) |
 
 ### Networking API Group (`networking.k8s.io`)
 
-| Resource | Verbs | Full | Minimal | Purpose |
-|----------|-------|:----:|:-------:|---------|
-| **ingresses** | `list`, `watch` | ✅ | `list` only | Ingresses count sensor + Network tab in the sidebar panel |
+| Resource | Verbs | Full | Read-only | Purpose |
+|----------|-------|:----:|:---------:|---------|
+| **ingresses** | `list`, `watch` | ✅ | ✅ | Ingresses count sensor + Network tab in the sidebar panel |
 
 ### Storage API Group (`storage.k8s.io`)
 
-| Resource | Verbs | Full | Minimal | Purpose |
-|----------|-------|:----:|:-------:|---------|
-| **storageclasses** | `list`, `watch` | ✅ | `list` only | Binding mode and default class, which decide whether a Pending claim counts for PVC Problems, and the StorageClasses table of the Storage tab. Cluster-scoped, so it needs the ClusterRole even when everything else is namespace-scoped. Shares the **PersistentVolumeClaims** opt-out |
+| Resource | Verbs | Full | Read-only | Purpose |
+|----------|-------|:----:|:---------:|---------|
+| **storageclasses** | `list`, `watch` | ✅ | ✅ | Binding mode and default class, which decide whether a Pending claim counts for PVC Problems, and the StorageClasses table of the Storage tab. Cluster-scoped, so it needs the ClusterRole even when everything else is namespace-scoped. Shares the **PersistentVolumeClaims** opt-out |
 
 ### Gateway API Group (`gateway.networking.k8s.io`)
 
-| Resource | Verbs | Full | Minimal | Purpose |
-|----------|-------|:----:|:-------:|---------|
-| **httproutes** | `list`, `watch` | ✅ | `list` only | HTTPRoutes in the Network tab. Optional: on a cluster without the Gateway API CRDs the rule is harmless and the Network tab shows no HTTPRoutes section. Without the rule the *Missing permissions* repair issue names `httproutes`; re-apply the RBAC or disable **HTTPRoutes** under *Disable data collection for* |
+| Resource | Verbs | Full | Read-only | Purpose |
+|----------|-------|:----:|:---------:|---------|
+| **httproutes** | `list`, `watch` | ✅ | ✅ | HTTPRoutes in the Network tab. Optional: on a cluster without the Gateway API CRDs the rule is harmless and the Network tab shows no HTTPRoutes section. Without the rule the *Missing permissions* repair issue names `httproutes`; re-apply the RBAC or disable **HTTPRoutes** under *Disable data collection for* |
 
 ### cert-manager API Group (`cert-manager.io`)
 
-| Resource | Verbs | Full | Minimal | Purpose |
-|----------|-------|:----:|:-------:|---------|
-| **certificates** | `list`, `watch` | ✅ | `list` only | Certificate Problems sensor and the Certificates section of the Network tab. Optional: on a cluster without cert-manager the rule is harmless, the section does not appear and the sensor stays at 0. Without the rule the *Missing permissions* repair issue names `certificates` (the API server answers 403 even when cert-manager is not installed); re-apply the RBAC or disable **Certificates** under *Disable data collection for*. No access to Secrets is needed |
+| Resource | Verbs | Full | Read-only | Purpose |
+|----------|-------|:----:|:---------:|---------|
+| **certificates** | `list`, `watch` | ✅ | ✅ | Certificate Problems sensor and the Certificates section of the Network tab. Optional: on a cluster without cert-manager the rule is harmless, the section does not appear and the sensor stays at 0. Without the rule the *Missing permissions* repair issue names `certificates` (the API server answers 403 even when cert-manager is not installed); re-apply the RBAC or disable **Certificates** under *Disable data collection for*. No access to Secrets is needed |
 
 ### Autoscaling API Group (`autoscaling`)
 
-| Resource | Verbs | Full | Minimal | Purpose |
-|----------|-------|:----:|:-------:|---------|
-| **horizontalpodautoscalers** | `list`, `watch` | ✅ | `list` only | Detects HPA-managed Deployments/StatefulSets: `hpa_*` attributes, the panel's HPA badge, and the guard that rejects scaling them to a non-zero count. Optional: without it, HPA detection is simply off |
+| Resource | Verbs | Full | Read-only | Purpose |
+|----------|-------|:----:|:---------:|---------|
+| **horizontalpodautoscalers** | `list`, `watch` | ✅ | ✅ | Detects HPA-managed Deployments/StatefulSets: `hpa_*` attributes, the panel's HPA badge, and the guard that rejects scaling them to a non-zero count. Optional: without it, HPA detection is simply off |
 
 ### Metrics API Group (`metrics.k8s.io`)
 
-| Resource | Verbs | Full | Minimal | Purpose |
-|----------|-------|:----:|:-------:|---------|
+| Resource | Verbs | Full | Read-only | Purpose |
+|----------|-------|:----:|:---------:|---------|
 | **nodes** | `list` | ✅ | ✅ | Node CPU and memory usage sensors and the sidebar panel's Nodes tab |
 | **pods** | `list` | ✅ | ✅ | Workload CPU and memory usage sensors |
 
@@ -259,8 +271,8 @@ The panel's workload detail dialog reads one Deployment, StatefulSet or DaemonSe
 
 ### Non-resource endpoints
 
-| Endpoint | Verbs | Full | Minimal | Purpose |
-|----------|-------|:----:|:-------:|---------|
+| Endpoint | Verbs | Full | Read-only | Purpose |
+|----------|-------|:----:|:---------:|---------|
 | **/version** | `get` | — | — | Cluster version on the panel's Overview tab and the cluster device |
 
 > **Note:** No rule is needed — Kubernetes grants `/version` to every authenticated user through the built-in `system:public-info-viewer` ClusterRoleBinding. If a hardened cluster has removed that binding, the version is simply not shown.
@@ -269,7 +281,7 @@ The panel's workload detail dialog reads one Deployment, StatefulSet or DaemonSe
 
 ### Principle of Least Privilege
 
-1. **Start Minimal**: Begin with `mode: minimal` (`manifests/minimal/`) and move to `full` only when you need switches or the Watch API
+1. **Start Read-Only**: Begin with `mode: read-only` (`manifests/read-only/`) and move to `full` only when you need switches, other actions or pod logs
 2. **Namespace Scoping**: For multi-tenant clusters limit write access with [`rbac.writeNamespaces`](#limiting-write-access-to-namespaces), or see the namespace-scoped example below
 3. **Regular Audits**: Review permissions periodically
 4. **Monitor Usage**: Track which permissions are actually used
@@ -280,7 +292,7 @@ The panel's workload detail dialog reads one Deployment, StatefulSet or DaemonSe
 |----------------|------------|--------------|
 | **full**, all namespaces | High | Complete monitoring + control + Watch API; can run a pod under any ServiceAccount in the cluster, which is equivalent to cluster-admin |
 | **full** with `rbac.writeNamespaces` set to namespace names | Medium | The same, limited to the listed namespaces, provided they enforce Pod Security (`baseline` or `restricted`); `patch` on `nodes` stays cluster-wide |
-| **minimal** | Low | Read-only sensors and binary sensors only |
+| **read-only** | Low | Read-only monitoring + Watch API + Cluster Events; no write access and no pod logs |
 
 ### Token Security
 
@@ -460,7 +472,7 @@ roleRef:
 
 ## Troubleshooting RBAC Issues
 
-> The fixes below say "Apply `manifests/full/`". With the Helm chart the equivalent is `helm upgrade ... --reset-then-reuse-values --set mode=full`.
+> The fixes below say "Apply `manifests/full/`". With the Helm chart the equivalent is `helm upgrade ... --reset-then-reuse-values --set mode=full`; `manifests/read-only/` corresponds to `mode=read-only`. When switching to `read-only` while `rbac.writeNamespaces` lists names, also pass `--set-json 'rbac.writeNamespaces=["*"]'`, because this mode rejects named namespaces.
 
 ### Common Permission Errors
 
@@ -470,7 +482,7 @@ roleRef:
 # Verify pod permissions
 kubectl auth can-i list pods --as=system:serviceaccount:homeassistant:homeassistant-kubernetes-integration
 
-# Fix: Apply manifests/minimal/ or manifests/full/
+# Fix: Apply manifests/read-only/ or manifests/full/
 ```
 
 #### 2. "Forbidden: User cannot patch deployments/scale"
@@ -482,14 +494,14 @@ kubectl auth can-i patch deployments --subresource=scale --as=system:serviceacco
 # Verify node cordon/uncordon permissions (node schedulable switches)
 kubectl auth can-i patch nodes --as=system:serviceaccount:homeassistant:homeassistant-kubernetes-integration
 
-# Fix: Apply manifests/full/ — the minimal set does not grant write permissions
+# Fix: Apply manifests/full/ — the read-only set does not grant write permissions
 ```
 
 If the check passes in some namespaces and fails in others, `rbac.writeNamespaces` is limiting write access: add the namespace to the list (see [Limiting write access to namespaces](#limiting-write-access-to-namespaces)). (Use `deployments --subresource=scale`: `deployments/scale` checks a Deployment named "scale".)
 
 #### 3. "Real-time updates not working" / Watch API failing
 
-The **Watch API** (enabled by default; toggled via **Configure → Enable Watch API**) uses long-lived HTTP streams and requires the `watch` verb on all monitored resources. The `manifests/minimal/` set does **not** include `watch` verbs — without them each stream gets HTTP 403 on connect and retries once a minute, and a **Missing permissions** repair issue names the affected resource(s) until the watch delivers an event or stays open (it clears on its own after the rule is added). Once every stream is forbidden, the integration falls back to polling at the regular interval instead of the slow watch fallback.
+The **Watch API** (enabled by default; toggled via **Configure → Enable Watch API**) uses long-lived HTTP streams and requires the `watch` verb on all monitored resources. Both bundled sets grant it; without it each stream gets HTTP 403 on connect and retries once a minute, and a **Missing permissions** repair issue names the affected resource(s) until the watch delivers an event or stays open (it clears on its own after the rule is added). Once every stream is forbidden, the integration falls back to polling at the regular interval instead of the slow watch fallback.
 
 ```bash
 # Verify watch permissions for key resources
@@ -497,7 +509,7 @@ kubectl auth can-i watch pods --as=system:serviceaccount:homeassistant:homeassis
 kubectl auth can-i watch deployments --as=system:serviceaccount:homeassistant:homeassistant-kubernetes-integration
 kubectl auth can-i watch nodes --as=system:serviceaccount:homeassistant:homeassistant-kubernetes-integration
 
-# Fix: Apply manifests/full/ to grant the watch verb
+# Fix: Apply manifests/read-only/ or manifests/full/ to grant the watch verb
 ```
 
 #### 4. Node CPU/memory usage not showing in sidebar panel
@@ -511,7 +523,7 @@ kubectl get pods -n kube-system -l k8s-app=metrics-server
 # Verify node metrics permissions
 kubectl auth can-i list nodes.metrics.k8s.io --as=system:serviceaccount:homeassistant:homeassistant-kubernetes-integration
 
-# Fix: Apply manifests/full/ or manifests/minimal/ (both include metrics permissions)
+# Fix: Apply manifests/read-only/ or manifests/full/ (both include metrics permissions)
 ```
 
 #### 5. "Forbidden: User cannot list cronjobs"
@@ -520,7 +532,7 @@ kubectl auth can-i list nodes.metrics.k8s.io --as=system:serviceaccount:homeassi
 # Verify CronJob permissions
 kubectl auth can-i list cronjobs --as=system:serviceaccount:homeassistant:homeassistant-kubernetes-integration
 
-# Fix: Apply manifests/minimal/ or manifests/full/
+# Fix: Apply manifests/read-only/ or manifests/full/
 ```
 
 #### 6. "Forbidden: User cannot create jobs"
@@ -529,7 +541,7 @@ kubectl auth can-i list cronjobs --as=system:serviceaccount:homeassistant:homeas
 # Verify job creation permissions (needed for CronJob triggering)
 kubectl auth can-i create jobs --as=system:serviceaccount:homeassistant:homeassistant-kubernetes-integration -n your-namespace
 
-# Fix: Apply manifests/full/ — the minimal set only grants list on jobs
+# Fix: Apply manifests/full/ — the read-only set does not grant create on jobs
 ```
 
 If the check fails only in some namespaces, `rbac.writeNamespaces` is limiting write access: add the namespace to the list.
@@ -542,7 +554,7 @@ Pod deletion requires **both** Home Assistant admin role and Kubernetes RBAC per
 # Verify pod deletion permissions
 kubectl auth can-i delete pods --as=system:serviceaccount:homeassistant:homeassistant-kubernetes-integration -n your-namespace
 
-# Fix: Apply manifests/full/ — the minimal set does not grant delete permissions
+# Fix: Apply manifests/full/ — the read-only set does not grant delete permissions
 ```
 
 If the check fails only in some namespaces, `rbac.writeNamespaces` is limiting write access: add the namespace to the list.
@@ -555,7 +567,7 @@ The log viewer needs `get` on `pods/log`. Unlike a missing watch rule, this rais
 # Verify pod log permissions
 kubectl auth can-i get pods --subresource=log --as=system:serviceaccount:homeassistant:homeassistant-kubernetes-integration -n your-namespace
 
-# Fix: re-apply manifests/full/ (or helm upgrade --reset-then-reuse-values) — the minimal set does not grant pods/log
+# Fix: re-apply manifests/full/ (or helm upgrade --reset-then-reuse-values) — the read-only set does not grant pods/log
 ```
 
 If the check fails only in some namespaces, `rbac.writeNamespaces` is limiting write access: logs are readable only in the listed namespaces.
@@ -590,7 +602,7 @@ kubectl describe clusterrole homeassistant-kubernetes-integration
 ## Best Practices
 
 1. **Version Control**: Keep your chart values (or the RBAC manifests) in version control alongside your Home Assistant configuration
-2. **Start Minimal**: Use `mode: minimal` first and upgrade to `full` only when needed
+2. **Start Read-Only**: Use `mode: read-only` first and upgrade to `full` only when needed
 3. **Stay Current**: Run `helm upgrade` after updating the integration — new features occasionally need new verbs
 4. **Testing**: Test permissions in a non-production cluster first
 5. **Monitoring**: Watch for permission-denied errors in the Home Assistant logs

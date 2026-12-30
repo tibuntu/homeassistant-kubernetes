@@ -2,6 +2,12 @@
 
 Changes to the `homeassistant-kubernetes-rbac` Helm chart. The chart is versioned independently of the integration; `appVersion` in `Chart.yaml` names the oldest integration release it supports.
 
+## 3.0.0
+
+### Breaking
+
+- **`mode: read-only` replaces `mode: minimal`.** The new mode grants everything `minimal` did, plus `watch` on every monitored resource and `list` and `watch` on `events`, so the Watch API and the Cluster Events platform work without write access. It grants nothing that can change the cluster, and no pod logs (`pods/log`), because logs can contain secrets. `mode: minimal` is rejected; upgrade with `--reset-then-reuse-values --set mode=read-only`. The plain manifests move from `manifests/minimal/` to `manifests/read-only/` and keep the object names, so applying the new set updates the existing objects. The permissions of `full` are unchanged.
+
 ## 2.1.0
 
 ### Added
