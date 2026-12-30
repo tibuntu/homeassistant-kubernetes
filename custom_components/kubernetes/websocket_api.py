@@ -615,8 +615,8 @@ async def websocket_events_list(
 ) -> None:
     """Return each cluster's recent Warning events, fetched live, never stored.
 
-    A failing cluster reports ``events_error`` (``forbidden`` for a 403: the
-    minimal RBAC set has no ``events`` rule) instead of failing the command.
+    A failing cluster reports ``events_error`` (``forbidden`` for a 403: a
+    custom role may lack the ``events`` rule) instead of failing the command.
     """
     entries = get_loaded_entries(hass)
     results = await asyncio.gather(
@@ -656,8 +656,8 @@ async def _send_describe(
     """Fetch detail and events concurrently and answer a describe command.
 
     The result carries the detail under ``key``. An events failure degrades to
-    detail-only with an ``events_error`` code, since the minimal RBAC set has
-    no ``events`` rule.
+    detail-only with an ``events_error`` code, since a custom role may
+    lack the ``events`` rule.
     """
     detail, events = await asyncio.gather(_capture(detail_call), _capture(events_call))
     if isinstance(detail, KubernetesApiError):
