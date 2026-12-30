@@ -67,7 +67,7 @@ jobs:
       - name: Lint every permission variant
         run: |
           helm lint chart --set mode=full
-          helm lint chart --set mode=minimal
+          helm lint chart --set mode=read-only
           helm lint chart --set 'rbac.writeNamespaces={media,home}'
           helm lint chart --set-json 'rbac.writeNamespaces=[]'
 
@@ -82,7 +82,7 @@ jobs:
             "--set mode=bogus --set rbac.create=false" \
             "--set rbac.writeNamespaces=null" \
             "--set rbac.writeNamespaces=null --set rbac.create=false" \
-            "--set mode=minimal --set rbac.writeNamespaces={media}" \
+            "--set mode=read-only --set rbac.writeNamespaces={media}" \
             "--set rbac.writeNamespaces={*,media}" \
             "--set rbac.writeNamespaces={Bad_Name}" \
             "--set mode=null" \
@@ -112,6 +112,23 @@ jobs:
           out=$(helm template ha chart --set-json 'rbac.writeNamespaces=[]')
           if grep -qE 'kind: RoleBinding|-write$|pods/log|- delete$' <<<"$out"; then
             echo "::error::an empty rbac.writeNamespaces must render no namespaced write access"
+            exit 1
+          fi
+
+      # full and read-only share their read rules in one template branch, so a
+      # write rule added there would reach read-only as well. Subresources are
+      # rejected because `get` on some of them does more than read: nodes/proxy
+      # permits exec into pods.
+      - name: Pin the read-only mode to read verbs
+        run: |
+          out=$(helm template ha chart --set mode=read-only)
+          verbs=$(yq -N 'select(.rules) | .rules[].verbs[]' <<<"$out" | sort -u | xargs)
+          if [ "$verbs" != "get list watch" ]; then
+            echo "::error::mode=read-only must grant only get, list and watch, got: $verbs"
+            exit 1
+          fi
+          if yq -N 'select(.rules) | .rules[].resources[]' <<<"$out" | grep '/'; then
+            echo "::error::mode=read-only must not grant subresources such as pods/log or nodes/proxy"
             exit 1
           fi
 

@@ -4,7 +4,7 @@
   "type": "object",
   "required": ["mode", "rbac"],
   "if": {
-    "properties": { "mode": { "const": "minimal" } },
+    "properties": { "mode": { "const": "read-only" } },
     "required": ["mode"]
   },
   "then": {
@@ -18,9 +18,9 @@
   },
   "properties": {
     "mode": {
-      "description": "Permission set: full (all features) or minimal (read-only).",
+      "description": "Permission set: full (all features) or read-only (monitoring with watch and events, no write access).",
       "type": "string",
-      "enum": ["full", "minimal"]
+      "enum": ["full", "read-only"]
     },
     "nameOverride": {
       "description": "Name of the ServiceAccount, ClusterRole and ClusterRoleBinding. The <name>-write ClusterRole and its RoleBindings (rbac.writeNamespaces) follow it.",

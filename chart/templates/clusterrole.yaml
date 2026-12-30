@@ -10,7 +10,13 @@ metadata:
 {{- if eq .Values.mode "full" }}
 # Permissions for every integration feature. Each rule maps to a request the
 # integration sends; docs/RBAC.md names the feature behind every verb.
-# For a read-only setup use manifests/minimal/ (Helm: mode=minimal) instead.
+# For a read-only setup use manifests/read-only/ (Helm: mode=read-only) instead.
+{{- else }}
+# Every read rule of manifests/full/ (Helm: mode=full), including the Watch API
+# and the Cluster Events platform, and no rule that can change the cluster.
+# Switches, rollout restart, CronJob triggering, pod/job deletion, node drain
+# and pod logs are NOT available with this role.
+{{- end }}
 rules:
   # --- Monitoring: read + Watch API, always cluster-wide ---
   # pods: `get` is the pod detail dialog in the sidebar panel
@@ -29,10 +35,12 @@ rules:
   - apiGroups: ["apps"]
     resources: ["deployments", "statefulsets", "daemonsets"]
     verbs: ["list", "watch"]
+  {{- if eq .Values.mode "full" }}
   # cronjobs: `get` reads the job template when a CronJob is triggered
+  {{- end }}
   - apiGroups: ["batch"]
     resources: ["cronjobs"]
-    verbs: ["get", "list", "watch"]
+    verbs: [{{ if eq .Values.mode "full" }}"get", {{ end }}"list", "watch"]
   - apiGroups: ["batch"]
     resources: ["jobs"]
     verbs: ["list", "watch"]
@@ -59,6 +67,7 @@ rules:
   - apiGroups: ["metrics.k8s.io"]
     resources: ["nodes", "pods"]
     verbs: ["list"]
+  {{- if eq .Values.mode "full" }}
 
   # --- Node control: cordon/uncordon (nodes have no namespace) ---
   - apiGroups: [""]
@@ -69,48 +78,7 @@ rules:
   # --- Control of namespaced resources ---
   {{- include "rbac.writeRules" . | nindent 2 }}
   {{- end }}
-{{- else }}
-# Minimal read-only permissions for sensors and binary sensors only.
-# Switches (deployment/statefulset scaling, cronjob suspension, node
-# cordon/uncordon), rollout restart, pod/job deletion, pod logs, the Cluster
-# Events platform and the Watch API are NOT available with this role.
-# For full functionality use manifests/full/ (Helm: mode=full) instead.
-rules:
-  # pods: `get` is the pod detail dialog in the sidebar panel
-  - apiGroups: [""]
-    resources: ["pods"]
-    verbs: ["get", "list"]
-  - apiGroups: [""]
-    resources: ["nodes", "namespaces", "services", "persistentvolumeclaims"]
-    verbs: ["list"]
-  - apiGroups: ["apps"]
-    resources: ["deployments", "statefulsets", "daemonsets"]
-    verbs: ["list"]
-  - apiGroups: ["batch"]
-    resources: ["cronjobs", "jobs"]
-    verbs: ["list"]
-  - apiGroups: ["networking.k8s.io"]
-    resources: ["ingresses"]
-    verbs: ["list"]
-  - apiGroups: ["storage.k8s.io"]
-    resources: ["storageclasses"]
-    verbs: ["list"]
-  # Gateway API HTTPRoutes and cert-manager Certificates (CRDs may be absent)
-  - apiGroups: ["gateway.networking.k8s.io"]
-    resources: ["httproutes"]
-    verbs: ["list"]
-  - apiGroups: ["cert-manager.io"]
-    resources: ["certificates"]
-    verbs: ["list"]
-  # HPA detection
-  - apiGroups: ["autoscaling"]
-    resources: ["horizontalpodautoscalers"]
-    verbs: ["list"]
-  # Metrics API — CPU and memory usage (requires metrics-server)
-  - apiGroups: ["metrics.k8s.io"]
-    resources: ["nodes", "pods"]
-    verbs: ["list"]
-{{- end }}
+  {{- end }}
 {{- with .Values.rbac.extraRules }}
 
   # Extra rules from .Values.rbac.extraRules

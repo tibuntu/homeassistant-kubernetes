@@ -1,8 +1,9 @@
 # Permission set to grant.
-#   full    — every integration feature: sensors, switches (scaling, CronJob
-#             suspension, node cordon/uncordon), rollout restart, pod/job
-#             deletion, Cluster Events, and the Watch API.
-#   minimal — read-only sensors and binary sensors. No switches, no Watch API.
+#   full:      every integration feature: sensors, switches (scaling, CronJob
+#              suspension, node cordon/uncordon), rollout restart, pod/job
+#              deletion, Cluster Events, and the Watch API.
+#   read-only: every read rule of full, including Cluster Events and the Watch
+#              API. Nothing that can change the cluster, no pod logs.
 # See docs/RBAC.md for the complete permission matrix.
 mode: full
 
@@ -34,14 +35,14 @@ rbac:
   #   [media, home]  only these: the rules are bound by one RoleBinding per
   #                  namespace. The namespaces must exist before install.
   #   []             nowhere.
-  # Node cordon/uncordon is cluster-scoped and not affected. mode=minimal has
-  # no write rules, so it accepts only ["*"] or [].
+  # Node cordon/uncordon is cluster-scoped and not affected. mode=read-only
+  # has no write rules, so it accepts only ["*"] or [].
   # See docs/RBAC.md#limiting-write-access-to-namespaces
   writeNamespaces: ["*"]
   # Extra rules appended verbatim to the generated ClusterRole, e.g. to add
-  # `events` access on top of `mode: minimal`:
+  # pod logs on top of `mode: read-only` (logs can contain secrets):
   #   extraRules:
   #     - apiGroups: [""]
-  #       resources: ["events"]
-  #       verbs: ["list", "watch"]
+  #       resources: ["pods/log"]
+  #       verbs: ["get"]
   extraRules: []
