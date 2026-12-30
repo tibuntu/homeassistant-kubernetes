@@ -7664,7 +7664,7 @@ class TestGetWarningEvents:
         assert events[0]["reason"] == "r149"
 
     async def test_non_200_raises_with_status(self, mock_client):
-        """A 403 (minimal RBAC) raises KubernetesApiError with the status."""
+        """A 403 (no events rule) raises KubernetesApiError with the status."""
         mock_client.monitor_all_namespaces = True
         session = mock_aiohttp_session(get=_mock_response(403))
 

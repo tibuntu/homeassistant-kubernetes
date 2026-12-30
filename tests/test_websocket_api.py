@@ -3297,7 +3297,7 @@ class TestWebsocketWorkloadsDescribe:
     async def test_events_forbidden_degrades(
         self, hass: HomeAssistant, hass_ws_client, add_loaded_client_entry
     ):
-        """The minimal RBAC set has no events rule: detail only."""
+        """A role without an events rule: detail only."""
         add_loaded_client_entry(
             self._client(events_exc=KubernetesApiError("denied", 403))
         )
