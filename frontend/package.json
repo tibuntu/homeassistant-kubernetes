@@ -18,8 +18,8 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "@typescript-eslint/eslint-plugin": "^8.77.0",
-    "@typescript-eslint/parser": "^8.77.0",
+    "@typescript-eslint/eslint-plugin": "^8.79.0",
+    "@typescript-eslint/parser": "^8.79.0",
     "eslint": "^10.17.0",
     "eslint-plugin-lit": "^2.4.0",
     "prettier": "^3.10.3",
