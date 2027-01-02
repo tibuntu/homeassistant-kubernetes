@@ -476,7 +476,7 @@ logger:
 8. Push to the branch: `git push origin feature/amazing-feature`
 9. Open a Pull Request
 
-`.github/CODEOWNERS` automatically requests a review from the maintainer on every pull request someone else opens. The review is not a merge requirement, so Renovate can still auto-merge.
+`.github/workflows/request-review.yaml` requests a review from the maintainer on every non-draft pull request someone else opens, except Renovate's: Renovate requests one itself when a PR does not auto-merge or its checks fail. The review is not a merge requirement. It is a workflow rather than `CODEOWNERS` because `CODEOWNERS` cannot filter by author; it runs on `pull_request_target`, so it must never check out or run code from the PR.
 
 ### Code Review Checklist
 

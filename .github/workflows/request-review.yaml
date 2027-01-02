@@ -1,0 +1,35 @@
+---
+name: Request review
+
+# Requests a review from the maintainer on pull requests someone else opens.
+# Not CODEOWNERS: that cannot filter by author, so it also put every Renovate
+# PR in the maintainer's review queue. Renovate requests a review by itself
+# when a PR needs one (no automerge, or failed checks).
+#
+# pull_request_target, because a fork's pull_request token is read-only. Safe
+# only as long as this workflow never checks out or runs code from the PR.
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review]
+
+permissions: {}
+
+jobs:
+  request-review:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    # GitHub rejects a review request to the PR's own author.
+    if: >-
+      !github.event.pull_request.draft &&
+      github.event.pull_request.user.login != github.repository_owner &&
+      github.event.pull_request.user.login != 'renovate-tibuntu[bot]'
+    steps:
+      - name: Request a review from the maintainer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --silent -X POST \
+            "repos/$GITHUB_REPOSITORY/pulls/$PR/requested_reviewers" \
+            -f "reviewers[]=$GITHUB_REPOSITORY_OWNER"
