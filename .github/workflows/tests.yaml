@@ -48,8 +48,10 @@ jobs:
     name: Lint, Type Check & Security
     needs: gate
     runs-on: ubuntu-latest
+    # `!cancelled()` and `!= 'false'`: a job skipped because `gate` failed
+    # would count as a passed required check, so run it instead.
     if: >-
-      needs.gate.outputs.run == 'true' &&
+      !cancelled() && needs.gate.outputs.run != 'false' &&
       (github.event_name != 'pull_request' || github.head_ref != 'release-please--branches--main')
 
     steps:
@@ -102,8 +104,10 @@ jobs:
     name: Test & Coverage
     needs: gate
     runs-on: ubuntu-latest
+    # `!cancelled()` and `!= 'false'`: a job skipped because `gate` failed
+    # would count as a passed required check, so run it instead.
     if: >-
-      needs.gate.outputs.run == 'true' &&
+      !cancelled() && needs.gate.outputs.run != 'false' &&
       (github.event_name != 'pull_request' || github.head_ref != 'release-please--branches--main')
 
     steps:
