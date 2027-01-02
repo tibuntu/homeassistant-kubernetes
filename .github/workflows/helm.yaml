@@ -11,11 +11,6 @@ on:
       - "scripts/render-manifests.sh"
       - ".github/workflows/helm.yaml"
   pull_request:
-    paths:
-      - "chart/**"
-      - "manifests/**"
-      - "scripts/render-manifests.sh"
-      - ".github/workflows/helm.yaml"
   workflow_dispatch:
 
 permissions:
@@ -26,8 +21,34 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # No `paths:` on pull_request: a required check whose workflow never starts
+  # stays pending and blocks the PR. This job decides instead; the filter is
+  # skipped (empty output, so the job below runs) for every other event.
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      chart: ${{ steps.filter.outputs.chart }}
+    steps:
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
+        if: github.event_name == 'pull_request'
+        id: filter
+        with:
+          filters: |
+            chart:
+              - "chart/**"
+              - "manifests/**"
+              - "scripts/render-manifests.sh"
+              - ".github/workflows/helm.yaml"
+
   chart:
     name: Lint chart & verify manifests
+    needs: changes
+    # `!cancelled()` and `!= 'false'`: a job skipped because the job it needs
+    # failed would count as a passed required check, so run it instead.
+    if: ${{ !cancelled() && needs.changes.outputs.chart != 'false' }}
     runs-on: ubuntu-latest
     steps:
       # Full history and tags: the version-bump check below needs the last

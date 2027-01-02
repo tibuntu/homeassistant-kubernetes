@@ -3,15 +3,6 @@ name: Kubernetes Compatibility
 
 on:
   pull_request:
-    paths:
-      - "custom_components/kubernetes/**"
-      - "tests/k8s_compat/**"
-      # pytest loads it for the compat suite, which runs without Home Assistant
-      - "tests/conftest.py"
-      - "chart/**"
-      - "pyproject.toml"
-      - "uv.lock"
-      - ".github/workflows/k8s-compat.yaml"
   schedule:
     # Weekly Monday 06:00 UTC — catches upstream k8s changes between PRs.
     - cron: "0 6 * * 1"
@@ -34,15 +25,42 @@ env:
   KIND_VERSION: "v0.33.0"
 
 jobs:
+  # No `paths:` on pull_request: a required check whose workflow never starts
+  # stays pending and blocks the PR. This job decides instead; the filter is
+  # skipped (empty output, so the job below runs) for every other event.
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      compat: ${{ steps.filter.outputs.compat }}
+    steps:
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
+        if: github.event_name == 'pull_request'
+        id: filter
+        with:
+          filters: |
+            compat:
+              - "custom_components/kubernetes/**"
+              - "tests/k8s_compat/**"
+              # pytest loads it for the compat suite, which runs without Home Assistant
+              - "tests/conftest.py"
+              - "chart/**"
+              - "pyproject.toml"
+              - "uv.lock"
+              - ".github/workflows/k8s-compat.yaml"
+
   build-matrix:
     name: Build version matrix
+    needs: changes
     runs-on: ubuntu-latest
-    # The release PR changes only version strings, in files the path filter
-    # above also matches (manifest.json, pyproject.toml, uv.lock). This
-    # workflow is not a required check, so skipping is safe; `k8s-compat`
-    # needs this job and is skipped with it. head_ref is empty for schedule
-    # and workflow_dispatch.
-    if: github.head_ref != 'release-please--branches--main'
+    # The release PR changes only version strings, in files the filter above
+    # also matches (manifest.json, pyproject.toml, uv.lock), so it is skipped.
+    # head_ref is empty for schedule and workflow_dispatch.
+    if: >-
+      !cancelled() && needs.changes.outputs.compat != 'false' &&
+      github.head_ref != 'release-please--branches--main'
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
@@ -85,6 +103,9 @@ jobs:
     name: "k8s ${{ matrix.k8s-minor }}"
     runs-on: ubuntu-latest
     needs: build-matrix
+    # Without a status function, a failed `changes` would skip this job even
+    # though build-matrix ran.
+    if: ${{ !cancelled() && needs.build-matrix.result == 'success' }}
     strategy:
       fail-fast: false
       matrix:
@@ -188,3 +209,18 @@ jobs:
           can list namespaces
           can watch deployments --all-namespaces
           can patch nodes
+
+  # The required check: matrix job names change with every Kubernetes minor, so
+  # the ruleset names this job instead. Skipped jobs (nothing relevant changed,
+  # or the release PR) are fine; a failed or cancelled one is not.
+  result:
+    name: Kubernetes compatibility
+    needs: [changes, build-matrix, k8s-compat]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if a compatibility job failed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "::error::A Kubernetes compatibility job failed or was cancelled"
+          exit 1
